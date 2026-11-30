@@ -22,6 +22,8 @@ npm run build    # đóng gói vào thư mục dist/
 | `src/scene3d.js` | Mô hình 3D (Three.js) và hiển thị theo ngày |
 | `src/gantt.js` | Biểu đồ Gantt và biểu đồ nhân lực (SVG) |
 | `src/project.js` | Lưu/mở dự án (trình duyệt) và xuất/nhập file `.td4d.json` |
+| `src/layout.js` | Mặt bằng: nhịp trục, ô sàn, lõi, vị trí thiết bị, vùng phủ cẩu |
+| `src/planEditor.js` | Trình vẽ mặt bằng (SVG) |
 | `src/main.js` | Giao diện, điều khiển |
 | `tests/` | Kiểm thử CPM |
 
@@ -31,7 +33,7 @@ Netlify tự build khi có commit mới trên nhánh `main` (cấu hình trong `
 
 ## Lộ trình
 
-1. Vẽ mặt bằng: chọn ô lưới, nhịp không đều, kéo thả cẩu/vận thăng/kho bãi.
+1. ~~Vẽ mặt bằng~~ (đã có ở v0.2). Tiếp: đọc file DXF (lưới trục, cột) và kéo thả cổng, kho bãi.
 2. Sửa tiến độ trên bảng, lịch nghỉ, baseline, % thực tế, cân bằng nguồn lực, nhập/xuất MS Project.
 3. Tài khoản và lưu dự án trên máy chủ.
 4. Nhập file IFC từ Revit.

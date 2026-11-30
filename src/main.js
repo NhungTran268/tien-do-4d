@@ -4,10 +4,12 @@ import * as V from './scene3d.js';
 import { drawGantt, drawHist, hitGantt } from './gantt.js';
 import { fmt, esc } from './util.js';
 import * as PR from './project.js';
+import { normalizeParams, layout } from './layout.js';
+import { createPlanEditor } from './planEditor.js';
 
 const $ = (id) => document.getElementById(id);
-const IDS = ['floors', 'base', 'bx', 'by', 'cyc', 'limit'];
-const st = { P: { ...PR.DEFAULT_PARAMS }, T: [], K: {}, end: 1, res: [], day: 0, cut: 99, play: false, speed: 1, dirty: false };
+const IDS = ['floors', 'base', 'cyc', 'limit'];
+const st = { P: normalizeParams(PR.DEFAULT_PARAMS), T: [], K: {}, end: 1, res: [], day: 0, cut: 99, play: false, speed: 1, dirty: false };
 
 function toast(msg) {
   const t = $('toast');
@@ -20,7 +22,6 @@ function toast(msg) {
 /* ---------- thông số <-> giao diện ---------- */
 function paramsToUI() {
   for (const k of IDS) $(k).value = st.P[k];
-  $('shape').value = st.P.shape;
   $('start').value = st.P.start;
 }
 function uiToParams() {
@@ -29,7 +30,6 @@ function uiToParams() {
     if (v >= +el.min && v <= +el.max) st.P[k] = v;
     else el.value = st.P[k];
   }
-  st.P.shape = $('shape').value;
   if ($('start').value) st.P.start = $('start').value;
 }
 
@@ -43,6 +43,9 @@ function rebuild() {
   ({ T: st.T, K: st.K } = buildTasks(st.P));
   ({ end: st.end, res: st.res } = cpm(st.T));
   V.build(st.P, st.T, st.K);
+  const L = layout(st.P);
+  $('planSum').textContent = `${Math.round(L.W * 10) / 10} × ${Math.round(L.D * 10) / 10} m · ${Math.round(L.area)} m²/tầng${L.uncovered.length ? ' · ' + L.uncovered.length + ' ô ngoài tầm cẩu' : ''}`;
+  if (plan) plan.render();
   $('slider').max = st.end;
   kpis();
   setDay(Math.min(st.day, st.end));
@@ -94,7 +97,7 @@ function markDirty(v = true) {
   $('saved').textContent = v ? 'Chưa lưu thay đổi' : 'Đã lưu ' + new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
 }
 function loadProject(p) {
-  st.P = { ...PR.DEFAULT_PARAMS, ...p.params };
+  st.P = normalizeParams({ ...PR.DEFAULT_PARAMS, ...p.params });
   $('pname').value = p.name;
   $('title').textContent = p.name;
   paramsToUI();
@@ -132,7 +135,7 @@ window.addEventListener('beforeunload', (e) => { if (st.dirty) e.preventDefault(
 
 /* ---------- điều khiển ---------- */
 IDS.forEach((k) => $(k).addEventListener('change', () => { uiToParams(); rebuild(); markDirty(); }));
-['shape', 'start'].forEach((k) => $(k).addEventListener('change', () => { uiToParams(); rebuild(); markDirty(); }));
+['start'].forEach((k) => $(k).addEventListener('change', () => { uiToParams(); rebuild(); markDirty(); }));
 $('cut').addEventListener('input', () => { setCut(); V.update(st.day, st.cut); });
 $('slider').addEventListener('input', (e) => { st.play = false; $('play').textContent = '▶ Phát 4D'; setDay(+e.target.value); });
 $('play').addEventListener('click', () => {
@@ -172,7 +175,12 @@ new ResizeObserver(drawCharts).observe($('hist'));
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', V.bgColor);
 
 /* ---------- khởi động ---------- */
+let plan = null;
 V.init($('view'));
+plan = createPlanEditor($('planEditor'), {
+  getParams: () => st.P,
+  onChange: (P) => { st.P = normalizeParams(P); rebuild(); markDirty(); },
+});
 V.bgColor();
 const last = PR.lastProject();
 refreshList(last && last.name);

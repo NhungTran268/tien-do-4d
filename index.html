@@ -34,17 +34,18 @@
  <div class="kpi" id="kpi"></div>
 </header>
 <div class="params">
- <label>Mặt bằng<select id="shape"><option value="U">Chữ U, lõi giữa</option><option value="R">Chữ nhật</option><option value="L">Chữ L</option></select></label>
  <label>Số tầng nổi<input type="number" id="floors" min="3" max="30"></label>
  <label>Số tầng hầm<input type="number" id="base" min="0" max="2"></label>
- <label>Số nhịp X (6 m)<input type="number" id="bx" min="2" max="8"></label>
- <label>Số nhịp Y (6 m)<input type="number" id="by" min="2" max="6"></label>
  <label>Chu kỳ tầng (ngày)<input type="number" id="cyc" min="4" max="14"></label>
  <label>Giới hạn nhân lực<input type="number" id="limit" min="20" max="200"></label>
  <label>Ngày khởi công<input type="date" id="start"></label>
  <button id="copy">Sao chép tiến độ (CSV)</button>
  <button id="png">Tải ảnh 3D</button>
 </div>
+<details class="plan" id="planBox" open>
+ <summary>Mặt bằng công trình <span id="planSum"></span></summary>
+ <div class="pe" id="planEditor"></div>
+</details>
 <main>
  <div id="view">
   <div class="ov legend"><span><i style="background:#f29a1f"></i>Đang làm</span><span><i style="background:#e4002b"></i>Đang làm, găng</span><span><i style="background:#9aa0a8"></i>Hoàn thành</span><span><i style="background:#2e9b4a"></i>Lưới bao che</span><span><i style="background:#1f6fd1"></i>Cây chống</span><span><i style="background:#3f86ea"></i>Lưới leo</span></div>
@@ -67,7 +68,8 @@
 </section>
 <section class="road">
  <div><h3>Phiên bản 0.1</h3><p>Sinh WBS theo tham số, CPM, Gantt, 3D biện pháp thi công phát theo ngày, biểu đồ nhân lực, lưu/mở dự án trong trình duyệt và qua file.</p></div>
- <div><h3>Tiếp theo: vẽ mặt bằng</h3><p>Chọn ô lưới để tạo hình nhà bất kỳ, nhịp trục không đều, kéo thả vị trí cẩu, vận thăng, cổng, kho bãi.</p></div>
+ <div><h3>Phiên bản 0.2: vẽ mặt bằng</h3><p>Nhịp trục không đều, bật/tắt ô sàn, đặt lõi thang, kéo thả cẩu và vận thăng, kiểm tra vùng phủ cẩu, ảnh mặt bằng làm nền để đồ.</p></div>
+ <div><h3>Tiếp theo: nhập bản vẽ</h3><p>Đọc file DXF (lưới trục, cột) và IFC (cấu kiện thật), kéo thả cổng, kho bãi, lán trại.</p></div>
  <div><h3>Sau đó: sửa tiến độ</h3><p>Sửa WBS trên bảng, lịch nghỉ, baseline, % thực tế, cân bằng nguồn lực, nhập/xuất MS Project.</p></div>
  <div><h3>Lâu dài: tài khoản & BIM</h3><p>Lưu dự án trên máy chủ, nhiều người cùng xem, nhập file IFC từ Revit.</p></div>
 </section>

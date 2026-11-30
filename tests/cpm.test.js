@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { cpm } from '../src/cpm.js';
 import { buildTasks } from '../src/wbs.js';
+import { normalizeParams, layout, presetMask } from '../src/layout.js';
 
 const task = (id, dur, preds = [], crew = 1) => ({ id, name: 'T' + id, dur, preds, crew });
 
@@ -40,10 +41,38 @@ test('Nhân lực cộng đúng theo ngày', () => {
 
 test('WBS mẫu: không vòng lặp, có đường găng, dự trữ không âm', () => {
   for (const base of [0, 1, 2]) {
-    const { T } = buildTasks({ floors: 12, base, bx: 5, by: 4, span: 6, cyc: 7 });
+    const { T } = buildTasks(normalizeParams({ floors: 12, base, bx: 5, by: 4, span: 6, cyc: 7 }));
     T.forEach((t) => t.preds.forEach(([p]) => assert.ok(p < t.id)));
     cpm(T);
     assert.ok(T.some((t) => t.crit));
     assert.ok(T.every((t) => t.fl >= 0));
   }
+});
+
+test('Mặt bằng: dự án cũ (bx, by, shape) được chuyển sang nhịp + ô sàn', () => {
+  const p = normalizeParams({ bx: 5, by: 4, span: 6, shape: 'U' });
+  assert.deepEqual(p.sx, [6, 6, 6, 6, 6]);
+  assert.equal(p.mask[3], '11011');
+});
+
+test('Mặt bằng: nhịp không đều, diện tích và biên', () => {
+  const p = normalizeParams({ sx: [6, 8.4, 6], sy: [7.2, 7.2], mask: ['111', '111'] });
+  const L = layout(p);
+  assert.equal(L.W, 20.4);
+  assert.equal(L.D, 14.4);
+  assert.ok(Math.abs(L.area - 20.4 * 14.4) < 1e-9);
+  assert.equal(L.runs.length, 4);
+  assert.equal(L.points, 12);
+});
+
+test('Mặt bằng chữ L có 6 cạnh biên', () => {
+  const L = layout(normalizeParams({ sx: [6, 6], sy: [6, 6], mask: presetMask('L', 2, 2) }));
+  assert.equal(L.runs.length, 6);
+});
+
+test('Vùng phủ cẩu: tầm với nhỏ thì báo ô ngoài tầm', () => {
+  const p = normalizeParams({ sx: [6, 6, 6, 6, 6], sy: [6, 6, 6], mask: presetMask('R', 5, 3), equip: { tc1: { x: 0, z: 0, r: 15 }, tc2: { x: 0, z: 0, r: 15 } } });
+  assert.ok(layout(p).uncovered.length > 0);
+  p.equip.tc1.r = 60;
+  assert.equal(layout(p).uncovered.length, 0);
 });

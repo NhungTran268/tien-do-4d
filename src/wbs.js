@@ -1,3 +1,5 @@
+import { layout } from './layout.js';
+
 // Sinh danh sách công việc (WBS) từ thông số công trình.
 // Mỗi công việc: { id, name, dur, preds:[[idTrước, 'FS'|'SS', lag]], crew, grp }
 export function buildTasks(P) {
@@ -7,11 +9,12 @@ export function buildTasks(P) {
     T.push({ id: T.length, name, dur: Math.max(1, Math.round(dur)), preds, crew, grp });
     return T.length - 1;
   };
-  const nP = (P.bx + 1) * (P.by + 1) * 4;
+  const L = layout(P);
+  const nP = L.points * 4;
   const B = P.base;
 
   const a = add('Chuẩn bị mặt bằng, rào chắn, lán trại', 4, [], 8, 'Chuẩn bị');
-  if (B) K.dw = add('Thi công tường vây', Math.ceil((2 * (P.bx + P.by) * P.span) / 6 / 1.2), [[a, 'FS', 0]], 14, 'Phần ngầm');
+  if (B) K.dw = add('Thi công tường vây', Math.ceil((2 * (L.W + L.D)) / 6 / 1.2), [[a, 'FS', 0]], 14, 'Phần ngầm');
   K.pile = add(`Ép cọc BTCT (${nP} cọc)`, Math.ceil(nP / 10), B ? [[K.dw, 'SS', 3]] : [[a, 'FS', 0]], 10, 'Phần ngầm');
   K.dig = add(B ? 'Đào đất tầng hầm' : 'Đào đất hố móng', B ? 5 * B + 4 : 5, [[K.pile, 'FS', 0]].concat(B ? [[K.dw, 'FS', 0]] : []), 12, 'Phần ngầm');
   K.fnd = add(B ? 'Đài cọc & sàn đáy hầm' : 'Bê tông lót, đài & giằng móng', B ? 10 : 8, [[K.dig, 'FS', 0]], 22, 'Phần ngầm');

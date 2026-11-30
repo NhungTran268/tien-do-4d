@@ -1,12 +1,15 @@
+import { normalizeParams } from './layout.js';
+
 // Lưu / mở dự án. Hiện lưu trong trình duyệt (localStorage) và xuất/nhập file .json.
 // Sau này thay phần lưu trình duyệt bằng API máy chủ (PostgreSQL) mà không đổi định dạng file.
 export const FORMAT = 'tien-do-4d';
-export const VERSION = 1;
+export const VERSION = 2;
 const KEY = 'td4d.projects';
 const LAST = 'td4d.last';
 
 export const DEFAULT_PARAMS = {
-  shape: 'U', floors: 12, base: 1, bx: 5, by: 4, span: 6, fh: 3.6, bh: 3.3, cyc: 7, limit: 70, start: '2026-12-07',
+  shape: 'U', floors: 12, base: 1, bx: 5, by: 4, span: 6, fh: 3.6,
+  sx: null, sy: null, mask: null, core: null, equip: null, bh: 3.3, cyc: 7, limit: 70, start: '2026-12-07',
 };
 
 export function makeProject(name, params) {
@@ -39,7 +42,7 @@ export function lastProject() {
 }
 
 // Kiểm tra file nhập vào, chỉ nhận các thông số đã biết và trong giới hạn.
-const LIMITS = { floors: [3, 30], base: [0, 2], bx: [2, 8], by: [2, 6], cyc: [4, 14], limit: [20, 200] };
+const LIMITS = { floors: [3, 30], base: [0, 2], bx: [1, 10], by: [1, 8], cyc: [4, 14], limit: [20, 200] };
 export function parseProject(text) {
   const d = JSON.parse(text);
   if (!d || d.format !== FORMAT || !d.params) throw new Error('File không phải dự án Tiến Độ 4D');
@@ -50,7 +53,8 @@ export function parseProject(text) {
   }
   if (['U', 'R', 'L'].includes(d.params.shape)) p.shape = d.params.shape;
   if (/^\d{4}-\d{2}-\d{2}$/.test(d.params.start || '')) p.start = d.params.start;
-  return makeProject(String(d.name || 'Dự án nhập').slice(0, 80), p);
+  for (const k of ['sx', 'sy', 'mask', 'core', 'equip']) if (d.params[k] != null) p[k] = d.params[k];
+  return makeProject(String(d.name || 'Dự án nhập').slice(0, 80), normalizeParams(p));
 }
 
 export function downloadProject(p) {
