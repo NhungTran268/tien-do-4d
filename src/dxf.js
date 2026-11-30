@@ -291,3 +291,21 @@ export function dxfToPlan(text, opts = {}) {
     arch, report: { unit: unitName, source, nx: sx.length, ny: sy.length, columns: cols.length, matched, entities: entities.length, warn, alt: scored.length > 1 ? scored[1].source + ' khớp ' + scored[1].matched + ' cột' : '' },
   };
 }
+
+
+// Chuyển các nét DXF trên layer có tên tường thành các tường editable trong Skyline.
+// Đây là phép chuyển có chọn lọc, không cố đoán tường từ mọi nét của bản vẽ.
+export function dxfToEditableWalls(text) {
+  const { header, blocks, entities } = readAll(text);
+  const segs = [];
+  for (const e of entities) append(segs, geom(e, blocks).segs);
+  if (!segs.length) throw new Error('DXF không có nét vẽ để chuyển.');
+  const k = unitScale(header, segs, []);
+  const selected = segs.filter(s => WALL_LAYER.test(s[4] || '') && Math.hypot(s[2]-s[0], s[3]-s[1]) * k >= 0.3);
+  if (!selected.length) throw new Error('Không tìm thấy nét tường. Hãy đặt tên layer có chữ WALL / TUONG / TƯỜNG / XAY.');
+  let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity;
+  for(const s of selected){x0=Math.min(x0,s[0]);x1=Math.max(x1,s[2]);y0=Math.min(y0,s[1]);y1=Math.max(y1,s[3]);}
+  // origin ở góc trái-trên vùng nét tường, Z hướng xuống.
+  const walls=selected.map((s,i)=>({id:'dxfw'+i,x1:Math.round((s[0]-x0)*k*100)/100,z1:Math.round((y1-s[1])*k*100)/100,x2:Math.round((s[2]-x0)*k*100)/100,z2:Math.round((y1-s[3])*k*100)/100,t:0.2}));
+  return {walls,count:walls.length,scale:k,unit:k===0.001?'mm':k===0.01?'cm':'m',width:(x1-x0)*k,depth:(y1-y0)*k};
+}
