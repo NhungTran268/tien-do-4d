@@ -1,7 +1,7 @@
 // Mặt bằng công trình: lưới trục (nhịp không đều), ô sàn, lõi thang, vị trí thiết bị.
 // Toạ độ tính bằng mét, gốc ở tâm khung bao công trình; +x sang phải (trục 1 → n), +z ra mặt tiền (trục A → …).
 
-export const LIM = { span: [3, 15], nx: [1, 10], ny: [1, 8] };
+export const LIM = { span: [3, 15], nx: [1, 16], ny: [1, 12] };
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
 export function presetMask(shape, nx, ny) {

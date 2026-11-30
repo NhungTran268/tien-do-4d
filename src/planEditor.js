@@ -1,6 +1,7 @@
 // Trình vẽ mặt bằng: lưới trục, ô sàn, lõi thang, kéo thả cẩu tháp & vận thăng, ảnh nền để đồ.
 import { layout, presetMask, resizeMask, LIM } from './layout.js';
 import { esc } from './util.js';
+import { dxfToPlan } from './dxf.js';
 
 const AX = (j) => String.fromCharCode(65 + j);
 const r1 = (v) => Math.round(v * 10) / 10;
@@ -9,6 +10,10 @@ export function createPlanEditor(root, { getParams, onChange }) {
   root.innerHTML = `
   <div class="pe-canvas"><svg class="pe-svg" role="img" aria-label="Mặt bằng công trình"></svg></div>
   <div class="pe-side">
+    <fieldset class="pe-under pe-dxf"><legend>Nhập bản vẽ mặt bằng kết cấu (DXF)</legend>
+      <input type="file" class="pe-dxfin" accept=".dxf,.dwg,.pdf,image/*" aria-label="Chọn file bản vẽ DXF">
+      <p class="pe-dxfmsg pe-hint">AutoCAD: File → Save As → chọn kiểu <b>DXF</b>. Phần mềm tự đọc đường trục và cột để dựng mặt bằng. Đường trục nên nằm trên lớp tên có chữ TRUC / AXIS / GRID, cột trên lớp COT / COLUMN.</p>
+    </fieldset>
     <p class="pe-sum" aria-live="polite"></p>
     <p class="pe-hint">Nhập các nhịp cách nhau bằng dấu chấm phẩy, ví dụ 6; 8,4; 6.</p>
     <label>Nhịp trục X, trục 1 → n (m)<input type="text" class="pe-sx" inputmode="decimal" placeholder="6; 6; 8,4; 6"></label>
@@ -36,7 +41,7 @@ export function createPlanEditor(root, { getParams, onChange }) {
   </div>`;
   const $ = (c) => root.querySelector(c);
   const svg = $('.pe-svg');
-  let mode = 'slab', img = null, drag = null;
+  let mode = 'slab', img = null, drag = null, dxfLines = null;
 
   const fmtSpans = (a) => a.map((v) => String(v).replace('.', ',')).join('; ');
   function parseSpans(txt, lim) {
@@ -63,10 +68,11 @@ export function createPlanEditor(root, { getParams, onChange }) {
     const unc = new Set(L.uncovered.map(([i, j]) => i + ',' + j));
     let s = `<defs><pattern id="pe-h" width="1.2" height="1.2" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="1.2" height="1.2" fill="rgba(228,0,43,.15)"/><line x1="0" y1="0" x2="0" y2="1.2" stroke="#e4002b" stroke-width=".25"/></pattern></defs>`;
     s += `<rect x="${-hw}" y="${hd}" width="${2 * hw}" height="3" fill="#3c4046"/><text x="0" y="${hd + 2}" font-size="1.3" text-anchor="middle" fill="#fff">Đường, mặt tiền</text>`;
+    if (dxfLines) s += `<path d="${dxfLines}" stroke="var(--mut)" stroke-width=".05" fill="none" opacity=".8" pointer-events="none"/>`;
     if (img) s += `<image href="${img.url}" x="${gx[0]}" y="${gz[0]}" width="${W}" height="${D}" preserveAspectRatio="none" opacity="${img.op}"/>`;
     for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) {
       const isOn = L.on(i, j), isCore = i === L.core.ci && j === L.core.cj;
-      const fill = isOn ? (isCore ? 'var(--pe-core)' : unc.has(i + ',' + j) ? 'url(#pe-h)' : 'var(--pe-slab)') : 'transparent';
+      const fill = isOn ? (isCore ? 'var(--pe-core)' : unc.has(i + ',' + j) ? 'url(#pe-h)' : dxfLines ? 'var(--pe-slab-t)' : 'var(--pe-slab)') : 'transparent';
       s += `<rect class="pe-cell" data-i="${i}" data-j="${j}" x="${gx[i]}" y="${gz[j]}" width="${P.sx[i]}" height="${P.sy[j]}" fill="${fill}" stroke="var(--pe-grid)" stroke-width=".08" ${isOn ? '' : 'stroke-dasharray=".4 .4"'}><title>Ô ${i + 1}-${i + 2} / ${AX(j)}-${AX(j + 1)}: ${isOn ? 'có sàn' : 'không có sàn'}</title></rect>`;
       if (isCore) s += `<text x="${(gx[i] + gx[i + 1]) / 2}" y="${(gz[j] + gz[j + 1]) / 2 + 0.5}" font-size="1.4" text-anchor="middle" fill="#fff" pointer-events="none">Lõi</text>`;
     }
@@ -176,6 +182,33 @@ export function createPlanEditor(root, { getParams, onChange }) {
   });
   $('.pe-op').addEventListener('input', (ev) => { if (img) { img.op = +ev.target.value; const im = svg.querySelector('image'); if (im) im.setAttribute('opacity', img.op); } });
   $('.pe-noimg').addEventListener('click', () => { if (img) URL.revokeObjectURL(img.url); img = null; $('.pe-img').value = ''; render(); });
+
+  $('.pe-dxfin').addEventListener('change', async (ev) => {
+    const f = ev.target.files[0], msg = $('.pe-dxfmsg');
+    if (!f) return;
+    msg.classList.remove('bad');
+    const ext = (f.name.split('.').pop() || '').toLowerCase();
+    if (ext !== 'dxf') {
+      msg.classList.add('bad');
+      msg.textContent = ext === 'dwg' ? 'File DWG là định dạng đóng của AutoCAD, trình duyệt không đọc được. Mở bằng AutoCAD rồi Save As → DXF.'
+        : 'Ảnh và PDF chưa tự nhận dạng được. Hãy dùng file DXF, hoặc tải ảnh vào ô "Ảnh mặt bằng để đồ theo" bên dưới rồi đồ lưới trục.';
+      ev.target.value = '';
+      return;
+    }
+    try {
+      const r = dxfToPlan(await f.text(), { maxX: LIM.nx[1], maxY: LIM.ny[1] });
+      dxfLines = r.lines.map(([a, b, c, d]) => `M${a.toFixed(2)} ${b.toFixed(2)}L${c.toFixed(2)} ${d.toFixed(2)}`).join('');
+      const P = getParams();
+      commit({ ...P, sx: r.sx, sy: r.sy, mask: r.mask, core: null, equip: { tc1: null, tc2: null, hoist: null } });
+      const R = r.report;
+      msg.innerHTML = `<b>Đã dựng từ ${esc(f.name)}</b>: ${R.nx} × ${R.ny} nhịp (đơn vị ${R.unit}, lấy theo ${R.source}), nhận ${R.matched}/${R.columns} cột. ` +
+        'Kiểm tra lại các ô sàn và bấm để sửa nếu cần.' + (R.warn.length ? '<br>' + R.warn.map(esc).join('<br>') : '');
+    } catch (err) {
+      msg.classList.add('bad');
+      msg.textContent = err.message || 'Không đọc được file.';
+    }
+    ev.target.value = '';
+  });
 
   return { render };
 }

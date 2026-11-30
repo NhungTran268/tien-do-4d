@@ -24,6 +24,7 @@ npm run build    # đóng gói vào thư mục dist/
 | `src/project.js` | Lưu/mở dự án (trình duyệt) và xuất/nhập file `.skyline4d.json` |
 | `src/layout.js` | Mặt bằng: nhịp trục, ô sàn, lõi, vị trí thiết bị, vùng phủ cẩu |
 | `src/planEditor.js` | Trình vẽ mặt bằng (SVG) |
+| `src/dxf.js` | Đọc bản vẽ DXF: lưới trục, cột → mặt bằng |
 | `src/main.js` | Giao diện, điều khiển |
 | `tests/` | Kiểm thử CPM |
 

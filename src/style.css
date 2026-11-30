@@ -66,7 +66,7 @@ input[type=date]{font:inherit;font-size:16px;height:40px;padding:0 8px;border:1p
 .plan{border-bottom:1px solid var(--line)}
 .plan summary{cursor:pointer;padding:12px max(3vw,16px);font-weight:800;font-size:18px;list-style-position:inside}
 .plan summary span{font-weight:400;font-size:14px;color:var(--mut);margin-left:8px}
-.pe{--pe-slab:light-dark(#c4c8ce,#4a5059);--pe-core:#5b616b;--pe-grid:light-dark(#9aa0a8,#666);--pe-axis:#e4002b;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px 24px;padding:0 max(3vw,16px) 20px}
+.pe{--pe-slab:light-dark(#c4c8ce,#4a5059);--pe-slab-t:light-dark(rgba(150,158,170,.35),rgba(120,128,140,.35));--pe-core:#5b616b;--pe-grid:light-dark(#9aa0a8,#666);--pe-axis:#e4002b;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px 24px;padding:0 max(3vw,16px) 20px}
 .pe-canvas{background:var(--soft);border:1px solid var(--line);border-radius:4px;min-height:320px}
 .pe-svg{display:block;width:100%;height:auto;max-height:70vh;touch-action:none;font-family:Archivo,system-ui,sans-serif;user-select:none}
 .pe-cell{cursor:pointer}.pe-cell:hover{stroke:var(--org);stroke-width:.25}
@@ -87,3 +87,4 @@ input[type=date]{font:inherit;font-size:16px;height:40px;padding:0 8px;border:1p
 .pe-under input[type=file]{font-size:14px}
 .pe-under .pe-mini{flex:none}
 @media(max-width:900px){.pe{grid-template-columns:1fr}}
+.pe-dxf{border-color:var(--ink)}.pe-dxfmsg.bad{color:var(--red);font-weight:700}

@@ -76,3 +76,21 @@ test('Vùng phủ cẩu: tầm với nhỏ thì báo ô ngoài tầm', () => {
   p.equip.tc1.r = 60;
   assert.equal(layout(p).uncovered.length, 0);
 });
+
+import { readFileSync } from 'node:fs';
+import { dxfToPlan } from '../src/dxf.js';
+
+test('DXF (mm, lớp TRUC, cột dạng block): nhịp không đều và mặt bằng chữ L', () => {
+  const r = dxfToPlan(readFileSync(new URL('./fixtures/mat-bang-mm.dxf', import.meta.url), 'utf8'));
+  assert.deepEqual(r.sx, [6, 8.4, 6, 8.4]);
+  assert.deepEqual(r.sy, [7.2, 7.2, 7.2]);
+  assert.equal(r.report.unit, 'mm');
+  assert.deepEqual(r.mask, ['1110', '1111', '1111']);
+});
+
+test('DXF chỉ có cột (m): suy lưới trục từ vị trí cột', () => {
+  const r = dxfToPlan(readFileSync(new URL('./fixtures/chi-co-cot-m.dxf', import.meta.url), 'utf8'));
+  assert.deepEqual(r.sx, [6, 6, 6]);
+  assert.deepEqual(r.sy, [8, 8]);
+  assert.equal(r.report.source, 'vị trí cột');
+});
