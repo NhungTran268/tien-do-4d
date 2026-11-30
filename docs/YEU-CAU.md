@@ -19,7 +19,7 @@ Trạng thái: ✅ xong · 🔄 đang làm / làm một phần · ⏳ chờ ch�
 | 9 | Nhiều sản phẩm: Đối tượng 3D, Dựng AutoCAD mặt bằng, Phối cảnh nội thất… | 🔄 | Đã có: Tiến độ 4D, Dựng mặt bằng & 3D, Dự toán. Chưa: Nội thất 3D, Phối cảnh AI, Chọn cẩu, Tổng mặt bằng, Nhật ký |
 | 10 | Bóc khối lượng & dự toán | ✅ | v0.6 |
 | 11 | Sửa lỗi "Maximum call stack size exceeded"; mọi phần chạy đều phải sửa lỗi | ✅ | Có bài chạy thử tự động qua tất cả trang |
-| 12 | Dự toán tự cập nhật theo công trình | 🔄 | Cập nhật khi mở/chuyển; chưa tự cập nhật giữa các tab đang mở. Đã đề xuất 3 việc, chưa chốt |
+| 12 | Dự toán tự cập nhật theo công trình | ✅ | v0.11: tự tính lại khi công trình đổi, kể cả ở tab khác |
 | 13 | Mọi nơi tải ảnh/bản vẽ lên đều cập nhật cả 4D | ✅ | Nét DXF và ảnh hiện trên nền 3D |
 | 14 | Quay video quá trình dựng, xuất video | ✅ | MP4/WebM, ngang/dọc/vuông |
 | 15 | Phản biện dự án | ✅ | Xem tin nhắn 18:5x |
@@ -31,6 +31,7 @@ Trạng thái: ✅ xong · 🔄 đang làm / làm một phần · ⏳ chờ ch�
 | 21 | Trong lúc làm, lưu lại và hỏi lại trước khi chốt để không sót tin nhắn | ✅ | Chính là sổ này |
 | 22 | Đánh giá cần điều chỉnh gì ở Dựng mặt bằng, Đối tượng 3D, Dự toán | ✅ | Thứ tự đã chốt 19:20, xem bên dưới |
 | 23 | Thêm Admin như WordPress: sửa web, tải ảnh, sửa mã code | ✅ | /quan-tri/ + /admin (Decap CMS). **Chờ chủ dự án bật đăng nhập GitHub OAuth** |
+| 24 | Bảng tính lưu dự án + câu lệnh để ChatGPT (AI khác) làm tiếp | ✅ | Google Sheets "Skyline 4D – Sổ dự án và bàn giao" + docs/BAN-GIAO-AI.md |
 
 ## Ghi chú mục 1 (19:36)
 
