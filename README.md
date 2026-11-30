@@ -5,6 +5,7 @@ Bộ công cụ số cho ngành xây dựng, chạy trên trình duyệt:
 - `/` trang chủ giới thiệu các sản phẩm
 - `/tien-do-4d/` Tiến độ & biện pháp thi công 4D
 - `/mat-bang/` Dựng mặt bằng AutoCAD & đối tượng 3D (xuất DXF, GLB, gửi sang Tiến độ 4D)
+- `/du-toan/` Bóc khối lượng & dự toán (từ Tiến độ 4D và Mặt bằng, xuất Excel có công thức)
 
 Link cũ `/app/` tự chuyển sang `/tien-do-4d/`.
 
@@ -33,6 +34,7 @@ npm run build    # đóng gói vào thư mục dist/
 | `src/dxf.js` | Đọc bản vẽ DXF: lưới trục, cột → mặt bằng |
 | `src/main.js` | Giao diện ứng dụng (`/app/`) |
 | `index.html`, `src/landing.*` | Trang chủ (`/`) với mô hình 3D tự phát |
+| `du-toan/`, `src/qto/` | Bóc khối lượng, dự toán, xuất Excel (ExcelJS) |
 | `mat-bang/`, `src/floorplan/` | Dựng mặt bằng: trình vẽ, xuất DXF R12, dựng 3D, xuất GLB |
 | `tests/` | Kiểm thử CPM |
 

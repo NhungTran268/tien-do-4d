@@ -170,6 +170,10 @@ $('png').addEventListener('click', () => {
   a.download = `skyline4d-ngay-${Math.floor(st.day) + 1}.png`;
   a.click();
 });
+$('toQto').addEventListener('click', () => {
+  try { localStorage.setItem('skyline.qto.handoff', JSON.stringify({ kind: 'struct', name: $('pname').value.trim() || 'Dự án', params: st.P })); } catch {}
+  location.href = '/du-toan/';
+});
 new ResizeObserver(drawCharts).observe($('gantt'));
 new ResizeObserver(drawCharts).observe($('hist'));
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', V.bgColor);

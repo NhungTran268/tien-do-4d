@@ -142,6 +142,12 @@ $('toSchedule').addEventListener('click', () => {
   }
 });
 
+$('toQto').addEventListener('click', () => {
+  const p = ed.getPlan();
+  try { localStorage.setItem('skyline.qto.handoff', JSON.stringify({ kind: 'arch', name: p.name, plan: { ...p, format: FORMAT } })); } catch {}
+  location.href = '/du-toan/';
+});
+
 /* ---------- chế độ xem, phím tắt ---------- */
 function setMode(m) {
   $('work').dataset.mode = m;

@@ -119,3 +119,25 @@ test('File mặt bằng: loại dữ liệu sai, giữ dữ liệu đúng', () =
   assert.equal(p.openings.length, 0);
   assert.throws(() => sanitize({ format: 'khac' }));
 });
+
+import { structQty, archQty, estimate, DEFAULT_PRICES } from '../src/qto/quantities.js';
+
+test('Khối lượng kết cấu: khung 2 × 1 nhịp 6 m, 3 tầng, không hầm (tính tay)', () => {
+  const P = normalizeParams({ sx: [6, 6], sy: [6], mask: ['11'], floors: 3, base: 0, fh: 3.6, cyc: 7 });
+  const { items } = structQty(P);
+  const q = (name) => items.find((i) => i.name.startsWith(name)).qty;
+  assert.equal(q('Bê tông dầm'), 15.12); // 3 × 42 m × 0,3 × 0,4
+  assert.equal(q('Bê tông cột 0.55'), 18.513); // 3 × 6 × 0,3025 × 3,4
+  assert.equal(q('Bê tông sàn'), 21.6); // 3 × (72 − 36 lõi) × 0,2
+  assert.equal(q('Ép cọc'), 336); // 6 đài × 4 × 14
+  assert.ok(!items.some((i) => i.code === 'tuongvay'));
+});
+
+test('Khối lượng kiến trúc: tường trừ ô cửa, dự toán cộng đúng', () => {
+  const plan = { wallH: 3, floors: 2, walls: [{ id: 'a', x1: 0, z1: 0, x2: 10, z2: 0, t: 0.2 }], openings: [{ id: 'o', wall: 'a', type: 'window', u: 5, w: 2, h: 1.5, sill: 0.9 }], cols: [], labels: [] };
+  const { items } = archQty(plan);
+  const xay = items.find((i) => i.code === 'xay');
+  assert.equal(xay.qty, 10.8); // 2 × (30 − 3) × 0,2
+  const e = estimate(items, DEFAULT_PRICES, { contingency: 10, vat: 0 });
+  assert.ok(Math.abs(e.total - e.direct * 1.1) < 1e-6);
+});
