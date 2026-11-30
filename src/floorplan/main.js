@@ -224,6 +224,13 @@ let convertDxfWalls = false;\nasync function loadUnder() {
   await new Promise((r) => setTimeout(r, 30));
   try {
     if (/\.dxf$/i.test(f.name)) {
+      if (convertDxfWalls) {
+        const r = dxfToEditableWalls(await f.text());
+        ed.commitPlan(p => { p.walls = r.walls; p.openings = []; p.cols = []; p.labels = []; });
+        V.build(ed.getPlan(), { keepView: false }); ed.fit();
+        msg.textContent = 'Đã chuyển '+r.count+' nét trên layer tường thành đối tượng tường. Kiểm tra và chỉnh lại trước khi dựng 3D.'; toast(msg.textContent);
+        convertDxfWalls = false; $('underFile').value = ''; return;
+      }
       const r = dxfToLines(await f.text());
       let w = 0, d = 0;
       for (const [a, b, c, e] of r.lines) { w = Math.max(w, a, c); d = Math.max(d, b, e); }
@@ -240,7 +247,8 @@ let convertDxfWalls = false;\nasync function loadUnder() {
     } else throw new Error('Chỉ nhận file DXF hoặc ảnh PNG, JPG, WebP. File DWG hãy lưu sang DXF trong AutoCAD.');
   } catch (err) { msg.textContent = err.message || 'Không đọc được file'; }
 }
-$('underFile').addEventListener('change', loadUnder);\n$('dxfWalls').addEventListener('click', () => { convertDxfWalls = true; $('underFile').click(); });
+$('underFile').addEventListener('change', loadUnder);
+$('dxfWalls').addEventListener('click', () => { convertDxfWalls = true; $('underFile').click(); });\n$('dxfWalls').addEventListener('click', () => { convertDxfWalls = true; $('underFile').click(); });
 $('underW').addEventListener('change', () => { if (under && under.image && $('underFile').files[0]) loadUnder(); });
 $('underClear').addEventListener('click', () => { if (under && under.image) URL.revokeObjectURL(under.image.url); $('underFile').value = ''; applyUnder(null); $('underMsg').textContent = 'Đã bỏ bản vẽ nền.'; });
 
