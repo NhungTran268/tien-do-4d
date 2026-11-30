@@ -216,7 +216,8 @@ $('toQto').addEventListener('click', () => { saveNow(); location.href = '/du-toa
 /* ---------- bản vẽ nền ---------- */
 let under = null;
 function applyUnder(u) { under = u; ed.setUnderlay(u); V.setUnderlay(u); V.build(ed.getPlan(), { keepView: false }); if (!ed.getPlan().walls.length) ed.fit(); }
-let convertDxfWalls = false;\nasync function loadUnder() {
+let convertDxfWalls = false;
+async function loadUnder() {
   const f = $('underFile').files[0];
   if (!f) return;
   const msg = $('underMsg');
