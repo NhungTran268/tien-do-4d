@@ -6,7 +6,7 @@ Phần 1 là quy tắc làm việc, phần 2 mô tả kho công trình, phần 3
 - Kho mã: https://github.com/NhungTran268/tien-do-4d (nhánh `main`)
 - Web: https://skyline4d.netlify.app
 - Bảng theo dõi tiến trình (Google Sheets của chủ dự án): https://docs.google.com/spreadsheets/d/1dcevKF4aKkGHSragRnzY6aXSQwiy8-cF9R1-pv_Z46s/edit
-- Cập nhật lần cuối: v0.11.1, 30/11/2026
+- Cập nhật lần cuối: v0.11.2 (đang triển khai trên nhánh giai-doan-2-mat-bang), 30/11/2026
 
 ## Phải đọc trước khi làm
 
@@ -181,7 +181,7 @@ Nguồn chính là `docs/YEU-CAU.md`; phần này chỉ tóm tắt.
 **Thứ tự đã chốt**
 
 1. ✅ Gộp một công trình dùng chung (v0.11). Xuất file và Khôi phục bản lưu giữ cả mặt bằng (v0.11.1).
-2. ⏳ Dựng mặt bằng: DXF thành tường sửa được; gõ kích thước; tự nhận phòng và diện tích; vẽ riêng từng tầng. Đã đề xuất 4 việc này, chờ chủ dự án "xác nhận".
+2. 🔄 Dựng mặt bằng: DXF thành tường sửa được; gõ kích thước; tự nhận phòng và diện tích; vẽ riêng từng tầng. Phạm vi đã chốt; đang triển khai trên nhánh `giai-doan-2-mat-bang`. Bản đầu bổ sung nhập chiều dài tường (mm).
 3. Dự toán: dòng tự nhập, bảng đơn giá riêng, thông tin công trình, in PDF, dòng tiền theo tiến độ. Cần xem lại đơn giá: nhà phố 5 × 18 m, 3 tầng ra phần bao che & hoàn thiện khoảng 2,9 tỷ, có vẻ cao.
 4. Đổi thẻ "Đối tượng 3D" thành "Nội thất 3D", hoặc gộp tạm cho đúng thực tế.
 5. ✅ Quản trị (Admin).
