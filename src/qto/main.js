@@ -1,6 +1,6 @@
 import { structQty, archQty, estimate, DEFAULT_ASSUME, DEFAULT_PRICES, GROUPS } from './quantities.js';
 import { normalizeParams } from '../layout.js';
-import { DEFAULT_PARAMS } from '../project.js';
+import { DEFAULT_PARAMS, listAll } from '../project.js';
 import { samplePlan, sanitize } from '../floorplan/model.js';
 import { esc, installErrorReporter } from '../util.js';
 
@@ -37,7 +37,7 @@ function loadSources() {
   if (hand && hand.kind === 'struct') sS.push(['hand', `Đang mở: ${hand.name}`, hand.params]);
   if (hand && hand.kind === 'arch') sA.push(['hand', `Đang mở: ${hand.name}`, hand.plan]);
   sS.push(['sample', 'Công trình mẫu 12 tầng, 1 hầm', DEFAULT_PARAMS]);
-  for (const p of Object.values(read('td4d.projects', {}))) sS.push(['p:' + p.name, p.name, p.params]);
+  for (const p of listAll()) sS.push(['p:' + p.id, p.name, p.params]);
   sS.push(['none', 'Không dùng', null]);
   sA.push(['none', 'Không dùng', null], ['sample', 'Mẫu nhà phố 5 × 18 m', samplePlan()]);
   for (const p of Object.values(read('skyline.matbang', {}))) sA.push(['m:' + p.name, p.name, p]);

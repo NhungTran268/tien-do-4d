@@ -87,54 +87,148 @@ function setCut() {
   $('cutv').textContent = v >= st.P.floors ? 'Toàn bộ' : 'T' + v;
 }
 
-/* ---------- dự án ---------- */
-function refreshList(sel) {
-  const list = PR.listProjects();
-  $('plist').innerHTML = list.length
-    ? list.map((p) => `<option value="${esc(p.name)}">${esc(p.name)}</option>`).join('')
-    : '<option value="">Chưa có dự án đã lưu</option>';
-  if (sel) $('plist').value = sel;
+/* ---------- công trình: danh sách, mở, tự lưu, bản lưu ---------- */
+let curId = '', saveT = null;
+const vnTime = (iso) => { try { const d = new Date(iso); return d.toLocaleDateString('vi-VN') + ' ' + d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }); } catch { return ''; } };
+function stats() { const L = layout(st.P); return { end: st.end, finish: fmt(st.P.start, st.end), floors: st.P.floors, base: st.P.base, W: Math.round(L.W * 10) / 10, D: Math.round(L.D * 10) / 10, area: Math.round(L.area) }; }
+function thumb() {
+  try {
+    const src = V.canvas(), c = document.createElement('canvas');
+    c.width = 400; c.height = 250;
+    const sr = src.width / src.height, dr = 1.6;
+    let sw = src.width, sh = src.height, sx = 0, sy = 0;
+    if (sr > dr) { sw = src.height * dr; sx = (src.width - sw) / 2; } else { sh = src.width / dr; sy = (src.height - sh) / 2; }
+    c.getContext('2d').drawImage(src, sx, sy, sw, sh, 0, 0, 400, 250);
+    return c.toDataURL('image/jpeg', 0.72);
+  } catch { return ''; }
+}
+function saveNow(withThumb) {
+  if (!curId) return;
+  clearTimeout(saveT);
+  const ok = PR.updateProject(curId, { name: $('pname').value.trim() || 'Công trình', params: st.P, stats: stats(), ...(withThumb ? { thumb: thumb() } : {}) });
+  st.dirty = !ok;
+  $('saved').textContent = ok ? 'Đã tự lưu ' + new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) : 'Bộ nhớ trình duyệt đầy, hãy Xuất file';
 }
 function markDirty(v = true) {
   st.dirty = v;
-  $('saved').textContent = v ? 'Chưa lưu thay đổi' : 'Đã lưu ' + new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+  if (!v) return;
+  $('saved').textContent = 'Đang lưu…';
+  clearTimeout(saveT);
+  saveT = setTimeout(() => saveNow(false), 700);
 }
-function loadProject(p) {
+function refreshVersions() {
+  const p = PR.getById(curId), vs = p && p.versions ? p.versions.slice().reverse() : [];
+  $('vlist').innerHTML = vs.length ? vs.map((v, i) => `<option value="${vs.length - 1 - i}">${esc(vnTime(v.at))}${v.label ? ' · ' + esc(v.label) : ''}</option>`).join('') : '<option value="">Chưa có bản lưu</option>';
+  $('restore').disabled = !vs.length;
+}
+function renderHub() {
+  const list = PR.listAll();
+  const card = (p) => {
+    const s = p.stats;
+    return `<article class="card"><button class="open" data-open="${esc(p.id)}" aria-label="Mở ${esc(p.name)}">
+      <div class="thumb">${p.thumb ? `<img src="${esc(p.thumb)}" alt="">` : 'Chưa có ảnh, mở để tạo'}</div>
+      <h3>${esc(p.name)}</h3>
+      <p class="meta">${s ? `${s.floors} tầng${s.base ? ' + ' + s.base + ' hầm' : ''} · ${s.W} × ${s.D} m · ${s.end} ngày` : 'Chưa tính tiến độ'}</p>
+      <p class="meta">Sửa lần cuối ${esc(vnTime(p.savedAt))}${p.versions && p.versions.length ? ' · ' + p.versions.length + ' bản lưu' : ''}</p></button>
+      <div class="acts"><button data-dup="${esc(p.id)}">Nhân bản</button><button data-exp="${esc(p.id)}">Xuất file</button><button data-del="${esc(p.id)}">Xoá</button></div></article>`;
+  };
+  $('cards').innerHTML = '<button class="card new" id="newCard">+ Công trình mới</button>' + list.map(card).join('');
+}
+function showHub() {
+  if (curId) saveNow(true);
+  st.play = false;
+  $('play').textContent = '▶ Phát 4D';
+  curId = '';
+  PR.setCurrent('');
+  $('ws').hidden = true; $('projBar').hidden = true; $('hub').hidden = false;
+  if (location.hash) history.replaceState(null, '', location.pathname);
+  renderHub();
+  document.title = 'Công trình của tôi · Skyline 4D';
+}
+function openProject(id, { play = false } = {}) {
+  const p = PR.getById(id);
+  if (!p) { toast('Không tìm thấy công trình'); showHub(); return; }
+  curId = id;
+  PR.setCurrent(id);
+  $('hub').hidden = true; $('ws').hidden = false; $('projBar').hidden = false;
+  if (location.hash !== '#cong-trinh') history.pushState(null, '', '#cong-trinh');
   st.P = normalizeParams({ ...PR.DEFAULT_PARAMS, ...p.params });
   $('pname').value = p.name;
   $('title').textContent = p.name;
+  document.title = p.name + ' · Tiến độ 4D';
+  paramsToUI();
+  V.resize();
+  rebuild();
+  refreshVersions();
+  $('saved').textContent = 'Đã mở, mọi thay đổi tự lưu';
+  st.dirty = false;
+  if (play) { setDay(0); st.play = !matchMedia('(prefers-reduced-motion: reduce)').matches; $('play').textContent = st.play ? '❚❚ Tạm dừng' : '▶ Phát 4D'; }
+  else { const s5 = st.T[st.K.slab[Math.min(3, st.P.floors - 1)]]; setDay(s5 ? s5.ef : 0); }
+  setTimeout(() => { if (curId === id && !p.thumb) saveNow(true); }, 1500);
+}
+const PRESETS = {
+  pho: { sx: [5], sy: [6, 5, 3.5, 3.5], mask: null, floors: 4, base: 0, cyc: 10, core: null, equip: null, arch: null },
+  cao: { sx: [6, 6, 6, 6, 6], sy: [6, 6, 6, 6], mask: null, shape: 'U', floors: 12, base: 1, cyc: 7, core: null, equip: null, arch: null },
+};
+$('cards').addEventListener('click', (e) => {
+  const t = e.target.closest('button');
+  if (!t) return;
+  if (t.id === 'newCard') { $('newBtn').click(); return; }
+  if (t.dataset.open) openProject(t.dataset.open);
+  if (t.dataset.dup) { PR.duplicateProject(t.dataset.dup); renderHub(); toast('Đã nhân bản'); }
+  if (t.dataset.exp) { const p = PR.getById(t.dataset.exp); if (p) PR.downloadProject(PR.makeProject(p.name, p.params)); }
+  if (t.dataset.del) {
+    if (t.dataset.confirm) { const p = PR.getById(t.dataset.del); PR.removeProject(t.dataset.del); renderHub(); toast('Đã xoá “' + (p ? p.name : '') + '”'); return; }
+    t.dataset.confirm = '1'; t.textContent = 'Bấm lần nữa để xoá';
+    setTimeout(() => { if (t.isConnected) { delete t.dataset.confirm; t.textContent = 'Xoá'; } }, 3000);
+  }
+});
+$('newBtn').addEventListener('click', () => { $('newName').value = 'Công trình mới'; $('newDlg').hidden = false; $('newName').select(); });
+$('newCancel').addEventListener('click', () => { $('newDlg').hidden = true; });
+$('newDlg').addEventListener('keydown', (e) => { if (e.key === 'Escape') $('newDlg').hidden = true; });
+$('newGo').addEventListener('click', () => {
+  const type = document.querySelector('input[name=ntype]:checked').value;
+  const name = $('newName').value.trim() || 'Công trình mới';
+  const id = PR.createProject(name, { ...PR.DEFAULT_PARAMS, ...(PRESETS[type] || PRESETS.pho) });
+  $('newDlg').hidden = true;
+  openProject(id, { play: type !== 'dxf' });
+  if (type === 'dxf') {
+    $('planBox').open = true;
+    $('planBox').scrollIntoView({ block: 'start' });
+    setTimeout(() => document.querySelector('.pe-dxfin').click(), 200);
+  }
+});
+$('back').addEventListener('click', () => showHub());
+addEventListener('popstate', () => { if (location.hash !== '#cong-trinh' && curId) showHub(); else if (location.hash === '#cong-trinh' && !curId && PR.getCurrent()) openProject(PR.getCurrent()); });
+$('save').addEventListener('click', () => {
+  saveNow(true);
+  PR.addVersion(curId, `${st.P.floors} tầng, ${st.end} ngày`);
+  refreshVersions();
+  toast('Đã lưu bản ' + new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }));
+});
+$('restore').addEventListener('click', () => {
+  const p = PR.getById(curId), v = p && p.versions[+$('vlist').value];
+  if (!v) return;
+  PR.addVersion(curId, 'trước khi khôi phục');
+  st.P = normalizeParams({ ...PR.DEFAULT_PARAMS, ...v.params });
   paramsToUI();
   rebuild();
-  markDirty(false);
-}
-$('save').addEventListener('click', () => {
-  const name = $('pname').value.trim() || 'Dự án chưa đặt tên';
-  $('pname').value = name;
-  $('title').textContent = name;
-  if (PR.saveProject(PR.makeProject(name, st.P))) { refreshList(name); markDirty(false); toast('Đã lưu dự án “' + name + '”'); }
-  else toast('Trình duyệt không cho lưu, hãy dùng Xuất file');
+  saveNow(true);
+  refreshVersions();
+  toast('Đã khôi phục bản ' + vnTime(v.at));
 });
-$('open').addEventListener('click', () => {
-  const p = PR.getProject($('plist').value);
-  if (p) { loadProject(p); toast('Đã mở “' + p.name + '”'); }
-});
-$('del').addEventListener('click', () => {
-  const n = $('plist').value;
-  if (!n) return;
-  if ($('del').dataset.confirm !== n) { $('del').dataset.confirm = n; $('del').textContent = 'Bấm lần nữa để xoá'; setTimeout(() => { $('del').textContent = 'Xoá'; delete $('del').dataset.confirm; }, 3000); return; }
-  PR.deleteProject(n); refreshList(); $('del').textContent = 'Xoá'; delete $('del').dataset.confirm; toast('Đã xoá “' + n + '”');
-});
-$('export').addEventListener('click', () => PR.downloadProject(PR.makeProject($('pname').value.trim() || 'du-an', st.P)));
+$('export').addEventListener('click', () => PR.downloadProject(PR.makeProject($('pname').value.trim() || 'cong-trinh', st.P)));
 $('importBtn').addEventListener('click', () => $('importFile').click());
 $('importFile').addEventListener('change', async (e) => {
   const f = e.target.files[0];
   if (!f) return;
-  try { const p = PR.parseProject(await f.text()); loadProject(p); markDirty(true); toast('Đã nhập “' + p.name + '”, bấm Lưu để giữ lại'); }
+  try { const p = PR.parseProject(await f.text()); const id = PR.createProject(p.name, p.params); openProject(id); toast('Đã nhập “' + p.name + '” thành công trình mới'); }
   catch (err) { toast(err.message || 'File không đọc được'); }
   e.target.value = '';
 });
-$('pname').addEventListener('input', () => { $('title').textContent = $('pname').value || 'Dự án chưa đặt tên'; markDirty(); });
-window.addEventListener('beforeunload', (e) => { if (st.dirty) e.preventDefault(); });
+$('pname').addEventListener('input', () => { $('title').textContent = $('pname').value || 'Công trình'; markDirty(); });
+window.addEventListener('beforeunload', () => { if (curId && st.dirty) saveNow(true); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && curId) saveNow(true); });
 
 /* ---------- điều khiển ---------- */
 IDS.forEach((k) => $(k).addEventListener('change', () => { uiToParams(); rebuild(); markDirty(); }));
@@ -174,7 +268,8 @@ $('png').addEventListener('click', () => {
   a.click();
 });
 $('toQto').addEventListener('click', () => {
-  try { localStorage.setItem('skyline.qto.handoff', JSON.stringify({ kind: 'struct', name: $('pname').value.trim() || 'Dự án', params: st.P })); } catch {}
+  saveNow(true);
+  try { localStorage.setItem('skyline.qto.handoff', JSON.stringify({ kind: 'struct', name: $('pname').value.trim() || 'Công trình', params: st.P })); } catch {}
   location.href = '/du-toan/';
 });
 new ResizeObserver(drawCharts).observe($('gantt'));
@@ -191,30 +286,18 @@ plan = createPlanEditor($('planEditor'), {
   onUnderlay: (u) => { V.setUnderlay(u); if (u.lines || u.image) V.setView('top'); for (const x of $('views').children) x.setAttribute('aria-pressed', x.dataset.v === 'top'); },
 });
 V.bgColor();
-const last = PR.lastProject();
-refreshList(last && last.name);
 let handoff = null;
 if (location.hash === '#nhap-mat-bang') {
   try { handoff = JSON.parse(localStorage.getItem('skyline.handoff') || 'null'); localStorage.removeItem('skyline.handoff'); } catch {}
   history.replaceState(null, '', location.pathname);
 }
 if (handoff && Array.isArray(handoff.sx)) {
-  const base = last ? last.params : PR.DEFAULT_PARAMS;
-  loadProject(PR.makeProject(String(handoff.name || 'Mặt bằng').slice(0, 80), normalizeParams({ ...PR.DEFAULT_PARAMS, ...base, sx: handoff.sx, sy: handoff.sy, mask: handoff.mask, core: null, equip: null, floors: Math.min(30, Math.max(3, handoff.floors | 0)) })));
-  markDirty(true);
-  toast('Đã nhận mặt bằng “' + handoff.name + '” và dựng 4D, bấm Lưu để giữ lại');
-  setDay(0);
-  st.play = !matchMedia('(prefers-reduced-motion: reduce)').matches;
-  $('play').textContent = st.play ? '❚❚ Tạm dừng' : '▶ Phát 4D';
+  const id = PR.createProject(String(handoff.name || 'Mặt bằng').slice(0, 80), { ...PR.DEFAULT_PARAMS, sx: handoff.sx, sy: handoff.sy, mask: handoff.mask, core: null, equip: null, floors: Math.min(30, Math.max(3, handoff.floors | 0)), base: 0 });
+  openProject(id, { play: true });
+  toast('Đã nhận mặt bằng “' + handoff.name + '” thành công trình mới và dựng 4D');
   setTimeout(() => $('view').scrollIntoView({ block: 'center' }), 300);
-} else if (last) loadProject(last);
-else {
-  paramsToUI();
-  rebuild();
-  const s5 = st.T[st.K.slab[Math.min(5, st.P.floors - 1)]];
-  setDay(s5.es + s5.dur * 0.7);
-  $('saved').textContent = 'Dự án mẫu, chưa lưu';
-}
+} else if (location.hash === '#cong-trinh' && PR.getCurrent() && PR.getById(PR.getCurrent())) openProject(PR.getCurrent());
+else showHub();
 
 /* ---------- sau khi nhập bản vẽ: hỏi số tầng rồi dựng 4D ---------- */
 function openImport(info) {
@@ -289,11 +372,12 @@ $('recGo').addEventListener('click', async () => {
   rec.on = false; $('recGo').disabled = false; $('recCancel').textContent = 'Đóng'; document.querySelector('.dlg-prog').hidden = true; $('recDlg').hidden = true;
 });
 
+
 let lastT = performance.now();
 function loop(t) {
   const dt = Math.min(0.1, (t - lastT) / 1000);
   lastT = t;
-  if (rec.on) { requestAnimationFrame(loop); return; }
+  if (rec.on || !curId) { requestAnimationFrame(loop); return; }
   if (st.play) {
     let d = st.day + dt * st.speed * 5;
     if (d >= st.end) { d = st.end; st.play = false; $('play').textContent = '▶ Phát 4D'; }

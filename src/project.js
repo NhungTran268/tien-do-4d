@@ -67,3 +67,57 @@ export function downloadProject(p) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
+
+/* ===== Kho công trình v2: mỗi công trình có mã, tự lưu, bản lưu, ảnh thu nhỏ ===== */
+const KEY2 = 'skyline.projects.v2';
+const CUR = 'skyline.current';
+const uid = () => 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+function read2() { try { return JSON.parse(localStorage.getItem(KEY2) || 'null'); } catch { return null; } }
+function write2(all) {
+  try { localStorage.setItem(KEY2, JSON.stringify(all)); return true; }
+  catch {
+    // đầy bộ nhớ: bỏ bớt bản lưu cũ và ảnh rồi thử lại
+    for (const p of Object.values(all)) { p.versions = (p.versions || []).slice(-3); }
+    try { localStorage.setItem(KEY2, JSON.stringify(all)); return true; } catch { return false; }
+  }
+}
+export function store() {
+  let all = read2();
+  if (!all) {
+    all = {};
+    // chuyển dự án lưu theo cách cũ (theo tên) sang kho mới
+    for (const p of Object.values(readAll())) {
+      const id = uid();
+      all[id] = { id, name: p.name, params: p.params, createdAt: p.savedAt, savedAt: p.savedAt, versions: [], thumb: '', stats: null };
+    }
+    write2(all);
+  }
+  return all;
+}
+export const listAll = () => Object.values(store()).sort((a, b) => (b.savedAt || '').localeCompare(a.savedAt || ''));
+export const getById = (id) => store()[id] || null;
+export function createProject(name, params) {
+  const all = store(), id = uid(), now = new Date().toISOString();
+  all[id] = { id, name: String(name || 'Công trình mới').slice(0, 80), params: normalizeParams(params), createdAt: now, savedAt: now, versions: [], thumb: '', stats: null };
+  write2(all);
+  return id;
+}
+export function updateProject(id, patch) {
+  const all = store();
+  if (!all[id]) return false;
+  Object.assign(all[id], patch, { savedAt: new Date().toISOString() });
+  return write2(all);
+}
+export function addVersion(id, label) {
+  const all = store(), p = all[id];
+  if (!p) return false;
+  p.versions = (p.versions || []).concat([{ at: new Date().toISOString(), label: String(label || '').slice(0, 60), params: p.params }]).slice(-20);
+  return write2(all);
+}
+export function removeProject(id) { const all = store(); delete all[id]; write2(all); }
+export function duplicateProject(id) {
+  const p = getById(id);
+  return p ? createProject(p.name + ' (bản sao)', p.params) : null;
+}
+export const setCurrent = (id) => { try { sessionStorage.setItem(CUR, id || ''); } catch {} };
+export const getCurrent = () => { try { return sessionStorage.getItem(CUR) || ''; } catch { return ''; } };

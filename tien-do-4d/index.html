@@ -17,18 +17,29 @@
   <b>Skyline <span>4D</span></b>
  </a>
  <nav class="appnav" aria-label="Sản phẩm"><a href="/#san-pham">Sản phẩm</a><a href="/mat-bang/">Dựng mặt bằng & 3D</a><a href="/du-toan/">Dự toán</a></nav>
- <div class="proj">
-  <input type="text" id="pname" value="Công trình nhà dân dụng nhiều tầng" aria-label="Tên dự án" maxlength="80">
-  <button id="save" class="pri">Lưu</button>
-  <select id="plist" aria-label="Dự án đã lưu"></select>
-  <button id="open">Mở</button>
-  <button id="del">Xoá</button>
+ <div class="proj" id="projBar" hidden>
+  <button id="back" title="Về danh sách công trình">← Công trình</button>
+  <input type="text" id="pname" aria-label="Tên công trình" maxlength="80">
+  <button id="save" class="pri" title="Lưu thành một bản để quay lại sau">Lưu bản</button>
+  <select id="vlist" aria-label="Các bản đã lưu"></select>
+  <button id="restore">Khôi phục</button>
   <button id="export">Xuất file</button>
-  <button id="importBtn">Nhập file</button>
-  <input type="file" id="importFile" accept=".json,application/json" hidden>
   <span class="saved" id="saved"></span>
  </div>
 </div>
+<section class="hub" id="hub" aria-labelledby="hubTitle">
+ <div class="hub-head">
+  <h1 id="hubTitle">Công trình của tôi</h1>
+  <div class="hub-act">
+   <button id="newBtn" class="pri">+ Công trình mới</button>
+   <button id="importBtn">Nhập file dự án</button>
+   <input type="file" id="importFile" accept=".json,application/json" hidden>
+  </div>
+ </div>
+ <p class="muted">Tự lưu mọi thay đổi trên máy này. Bấm "Lưu bản" trong công trình để giữ một mốc có thể khôi phục. Muốn chuyển sang máy khác, dùng Xuất file.</p>
+ <div class="cards" id="cards"></div>
+</section>
+<div id="ws" hidden>
 <header>
  <div><h1 id="title">Công trình nhà dân dụng nhiều tầng</h1>
  <p class="sub">Nhập kích thước công trình → tự sinh WBS, tính CPM, vẽ Gantt và dựng mô hình biện pháp thi công theo từng ngày.</p></div>
@@ -105,6 +116,21 @@
  <div><h3>Sau đó: sửa tiến độ</h3><p>Sửa WBS trên bảng, lịch nghỉ, baseline, % thực tế, cân bằng nguồn lực, nhập/xuất MS Project.</p></div>
  <div><h3>Lâu dài: tài khoản & BIM</h3><p>Lưu dự án trên máy chủ, nhiều người cùng xem, nhập file IFC từ Revit.</p></div>
 </section>
+</div>
+<div class="dlg" id="newDlg" hidden role="dialog" aria-modal="true" aria-labelledby="newTitle">
+ <div class="dlg-box">
+  <h2 id="newTitle">Tạo công trình mới</h2>
+  <div class="dlg-grid">
+   <label style="grid-column:1/-1">Tên công trình<input type="text" id="newName" maxlength="80" value="Công trình mới"></label>
+  </div>
+  <div class="types" role="radiogroup" aria-label="Bắt đầu từ">
+   <label class="type"><input type="radio" name="ntype" value="pho" checked><b>Nhà phố</b><span>5 × 18 m, 4 tầng, không hầm. Không cẩu tháp, giàn giáo bao quanh.</span></label>
+   <label class="type"><input type="radio" name="ntype" value="cao"><b>Nhà cao tầng</b><span>Mặt bằng chữ U 30 × 24 m, 12 tầng, 1 hầm, 2 cẩu tháp.</span></label>
+   <label class="type"><input type="radio" name="ntype" value="dxf"><b>Từ bản vẽ DXF</b><span>Tải bản vẽ, phần mềm đọc lưới trục, cột, tường rồi hỏi số tầng.</span></label>
+  </div>
+  <div class="dlg-btns"><button id="newCancel">Huỷ</button><button id="newGo" class="pri">Tạo và mở</button></div>
+ </div>
+</div>
 <div id="toast" role="status"></div>
 <script type="module" src="/src/main.js"></script>
 </body>
