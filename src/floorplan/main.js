@@ -249,7 +249,7 @@ async function loadUnder() {
   } catch (err) { msg.textContent = err.message || 'Không đọc được file'; }
 }
 $('underFile').addEventListener('change', loadUnder);
-$('dxfWalls').addEventListener('click', () => { convertDxfWalls = true; $('underFile').click(); });\n$('dxfWalls').addEventListener('click', () => { convertDxfWalls = true; $('underFile').click(); });
+$('dxfWalls').addEventListener('click', () => { convertDxfWalls = true; $('underFile').click(); });
 $('underW').addEventListener('change', () => { if (under && under.image && $('underFile').files[0]) loadUnder(); });
 $('underClear').addEventListener('click', () => { if (under && under.image) URL.revokeObjectURL(under.image.url); $('underFile').value = ''; applyUnder(null); $('underMsg').textContent = 'Đã bỏ bản vẽ nền.'; });
 
