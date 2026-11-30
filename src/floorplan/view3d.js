@@ -108,6 +108,7 @@ export function build(plan, { cutTop = false, keepView = false } = {}) {
 
 export function render() { ctl.update(); R.render(S, cam); }
 export const snapshot = () => R.domElement.toDataURL('image/png');
+export const canvas = () => R.domElement;
 
 export function exportGLB() {
   return new Promise((res, rej) => {

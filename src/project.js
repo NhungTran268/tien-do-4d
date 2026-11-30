@@ -43,7 +43,7 @@ export function lastProject() {
 }
 
 // Kiểm tra file nhập vào, chỉ nhận các thông số đã biết và trong giới hạn.
-const LIMITS = { floors: [3, 30], base: [0, 2], bx: [1, 16], by: [1, 12], cyc: [4, 14], limit: [20, 200] };
+const LIMITS = { floors: [1, 30], base: [0, 2], bx: [1, 16], by: [1, 12], cyc: [4, 14], limit: [20, 200] };
 export function parseProject(text) {
   let d;
   try { d = JSON.parse(text); } catch { throw new Error('File không phải dự án Skyline 4D. Hãy chọn file .skyline4d.json đã xuất từ ứng dụng; bản vẽ DXF thì nhập ở mục Mặt bằng công trình.'); }
@@ -96,9 +96,9 @@ export function store() {
 }
 export const listAll = () => Object.values(store()).sort((a, b) => (b.savedAt || '').localeCompare(a.savedAt || ''));
 export const getById = (id) => store()[id] || null;
-export function createProject(name, params) {
+export function createProject(name, params, extra = {}) {
   const all = store(), id = uid(), now = new Date().toISOString();
-  all[id] = { id, name: String(name || 'Công trình mới').slice(0, 80), params: normalizeParams(params), createdAt: now, savedAt: now, versions: [], thumb: '', stats: null };
+  all[id] = { id, name: String(name || 'Công trình mới').slice(0, 80), params: normalizeParams(params), plan: null, createdAt: now, savedAt: now, versions: [], thumb: '', stats: null, ...extra };
   write2(all);
   return id;
 }
@@ -111,13 +111,14 @@ export function updateProject(id, patch) {
 export function addVersion(id, label) {
   const all = store(), p = all[id];
   if (!p) return false;
-  p.versions = (p.versions || []).concat([{ at: new Date().toISOString(), label: String(label || '').slice(0, 60), params: p.params }]).slice(-20);
+  p.versions = (p.versions || []).concat([{ at: new Date().toISOString(), label: String(label || '').slice(0, 60), params: p.params, plan: p.plan || null }]).slice(-20);
   return write2(all);
 }
 export function removeProject(id) { const all = store(); delete all[id]; write2(all); }
 export function duplicateProject(id) {
   const p = getById(id);
-  return p ? createProject(p.name + ' (bản sao)', p.params) : null;
+  return p ? createProject(p.name + ' (bản sao)', p.params, { plan: p.plan || null, thumb: p.thumb || '' }) : null;
 }
-export const setCurrent = (id) => { try { sessionStorage.setItem(CUR, id || ''); } catch {} };
-export const getCurrent = () => { try { return sessionStorage.getItem(CUR) || ''; } catch { return ''; } };
+export const setCurrent = (id) => { try { localStorage.setItem(CUR, id || ''); } catch {} };
+export const getCurrent = () => { try { return localStorage.getItem(CUR) || ''; } catch { return ''; } };
+export const STORE_KEY = KEY2;

@@ -7,6 +7,7 @@ import * as PR from './project.js';
 import { normalizeParams, layout } from './layout.js';
 import { createPlanEditor } from './planEditor.js';
 import { record, pickType, drawBand } from './recorder.js';
+import { mountBar, watchProject } from './projectBar.js';
 
 const $ = (id) => document.getElementById(id);
 const IDS = ['floors', 'base', 'cyc', 'limit'];
@@ -88,7 +89,9 @@ function setCut() {
 }
 
 /* ---------- công trình: danh sách, mở, tự lưu, bản lưu ---------- */
-let curId = '', saveT = null;
+let curId = '', saveT = null, stamp = '';
+const setBarName = mountBar($('pbar'), 'tiendo', { onSwitch: (id) => { saveNow(true); openProject(id); } });
+$('pbar').querySelector('.pb-back').addEventListener('click', (e) => { e.preventDefault(); showHub(); });
 const vnTime = (iso) => { try { const d = new Date(iso); return d.toLocaleDateString('vi-VN') + ' ' + d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }); } catch { return ''; } };
 function stats() { const L = layout(st.P); return { end: st.end, finish: fmt(st.P.start, st.end), floors: st.P.floors, base: st.P.base, W: Math.round(L.W * 10) / 10, D: Math.round(L.D * 10) / 10, area: Math.round(L.area) }; }
 function thumb() {
@@ -107,6 +110,7 @@ function saveNow(withThumb) {
   clearTimeout(saveT);
   const ok = PR.updateProject(curId, { name: $('pname').value.trim() || 'Công trình', params: st.P, stats: stats(), ...(withThumb ? { thumb: thumb() } : {}) });
   st.dirty = !ok;
+  stamp = (PR.getById(curId) || {}).savedAt;
   $('saved').textContent = ok ? 'Đã tự lưu ' + new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) : 'Bộ nhớ trình duyệt đầy, hãy Xuất file';
 }
 function markDirty(v = true) {
@@ -130,7 +134,7 @@ function renderHub() {
       <h3>${esc(p.name)}</h3>
       <p class="meta">${s ? `${s.floors} tầng${s.base ? ' + ' + s.base + ' hầm' : ''} · ${s.W} × ${s.D} m · ${s.end} ngày` : 'Chưa tính tiến độ'}</p>
       <p class="meta">Sửa lần cuối ${esc(vnTime(p.savedAt))}${p.versions && p.versions.length ? ' · ' + p.versions.length + ' bản lưu' : ''}</p></button>
-      <div class="acts"><button data-dup="${esc(p.id)}">Nhân bản</button><button data-exp="${esc(p.id)}">Xuất file</button><button data-del="${esc(p.id)}">Xoá</button></div></article>`;
+      <div class="acts"><button data-go="/mat-bang/#cong-trinh" data-id="${esc(p.id)}">Mặt bằng</button><button data-go="/du-toan/#cong-trinh" data-id="${esc(p.id)}">Dự toán</button><button data-dup="${esc(p.id)}">Nhân bản</button><button data-exp="${esc(p.id)}">Xuất file</button><button data-del="${esc(p.id)}">Xoá</button></div></article>`;
   };
   $('cards').innerHTML = '<button class="card new" id="newCard">+ Công trình mới</button>' + list.map(card).join('');
 }
@@ -140,7 +144,7 @@ function showHub() {
   $('play').textContent = '▶ Phát 4D';
   curId = '';
   PR.setCurrent('');
-  $('ws').hidden = true; $('projBar').hidden = true; $('hub').hidden = false;
+  $('ws').hidden = true; $('projBar').hidden = true; $('pbar').hidden = true; $('hub').hidden = false;
   if (location.hash) history.replaceState(null, '', location.pathname);
   renderHub();
   document.title = 'Công trình của tôi · Skyline 4D';
@@ -150,7 +154,9 @@ function openProject(id, { play = false } = {}) {
   if (!p) { toast('Không tìm thấy công trình'); showHub(); return; }
   curId = id;
   PR.setCurrent(id);
-  $('hub').hidden = true; $('ws').hidden = false; $('projBar').hidden = false;
+  $('hub').hidden = true; $('ws').hidden = false; $('projBar').hidden = false; $('pbar').hidden = false;
+  stamp = p.savedAt;
+  setBarName(p.name);
   if (location.hash !== '#cong-trinh') history.pushState(null, '', '#cong-trinh');
   st.P = normalizeParams({ ...PR.DEFAULT_PARAMS, ...p.params });
   $('pname').value = p.name;
@@ -175,6 +181,7 @@ $('cards').addEventListener('click', (e) => {
   if (!t) return;
   if (t.id === 'newCard') { $('newBtn').click(); return; }
   if (t.dataset.open) openProject(t.dataset.open);
+  if (t.dataset.go) { PR.setCurrent(t.dataset.id); location.href = t.dataset.go; return; }
   if (t.dataset.dup) { PR.duplicateProject(t.dataset.dup); renderHub(); toast('Đã nhân bản'); }
   if (t.dataset.exp) { const p = PR.getById(t.dataset.exp); if (p) PR.downloadProject(PR.makeProject(p.name, p.params)); }
   if (t.dataset.del) {
@@ -198,7 +205,15 @@ $('newGo').addEventListener('click', () => {
     setTimeout(() => document.querySelector('.pe-dxfin').click(), 200);
   }
 });
-$('back').addEventListener('click', () => showHub());
+watchProject(() => curId, () => stamp, (p) => {
+  stamp = p.savedAt;
+  if (st.dirty) return;
+  const d = st.day;
+  st.P = normalizeParams({ ...PR.DEFAULT_PARAMS, ...p.params });
+  $('pname').value = p.name; $('title').textContent = p.name; setBarName(p.name);
+  paramsToUI(); rebuild(); setDay(Math.min(d, st.end));
+  toast('Đã cập nhật theo thay đổi ở Mặt bằng (tab khác)');
+});
 addEventListener('popstate', () => { if (location.hash !== '#cong-trinh' && curId) showHub(); else if (location.hash === '#cong-trinh' && !curId && PR.getCurrent()) openProject(PR.getCurrent()); });
 $('save').addEventListener('click', () => {
   saveNow(true);
@@ -226,7 +241,7 @@ $('importFile').addEventListener('change', async (e) => {
   catch (err) { toast(err.message || 'File không đọc được'); }
   e.target.value = '';
 });
-$('pname').addEventListener('input', () => { $('title').textContent = $('pname').value || 'Công trình'; markDirty(); });
+$('pname').addEventListener('input', () => { $('title').textContent = $('pname').value || 'Công trình'; setBarName($('pname').value); markDirty(); });
 window.addEventListener('beforeunload', () => { if (curId && st.dirty) saveNow(true); });
 document.addEventListener('visibilitychange', () => { if (document.hidden && curId) saveNow(true); });
 
@@ -314,7 +329,7 @@ $('impSkip').addEventListener('click', () => { $('impDlg').hidden = true; });
 $('impDlg').addEventListener('keydown', (e) => { if (e.key === 'Escape') $('impDlg').hidden = true; });
 $('impGo').addEventListener('click', () => {
   const v = (id, lo, hi, d) => { const x = +$(id).value; return Number.isFinite(x) ? Math.min(hi, Math.max(lo, Math.round(x))) : d; };
-  st.P = normalizeParams({ ...st.P, floors: v('impFloors', 3, 30, st.P.floors), base: v('impBase', 0, 2, st.P.base), cyc: v('impCyc', 4, 14, st.P.cyc), start: $('impStart').value || st.P.start });
+  st.P = normalizeParams({ ...st.P, floors: v('impFloors', 1, 30, st.P.floors), base: v('impBase', 0, 2, st.P.base), cyc: v('impCyc', 4, 14, st.P.cyc), start: $('impStart').value || st.P.start });
   paramsToUI();
   $('impDlg').hidden = true;
   rebuild();

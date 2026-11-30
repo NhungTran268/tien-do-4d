@@ -1,6 +1,7 @@
 import { structQty, archQty, estimate, DEFAULT_ASSUME, DEFAULT_PRICES, GROUPS } from './quantities.js';
 import { normalizeParams } from '../layout.js';
-import { DEFAULT_PARAMS, listAll } from '../project.js';
+import { DEFAULT_PARAMS, listAll, getById, getCurrent, setCurrent } from '../project.js';
+import { mountBar, watchProject } from '../projectBar.js';
 import { samplePlan, sanitize } from '../floorplan/model.js';
 import { esc, installErrorReporter } from '../util.js';
 
@@ -29,49 +30,37 @@ const n2 = (v) => (Math.round(v * 100) / 100).toLocaleString('vi-VN');
 const short = (v) => (v >= 1e9 ? (v / 1e9).toLocaleString('vi-VN', { maximumFractionDigits: 2 }) + ' tỷ' : (v / 1e6).toLocaleString('vi-VN', { maximumFractionDigits: 1 }) + ' triệu');
 function toast(msg) { const t = $('toast'); t.textContent = msg; t.style.opacity = 1; clearTimeout(toast.h); toast.h = setTimeout(() => (t.style.opacity = 0), 2400); }
 
-/* ---------- nguồn dữ liệu ---------- */
-const sources = { S: {}, A: {} };
-function loadSources() {
-  const hand = read(HANDOFF, null);
-  const sS = [], sA = [];
-  if (hand && hand.kind === 'struct') sS.push(['hand', `Đang mở: ${hand.name}`, hand.params]);
-  if (hand && hand.kind === 'arch') sA.push(['hand', `Đang mở: ${hand.name}`, hand.plan]);
-  sS.push(['sample', 'Công trình mẫu 12 tầng, 1 hầm', DEFAULT_PARAMS]);
-  for (const p of listAll()) sS.push(['p:' + p.id, p.name, p.params]);
-  sS.push(['none', 'Không dùng', null]);
-  sA.push(['none', 'Không dùng', null], ['sample', 'Mẫu nhà phố 5 × 18 m', samplePlan()]);
-  for (const p of Object.values(read('skyline.matbang', {}))) sA.push(['m:' + p.name, p.name, p]);
-  for (const [k, arr] of [['S', sS], ['A', sA]]) {
-    sources[k] = Object.fromEntries(arr.map(([v, , d]) => [v, d]));
-    $('src' + k).innerHTML = arr.map(([v, t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join('');
-  }
-installErrorReporter(toast);
-  if (hand) { $(hand.kind === 'struct' ? 'srcS' : 'srcA').value = 'hand'; if (hand.kind === 'arch') $('srcS').value = 'none'; localStorage.removeItem(HANDOFF); }
+/* ---------- công trình: một nguồn duy nhất, không trộn hai nhà ---------- */
+let stamp = '';
+const setName = mountBar($('pbar'), 'dutoan', { onSwitch: (id) => { loadSources(id); compute(); } });
+function loadSources(sel) {
+  const list = listAll();
+  const opts = list.map((p) => [p.id, p.name]).concat([['sample', 'Công trình mẫu 12 tầng, 1 hầm (minh hoạ)']]);
+  $('srcP').innerHTML = opts.map(([v, t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join('');
+  const want = sel || getCurrent();
+  $('srcP').value = opts.some(([v]) => v === want) ? want : opts[0][0];
 }
-
-/* ---------- tính ---------- */
 function compute() {
-  const items = [], meta = { floorArea: 0, concrete: 0 };
-  const names = [];
-  const sP = sources.S[$('srcS').value];
-  if (sP) {
-    const P = normalizeParams({ ...DEFAULT_PARAMS, ...sP });
+  const items = [], meta = { floorArea: 0, concrete: 0 }, names = [];
+  const id = $('srcP').value, p = id === 'sample' ? { name: 'Công trình mẫu', params: DEFAULT_PARAMS, plan: null } : getById(id);
+  if (p) {
+    if (id !== 'sample') { setCurrent(id); stamp = p.savedAt; }
+    setName(p.name);
+    let plan = null;
+    try { plan = p.plan && p.plan.walls && p.plan.walls.length ? sanitize(p.plan) : null; } catch { plan = null; }
+    // Có mặt bằng vẽ tay: xây trát cửa lấy từ mặt bằng, không lấy thêm từ bản vẽ DXF để khỏi tính hai lần
+    const P = normalizeParams({ ...DEFAULT_PARAMS, ...p.params, ...(plan ? { arch: null } : {}) });
     const s = structQty(P, st.assume);
     for (const it of s.items) items.push(it);
     meta.floorArea = s.meta.floorArea;
     meta.concrete = s.meta.concrete;
-    names.push('Kết cấu: ' + $('srcS').selectedOptions[0].text);
-  }
-  const aP = sources.A[$('srcA').value];
-  if (aP) {
-    let plan;
-    try { plan = sanitize(aP); } catch { plan = null; }
+    names.push('Công trình: ' + p.name);
     if (plan) {
       const a = archQty(plan);
       for (const it of a.items) items.push(it);
-      if (!meta.floorArea) meta.floorArea = a.meta.floorArea;
-      names.push('Kiến trúc: ' + $('srcA').selectedOptions[0].text);
+      names.push('Xây, trát, cửa theo mặt bằng của công trình');
     }
+    $('srcNote').textContent = plan ? 'Kết cấu, phần ngầm, biện pháp theo Tiến độ 4D; xây, trát, cửa theo Mặt bằng của cùng công trình.' : p.params && p.params.arch ? 'Kết cấu theo Tiến độ 4D; xây, trát, cửa theo bản vẽ DXF đã nhập.' : 'Công trình chưa có mặt bằng: chỉ có kết cấu, phần ngầm, biện pháp. Vẽ ở Mặt bằng & 3D để có xây, trát, cửa.';
   }
   st.items = items;
   st.meta = meta;
@@ -79,6 +68,7 @@ function compute() {
   st.est = estimate(items, st.prices, { contingency: st.contingency, vat: st.vat });
   render();
 }
+watchProject(() => $('srcP').value, () => stamp, () => { loadSources($('srcP').value); compute(); toast('Đã cập nhật theo thay đổi của công trình ở tab khác'); });
 
 function render() {
   const e = st.est;
@@ -142,8 +132,7 @@ $('qt').addEventListener('click', (e) => {
   b.setAttribute('aria-expanded', !open);
   n.hidden = open;
 });
-$('srcS').addEventListener('change', compute);
-$('srcA').addEventListener('change', compute);
+$('srcP').addEventListener('change', compute);
 
 /* ---------- xuất ---------- */
 $('xlsx').addEventListener('click', async () => {

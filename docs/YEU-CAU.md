@@ -32,10 +32,17 @@ Trạng thái: ✅ xong · 🔄 đang làm / làm một phần · ⏳ chờ ch�
 | 22 | Đánh giá cần điều chỉnh gì ở Dựng mặt bằng, Đối tượng 3D, Dự toán | ✅ | Thứ tự đã chốt 19:20, xem bên dưới |
 | 23 | Thêm Admin như WordPress: sửa web, tải ảnh, sửa mã code | ✅ | /quan-tri/ + /admin (Decap CMS). **Chờ chủ dự án bật đăng nhập GitHub OAuth** |
 
+## Ghi chú mục 1 (19:36)
+
+- #12 đồng bộ dự toán: đã giải quyết qua mục 1 (Dự toán đọc đúng một công trình, tự tính lại khi công trình đổi).
+- Mặt bằng cũ lưu riêng đã tự chuyển thành công trình.
+- Công trình tạo ở Tiến độ 4D mở sang Mặt bằng thì có sẵn cột theo lưới và tường (lấy từ DXF nếu có, không thì tường bao).
+- Cần xem lại ở mục 3: nhà phố 5 × 18 m, 3 tầng ra phần Bao che & hoàn thiện ~2,9 tỷ, có vẻ cao.
+
 ## Thứ tự làm đã chốt (19:20)
 
-1. 🔄 Gộp thành một Công trình dùng chung cho Tiến độ 4D, Dựng mặt bằng, Dự toán
-2. ⏳ Dựng mặt bằng: DXF thành tường sửa được, gõ kích thước, phòng và diện tích, vẽ riêng từng tầng
+1. ✅ Gộp thành một Công trình dùng chung cho Tiến độ 4D, Dựng mặt bằng, Dự toán (v0.11): thanh công trình chung, tự lưu, sửa ở tab này thì tab kia tự cập nhật
+2. 🔄 Dựng mặt bằng: DXF thành tường sửa được, gõ kích thước, phòng và diện tích, vẽ riêng từng tầng
 3. ⏳ Dự toán: dòng tự nhập, bảng đơn giá riêng, thông tin công trình, in PDF, dòng tiền theo tiến độ
 4. ⏳ Thẻ Đối tượng 3D → Nội thất 3D (hoặc gộp tạm)
 5. ✅ Quản trị (Admin)
@@ -44,7 +51,6 @@ Trạng thái: ✅ xong · 🔄 đang làm / làm một phần · ⏳ chờ ch�
 
 - Gửi file DXF nhà ông Phong (và 2–3 file thật khác) để làm bộ kiểm thử.
 - Chọn khách hàng chính: nhà phố hay cao tầng (đã có chế độ nhà phố tự nhận).
-- Có làm 3 việc đồng bộ dự toán (#12) không.
 - Hướng Nội thất 3D (#19): làm mức 1 trước, hay ưu tiên ảnh phối cảnh AI.
 - Repo GitHub đang Public: có chuyển Private không.
 - Bật đăng nhập trang Quản trị (tạo GitHub OAuth App, dán vào Netlify) theo hướng dẫn ở /quan-tri/.

@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/src/style.css">
+<link rel="stylesheet" href="/src/projectBar.css">
 </head>
 <body>
 <div class="top">
@@ -18,7 +19,6 @@
  </a>
  <nav class="appnav" aria-label="Sản phẩm"><a href="/#san-pham">Sản phẩm</a><a href="/mat-bang/">Dựng mặt bằng & 3D</a><a href="/du-toan/">Dự toán</a></nav>
  <div class="proj" id="projBar" hidden>
-  <button id="back" title="Về danh sách công trình">← Công trình</button>
   <input type="text" id="pname" aria-label="Tên công trình" maxlength="80">
   <button id="save" class="pri" title="Lưu thành một bản để quay lại sau">Lưu bản</button>
   <select id="vlist" aria-label="Các bản đã lưu"></select>
@@ -27,6 +27,7 @@
   <span class="saved" id="saved"></span>
  </div>
 </div>
+<div id="pbar" hidden></div>
 <section class="hub" id="hub" aria-labelledby="hubTitle">
  <div class="hub-head">
   <h1 id="hubTitle">Công trình của tôi</h1>
@@ -46,7 +47,7 @@
  <div class="kpi" id="kpi"></div>
 </header>
 <div class="params">
- <label>Số tầng nổi<input type="number" id="floors" min="3" max="30"></label>
+ <label>Số tầng nổi<input type="number" id="floors" min="1" max="30"></label>
  <label>Số tầng hầm<input type="number" id="base" min="0" max="2"></label>
  <label>Chu kỳ tầng (ngày)<input type="number" id="cyc" min="4" max="14"></label>
  <label>Giới hạn nhân lực<input type="number" id="limit" min="20" max="200"></label>
@@ -80,7 +81,7 @@
   <h2 id="impTitle">Công trình trong bản vẽ cao mấy tầng?</h2>
   <p class="muted" id="impInfo"></p>
   <div class="dlg-grid">
-   <label>Số tầng nổi<input type="number" id="impFloors" min="3" max="30"></label>
+   <label>Số tầng nổi<input type="number" id="impFloors" min="1" max="30"></label>
    <label>Số tầng hầm<input type="number" id="impBase" min="0" max="2"></label>
    <label>Chu kỳ tầng (ngày)<input type="number" id="impCyc" min="4" max="14"></label>
    <label>Ngày khởi công<input type="date" id="impStart"></label>

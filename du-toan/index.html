@@ -10,6 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/src/floorplan/floorplan.css">
 <link rel="stylesheet" href="/src/qto/qto.css">
+<link rel="stylesheet" href="/src/projectBar.css">
 </head>
 <body>
 <header class="bar">
@@ -20,10 +21,11 @@
  <span class="app-name">Bóc khối lượng & dự toán</span>
  <nav class="apps" aria-label="Sản phẩm"><a href="/#san-pham">Sản phẩm</a><a href="/tien-do-4d/">Tiến độ 4D</a><a href="/mat-bang/">Dựng mặt bằng</a></nav>
 </header>
+<div id="pbar"></div>
 
 <section class="src">
- <label>Kết cấu, phần ngầm, biện pháp (từ Tiến độ 4D)<select id="srcS"></select></label>
- <label>Xây, trát, cửa (từ Dựng mặt bằng)<select id="srcA"></select></label>
+ <label>Công trình<select id="srcP"></select></label>
+ <p class="muted" id="srcNote" style="flex:2 1 320px;margin:0"></p>
  <div class="btns"><button id="xlsx" class="pri">Xuất Excel</button><button id="copy">Sao chép bảng</button></div>
 </section>
 

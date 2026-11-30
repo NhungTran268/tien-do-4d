@@ -4,6 +4,9 @@ import { planToDxf } from './dxfOut.js';
 import { emptyPlan, samplePlan, sanitize, FORMAT } from './model.js';
 import { dxfToPlan, dxfToLines } from '../dxf.js';
 import { esc, installErrorReporter } from '../util.js';
+import * as PR from '../project.js';
+import { normalizeParams, layout } from '../layout.js';
+import { mountBar, chooseProject, watchProject } from '../projectBar.js';
 
 const $ = (id) => document.getElementById(id);
 const KEY = 'skyline.matbang', LAST = 'skyline.matbang.last', HANDOFF = 'skyline.handoff';
@@ -36,7 +39,7 @@ function rebuild3d(keepView = true) { clearTimeout(t3d); t3d = setTimeout(() => 
 
 /* ---------- trình vẽ ---------- */
 const ed = createEditor($('plan'), {
-  onChange: () => { dirty = true; $('saved').textContent = 'Chưa lưu thay đổi'; rebuild3d(); },
+  onChange: () => { dirty = true; $('saved').textContent = 'Đang lưu…'; rebuild3d(); scheduleSave(); },
   onSelect: showProps,
   onStatus: (s) => ($('status').textContent = s),
 });
@@ -79,7 +82,46 @@ $('props').addEventListener('change', (e) => {
 });
 $('props').addEventListener('click', (e) => { if (e.target.id === 'delSel') ed.deleteSel(); });
 
-/* ---------- dự án ---------- */
+/* ---------- công trình dùng chung ---------- */
+let curId = '', stamp = '', saveT = null;
+const setName = mountBar($('pbar'), 'matbang', { onSwitch: (id) => { saveNow(); openId(id); } });
+// Mặt bằng → kết cấu: lưới trục, cột, tường, cửa, số tầng cho Tiến độ 4D và Dự toán
+function syncParams(plan, prev) {
+  const patch = { floors: Math.max(1, plan.floors), fh: Math.round((plan.wallH + 0.2) * 100) / 100 };
+  let note = '';
+  try {
+    if (!plan.walls.length && plan.cols.length < 4) throw new Error('trống');
+    const r = dxfToPlan(planToDxf(plan));
+    const same = prev && JSON.stringify([prev.sx, prev.sy]) === JSON.stringify([r.sx, r.sy]);
+    Object.assign(patch, { sx: r.sx, sy: r.sy, mask: r.mask, arch: { ...r.arch, file: 'mặt bằng ' + plan.name } }, same ? {} : { core: null, equip: null });
+    note = `Tiến độ 4D dùng lưới ${r.sx.length} × ${r.sy.length} nhịp, ${r.report.matched} cột`;
+  } catch { note = 'Đặt cột ở các góc lưới để Tiến độ 4D dựng được kết cấu'; }
+  return { patch, note };
+}
+function saveNow() {
+  clearTimeout(saveT);
+  if (!curId) return;
+  const p = PR.getById(curId);
+  if (!p) return;
+  const plan = ed.getPlan(), { patch, note } = syncParams(plan, p.params);
+  const params = normalizeParams({ ...PR.DEFAULT_PARAMS, ...p.params, ...patch });
+  const L = layout(params);
+  const ok = PR.updateProject(curId, { name: plan.name, plan, params, stats: { ...(p.stats || {}), floors: params.floors, base: params.base, W: Math.round(L.W * 10) / 10, D: Math.round(L.D * 10) / 10, area: Math.round(L.area) }, ...(p.thumb ? {} : { thumb: thumb() }) });
+  stamp = (PR.getById(curId) || {}).savedAt;
+  dirty = !ok;
+  setName(plan.name);
+  $('saved').textContent = ok ? 'Đã tự lưu ' + new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) + ' · ' + note : 'Bộ nhớ trình duyệt đầy, hãy Xuất file dự án';
+}
+function scheduleSave() { clearTimeout(saveT); saveT = setTimeout(saveNow, 800); }
+function thumb() {
+  try {
+    const src = V.canvas ? V.canvas() : null;
+    if (!src) return '';
+    const c = document.createElement('canvas'); c.width = 400; c.height = 250;
+    c.getContext('2d').drawImage(src, 0, 0, 400, 250);
+    return c.toDataURL('image/jpeg', 0.7);
+  } catch { return ''; }
+}
 function loadPlan(p, msg) {
   ed.setPlan(p);
   $('name').value = p.name;
@@ -90,11 +132,54 @@ function loadPlan(p, msg) {
   dirty = false;
   $('saved').textContent = msg || '';
 }
-function refreshList(sel) {
-  const list = Object.values(store.all()).sort((a, b) => (b.savedAt || '').localeCompare(a.savedAt || ''));
-  $('list').innerHTML = list.length ? list.map((p) => `<option value="${esc(p.name)}">${esc(p.name)}</option>`).join('') : '<option value="">Chưa có mặt bằng đã lưu</option>';
-  if (sel) $('list').value = sel;
+function openId(id) {
+  const p = PR.getById(id);
+  if (!p) { pick(); return; }
+  curId = id;
+  PR.setCurrent(id);
+  stamp = p.savedAt;
+  let plan;
+  try { plan = p.plan ? sanitize(p.plan) : null; } catch { plan = null; }
+  let made = false;
+  if (!plan) { try { plan = planFromParams(p.params, p.name); made = true; } catch { plan = { ...emptyPlan(), name: p.name }; } }
+  plan.name = p.name;
+  loadPlan(plan, p.plan ? 'Đã mở mặt bằng của công trình' : made ? `Đã dựng sẵn ${plan.cols.length} cột và ${plan.walls.length} đoạn tường theo lưới trục của Tiến độ 4D. Thêm tường ngăn, cửa rồi tự lưu` : '');
+  setName(p.name);
+  document.title = p.name + ' · Dựng mặt bằng';
 }
+// Công trình tạo ở Tiến độ 4D chưa có mặt bằng: dựng sẵn cột theo lưới trục và tường (từ DXF, hoặc tường bao)
+function planFromParams(P0, name) {
+  const P = normalizeParams({ ...PR.DEFAULT_PARAMS, ...P0 }), L = layout(P), ox = L.W / 2, oz = L.D / 2;
+  const plan = { ...emptyPlan(), name, floors: Math.min(10, P.floors), wallH: Math.max(2.2, Math.min(8, (P.fh || 3.5) - 0.2)) };
+  const r = (v) => Math.round(v * 100) / 100;
+  let k = 0;
+  for (let i = 0; i <= L.nx; i++) for (let j = 0; j <= L.ny; j++) if (L.ptOn(i, j)) plan.cols.push({ id: 'c' + k++, x: r(L.gx[i] + ox), z: r(L.gz[j] + oz), s: L.small ? 0.22 : 0.4 });
+  const W = P.arch && P.arch.walls && P.arch.walls.length ? P.arch.walls : [];
+  if (W.length) for (const w of W) plan.walls.push({ id: 'w' + k++, x1: r(w[0] + ox), z1: r(w[1] + oz), x2: r(w[2] + ox), z2: r(w[3] + oz), t: plan.wallT });
+  else for (let i = 0; i < L.nx; i++) for (let j = 0; j < L.ny; j++) {
+    if (!L.on(i, j)) continue;
+    const x0 = r(L.gx[i] + ox), x1 = r(L.gx[i + 1] + ox), z0 = r(L.gz[j] + oz), z1 = r(L.gz[j + 1] + oz);
+    if (!L.on(i, j - 1)) plan.walls.push({ id: 'w' + k++, x1: x0, z1: z0, x2: x1, z2: z0, t: plan.wallT });
+    if (!L.on(i, j + 1)) plan.walls.push({ id: 'w' + k++, x1: x0, z1: z1, x2: x1, z2: z1, t: plan.wallT });
+    if (!L.on(i - 1, j)) plan.walls.push({ id: 'w' + k++, x1: x0, z1: z0, x2: x0, z2: z1, t: plan.wallT });
+    if (!L.on(i + 1, j)) plan.walls.push({ id: 'w' + k++, x1: x1, z1: z0, x2: x1, z2: z1, t: plan.wallT });
+  }
+  return sanitize(plan);
+}
+function newProject() {
+  const plan = emptyPlan();
+  plan.name = 'Công trình mới';
+  plan.floors = 3;
+  const id = PR.createProject(plan.name, { ...PR.DEFAULT_PARAMS, sx: [5], sy: [6, 6, 6], mask: null, floors: 3, base: 0, cyc: 10 }, { plan });
+  openId(id);
+  setTool('wall');
+}
+function pick() { chooseProject({ title: 'Chọn công trình để vẽ mặt bằng', closable: false, onPick: openId, onNew: newProject }); }
+watchProject(() => curId, () => stamp, (p) => {
+  if (dirty || !p.plan) { stamp = p.savedAt; return; }
+  stamp = p.savedAt;
+  try { loadPlan(sanitize({ ...p.plan, name: p.name }), 'Đã cập nhật theo thay đổi ở tab khác'); setName(p.name); } catch {}
+});
 const setting = (id, key, min, max) => $(id).addEventListener('change', (e) => {
   const v = +e.target.value;
   if (!(v >= min && v <= max)) { e.target.value = ed.getPlan()[key]; toast('Giá trị ngoài khoảng cho phép'); return; }
@@ -103,16 +188,9 @@ const setting = (id, key, min, max) => $(id).addEventListener('change', (e) => {
 setting('floors', 'floors', 1, 10);
 setting('wallH', 'wallH', 2.2, 8);
 setting('wallT', 'wallT', 0.05, 1);
-$('name').addEventListener('change', (e) => ed.commitPlan((p) => { p.name = e.target.value.trim().slice(0, 80) || 'Mặt bằng'; }));
-$('save').addEventListener('click', () => {
-  const p = ed.getPlan();
-  p.name = $('name').value.trim() || 'Mặt bằng';
-  if (store.put(p)) { dirty = false; refreshList(p.name); $('saved').textContent = 'Đã lưu ' + new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }); toast('Đã lưu “' + p.name + '”'); }
-  else toast('Trình duyệt không cho lưu, hãy dùng Xuất file dự án');
-});
-$('open').addEventListener('click', () => { const p = store.all()[$('list').value]; if (p) loadPlan(sanitize(p), 'Đã mở'); });
-$('sample').addEventListener('click', () => loadPlan(samplePlan(), 'Mẫu nhà phố, chưa lưu'));
-$('blank').addEventListener('click', () => { loadPlan(emptyPlan(), 'Bản trống, chưa lưu'); setTool('wall'); });
+$('name').addEventListener('change', (e) => ed.commitPlan((p) => { p.name = e.target.value.trim().slice(0, 80) || 'Công trình'; }));
+$('sample').addEventListener('click', () => { const s = samplePlan(); s.name = ed.getPlan().name; ed.commitPlan((p) => Object.assign(p, s)); V.build(ed.getPlan(), { keepView: false }); ed.fit(); toast('Đã thay bằng mẫu nhà phố, bấm Hoàn tác để quay lại'); });
+$('blank').addEventListener('click', () => { const n = ed.getPlan().name; ed.commitPlan((p) => Object.assign(p, { ...emptyPlan(), name: n, floors: p.floors, wallH: p.wallH })); setTool('wall'); toast('Đã xoá hết, bấm Hoàn tác để quay lại'); });
 
 /* ---------- xuất / nhập ---------- */
 $('dxf').addEventListener('click', () => {
@@ -131,26 +209,11 @@ $('importFile').addEventListener('change', async (e) => {
   if (!f) return;
   let d = null;
   try { d = JSON.parse(await f.text()); } catch { toast('File không phải mặt bằng Skyline 4D. Hãy chọn file .matbang.json đã xuất từ ứng dụng này.'); }
-  if (d) { try { loadPlan(sanitize(d), 'Đã nhập, bấm Lưu để giữ lại'); } catch (err) { toast(err.message || 'File không đọc được'); } }
+  if (d) { try { const p = sanitize(d); ed.commitPlan((q) => Object.assign(q, p, { name: ed.getPlan().name })); V.build(ed.getPlan(), { keepView: false }); ed.fit(); toast('Đã nhập mặt bằng vào công trình này'); } catch (err) { toast(err.message || 'File không đọc được'); } }
   e.target.value = '';
 });
-$('toSchedule').addEventListener('click', () => {
-  const p = ed.getPlan();
-  if (!p.walls.length && p.cols.length < 4) { toast('Chưa đủ để lập tiến độ: hãy vẽ tường và đặt cột ở các góc lưới.'); return; }
-  try {
-    const r = dxfToPlan(planToDxf(p));
-    localStorage.setItem(HANDOFF, JSON.stringify({ from: 'mat-bang', name: p.name, floors: Math.max(3, p.floors), fh: p.wallH + 0.2, sx: r.sx, sy: r.sy, mask: r.mask, at: Date.now() }));
-    location.href = '/tien-do-4d/#nhap-mat-bang';
-  } catch (err) {
-    toast('Chưa nhận ra lưới cột. Hãy đặt cột ở các giao điểm lưới (tối thiểu 2 × 2 cột) rồi thử lại.');
-  }
-});
-
-$('toQto').addEventListener('click', () => {
-  const p = ed.getPlan();
-  try { localStorage.setItem('skyline.qto.handoff', JSON.stringify({ kind: 'arch', name: p.name, plan: { ...p, format: FORMAT } })); } catch {}
-  location.href = '/du-toan/';
-});
+$('toSchedule').addEventListener('click', () => { saveNow(); location.href = '/tien-do-4d/#cong-trinh'; });
+$('toQto').addEventListener('click', () => { saveNow(); location.href = '/du-toan/#cong-trinh'; });
 
 /* ---------- bản vẽ nền ---------- */
 let under = null;
@@ -209,15 +272,21 @@ addEventListener('keydown', (e) => {
   const t = { v: 'select', w: 'wall', d: 'door', s: 'window', c: 'col', t: 'label' }[k];
   if (t) setTool(t);
 });
-addEventListener('beforeunload', (e) => { if (dirty) e.preventDefault(); });
+addEventListener('beforeunload', () => { if (dirty) saveNow(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && dirty) saveNow(); });
 
 /* ---------- khởi động ---------- */
-let last = null;
-try { const n = localStorage.getItem(LAST); if (n) last = store.all()[n]; } catch {}
-refreshList(last && last.name);
-if (last) { try { loadPlan(sanitize(last), 'Đã mở bản lưu gần nhất'); } catch { loadPlan(samplePlan()); } }
-else loadPlan(samplePlan(), 'Mẫu nhà phố, chưa lưu');
+// Chuyển mặt bằng lưu theo cách cũ thành công trình (một lần)
+try {
+  if (!localStorage.getItem('skyline.matbang.migrated')) {
+    for (const old of Object.values(store.all())) {
+      try { const plan = sanitize(old); const { patch } = syncParams(plan, null); PR.createProject(plan.name, { ...PR.DEFAULT_PARAMS, cyc: 10, base: 0, ...patch }, { plan }); } catch {}
+    }
+    localStorage.setItem('skyline.matbang.migrated', '1');
+  }
+} catch {}
 setTool('select');
 setMode(location.hash === '#3d' ? '3d' : 'both');
+if (PR.getCurrent() && PR.getById(PR.getCurrent())) openId(PR.getCurrent()); else pick();
 function loop() { V.render(); requestAnimationFrame(loop); }
 requestAnimationFrame(loop);

@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/src/floorplan/floorplan.css">
+<link rel="stylesheet" href="/src/projectBar.css">
 </head>
 <body>
 <header class="bar">
@@ -19,6 +20,7 @@
  <span class="app-name">Dựng mặt bằng & 3D</span>
  <nav class="apps" aria-label="Sản phẩm"><a href="/#san-pham">Sản phẩm</a><a href="/tien-do-4d/">Tiến độ 4D</a><a href="/du-toan/">Dự toán</a></nav>
 </header>
+<div id="pbar"></div>
 
 <div class="tools" role="toolbar" aria-label="Công cụ vẽ">
  <div class="grp" id="toolBtns">
@@ -57,17 +59,15 @@
 
 <section class="panels">
  <div class="card">
-  <h2>Dự án</h2>
-  <label>Tên mặt bằng<input type="text" id="name" maxlength="80"></label>
+  <h2>Công trình</h2>
+  <label>Tên công trình<input type="text" id="name" maxlength="80"></label>
   <div class="row3">
    <label>Số tầng<input type="number" id="floors" min="1" max="10"></label>
    <label>Cao tầng (m)<input type="number" id="wallH" min="2.2" max="8" step="0.1"></label>
    <label>Dày tường (m)<input type="number" id="wallT" min="0.05" max="1" step="0.05"></label>
   </div>
   <div class="btns">
-   <button id="save" class="pri">Lưu</button>
-   <select id="list" aria-label="Mặt bằng đã lưu"></select><button id="open">Mở</button>
-   <button id="sample">Mẫu nhà phố</button><button id="blank">Bản trống</button>
+   <button id="sample">Thay bằng mẫu nhà phố</button><button id="blank">Xoá hết, vẽ lại</button>
   </div>
   <p class="saved" id="saved"></p>
  </div>
@@ -88,10 +88,10 @@
    <button id="dxf" class="pri">Xuất DXF cho AutoCAD</button>
    <button id="glb">Xuất mô hình 3D (GLB)</button>
    <button id="png">Lưu ảnh 3D (PNG)</button>
-   <button id="json">Xuất file dự án</button>
-   <button id="importBtn">Nhập file dự án</button><input type="file" id="importFile" accept=".json,application/json" hidden>
-   <button id="toSchedule" class="dark">Mở bằng Tiến độ 4D →</button>
-   <button id="toQto" class="dark">Bóc khối lượng xây, trát, cửa →</button>
+   <button id="json">Xuất file mặt bằng</button>
+   <button id="importBtn">Nhập file mặt bằng</button><input type="file" id="importFile" accept=".json,application/json" hidden>
+   <button id="toSchedule" class="dark">Xem Tiến độ 4D của công trình →</button>
+   <button id="toQto" class="dark">Xem Dự toán của công trình →</button>
   </div>
   <p class="muted">DXF đơn vị mm, các lớp TUONG, CUA, CUASO, COT, CHU, KICHTHUOC. GLB mở được bằng Blender, SketchUp, Windows 3D Viewer.</p>
  </div>

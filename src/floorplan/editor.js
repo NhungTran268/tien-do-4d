@@ -48,7 +48,7 @@ export function createEditor(svg, { onChange, onSelect, onStatus }) {
 
   function setView(v) { view = v; svg.setAttribute('viewBox', `${v.x} ${v.y} ${v.w} ${v.h}`); }
   function fit() {
-    if (hidden()) return;
+    if (hidden() || !plan) return;
     let b = bounds(plan);
     if (b.empty && under) { const w = under.w || 10, d = under.d || 10; b = { x0: 0, x1: w, z0: 0, z1: d, w, d }; }
     const m = 3;
