@@ -55,7 +55,7 @@ export function normalizeParams(p) {
   const eq = (v, withR) => (okPt(v) ? { x: +v.x, z: +v.z, ...(withR && Number.isFinite(+v.r) ? { r: clamp(+v.r, 15, 80) } : {}) } : null);
   q.equip = { tc1: eq(e.tc1, 1), tc2: eq(e.tc2, 1), hoist: eq(e.hoist) };
   const A = q.arch;
-  q.arch = A && typeof A === 'object' ? { wallLen: Math.max(0, Math.min(1e5, +A.wallLen || 0)), doors: Math.max(0, Math.min(1e4, +A.doors | 0)), windows: Math.max(0, Math.min(1e4, +A.windows | 0)), layers: Array.isArray(A.layers) ? A.layers.slice(0, 6).map(String) : [], file: String(A.file || '').slice(0, 80) } : null;
+  q.arch = A && typeof A === 'object' ? { wallLen: Math.max(0, Math.min(1e5, +A.wallLen || 0)), doors: Math.max(0, Math.min(1e4, +A.doors | 0)), windows: Math.max(0, Math.min(1e4, +A.windows | 0)), layers: Array.isArray(A.layers) ? A.layers.slice(0, 6).map(String) : [], file: String(A.file || '').slice(0, 80), walls: Array.isArray(A.walls) ? A.walls.filter((w) => Array.isArray(w) && w.length === 4 && w.every((v) => Number.isFinite(+v) && Math.abs(v) < 500)).slice(0, 4000).map((w) => w.map(Number)) : [] } : null;
   q.bx = nx;
   q.by = ny;
   delete q.shape;
@@ -154,5 +154,6 @@ export function layout(P) {
   let points = 0;
   for (let i = 0; i <= nx; i++) for (let j = 0; j <= ny; j++) if (ptOn(i, j)) points++;
 
-  return { sx, sy, nx, ny, W, D, gx, gz, on, ptOn, cellAt, runs, longest, core, equip, auto, uncovered, cells, area, inside, nearestEdge, points };
+  const small = area <= 350 && (P.floors || 0) <= 6 && !(P.base > 0);
+  return { small, sx, sy, nx, ny, W, D, gx, gz, on, ptOn, cellAt, runs, longest, core, equip, auto, uncovered, cells, area, inside, nearestEdge, points };
 }

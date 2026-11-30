@@ -176,3 +176,15 @@ test('DXF nội thất: lấy chiều dài tường để bóc xây, trát vào 
   assert.ok(xay && xay.qty > 0);
   assert.match(xay.note, /x\.dxf/);
 });
+
+test('DXF có lớp tường: trả đoạn tường để dựng 4D; nhà nhỏ chuyển chế độ nhà phố', () => {
+  const r = dxfToPlan(readFileSync(new URL('./fixtures/noi-that-nha-pho.dxf', import.meta.url), 'utf8'));
+  assert.ok(r.arch.walls.length >= 8);
+  const P = normalizeParams({ sx: r.sx, sy: r.sy, mask: r.mask, floors: 4, base: 0, fh: 3.6, cyc: 10, arch: r.arch });
+  assert.equal(P.arch.walls.length, r.arch.walls.length);
+  assert.equal(layout(P).small, true);
+  const { T } = buildTasks(P);
+  assert.ok(T.some((t) => t.name.startsWith('Xây tường bao')));
+  assert.ok(!T.some((t) => /cẩu tháp/.test(t.name)));
+  assert.equal(layout(normalizeParams({ ...P, floors: 12 })).small, false);
+});

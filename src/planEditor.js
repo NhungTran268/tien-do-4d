@@ -60,8 +60,8 @@ export function createPlanEditor(root, { getParams, onChange, onUnderlay = () =>
     $('.pe-r2').value = Math.round(e.tc2.r);
     root.querySelectorAll('[data-mode]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.mode === mode));
     $('.pe-sum').innerHTML = `<b>${r1(W)} × ${r1(D)} m</b> · ${nx} × ${ny} nhịp · sàn ${Math.round(L.area)} m²/tầng`;
-    $('.pe-cover').textContent = L.uncovered.length ? `${L.uncovered.length}/${L.cells} ô sàn ngoài tầm với cẩu (tô đỏ). Kéo cẩu lại gần hoặc tăng tầm với.` : `Hai cẩu phủ hết ${L.cells}/${L.cells} ô sàn.`;
-    $('.pe-cover').classList.toggle('bad', L.uncovered.length > 0);
+    $('.pe-cover').textContent = L.small ? 'Nhà phố (≤ 350 m²/tầng, ≤ 6 tầng, không hầm): không dùng cẩu tháp; dùng tời, vận thăng chở hàng và giàn giáo bao quanh.' : L.uncovered.length ? `${L.uncovered.length}/${L.cells} ô sàn ngoài tầm với cẩu (tô đỏ). Kéo cẩu lại gần hoặc tăng tầm với.` : `Hai cẩu phủ hết ${L.cells}/${L.cells} ô sàn.`;
+    $('.pe-cover').classList.toggle('bad', !L.small && L.uncovered.length > 0);
 
     const m = 9, ex = arrMax([e.tc1, e.tc2, e.hoist].map((p) => Math.abs(p.x))) + 4, ez = arrMax([e.tc1, e.tc2, e.hoist].map((p) => Math.abs(p.z))) + 4;
     const hw = Math.max(W / 2 + m, ex), hd = Math.max(D / 2 + m, ez);
@@ -87,7 +87,7 @@ export function createPlanEditor(root, { getParams, onChange, onUnderlay = () =>
       <circle r="${p.r}" fill="none" stroke="#e4002b" stroke-width=".15" stroke-dasharray=".8 .5" pointer-events="none"/>
       <rect x="-1.2" y="-1.2" width="2.4" height="2.4" fill="${k === 'tc1' ? '#c8102e' : '#f2c200'}" stroke="#111" stroke-width=".15"/>
       <text y="-1.8" font-size="1.2" text-anchor="middle" fill="var(--ink)" font-weight="700">${name}</text></g>`;
-    s += crane('tc1', 'TC-01', e.tc1) + crane('tc2', 'TC-02', e.tc2);
+    if (!L.small) s += crane('tc1', 'TC-01', e.tc1) + crane('tc2', 'TC-02', e.tc2);
     s += `<g class="pe-eq" data-k="hoist" transform="translate(${e.hoist.x} ${e.hoist.z})" tabindex="0" role="button" aria-label="Vận thăng, kéo để đổi vị trí"><rect x="-1.3" y="-1" width="2.6" height="2" fill="#30343a" stroke="#c8102e" stroke-width=".2"/><text y="-1.5" font-size="1.1" text-anchor="middle" fill="var(--ink)" font-weight="700">Vận thăng</text></g>`;
     svg.innerHTML = s;
   }

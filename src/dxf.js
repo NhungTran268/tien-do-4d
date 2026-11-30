@@ -277,7 +277,14 @@ export function dxfToPlan(text, opts = {}) {
     if (WIN_RE.test(nm) || WIN_RE.test(e.layer)) windows++;
     else if (DOOR_RE.test(nm) || DOOR_RE.test(e.layer)) doors++;
   }
-  const arch = { wallLen: r2(wallFaces / 2), doors, windows, layers: [...wallLayers].slice(0, 6) };
+  const arch = { wallLen: r2(wallFaces / 2), doors, windows, layers: [...wallLayers].slice(0, 6), walls: [] };
+  for (const sg of segs) {
+    if (!WALL_LAYER.test(sg[4] || '')) continue;
+    const a = [sg[0] * k - ox, -(sg[1] * k - oy)], b = [sg[2] * k - ox, -(sg[3] * k - oy)];
+    if (Math.hypot(b[0] - a[0], b[1] - a[1]) < 0.3) continue;
+    arch.walls.push([r2(a[0]), r2(a[1]), r2(b[0]), r2(b[1])]);
+    if (arch.walls.length >= 4000) break;
+  }
   if (!has.size) warn.push('Không nhận ra cột ở giao điểm trục nào, tạm coi tất cả các ô đều có sàn. Bản vẽ nội thất thường không vẽ cột rõ; nên dùng bản vẽ mặt bằng kết cấu hoặc định vị.');
   return {
     sx, sy, mask, lines,
