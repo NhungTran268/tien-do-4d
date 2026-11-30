@@ -2,7 +2,8 @@ import { normalizeParams } from './layout.js';
 
 // Lưu / mở dự án. Hiện lưu trong trình duyệt (localStorage) và xuất/nhập file .json.
 // Sau này thay phần lưu trình duyệt bằng API máy chủ (PostgreSQL) mà không đổi định dạng file.
-export const FORMAT = 'tien-do-4d';
+export const FORMAT = 'skyline4d';
+const OLD_FORMATS = ['tien-do-4d'];
 export const VERSION = 2;
 const KEY = 'td4d.projects';
 const LAST = 'td4d.last';
@@ -45,7 +46,7 @@ export function lastProject() {
 const LIMITS = { floors: [3, 30], base: [0, 2], bx: [1, 10], by: [1, 8], cyc: [4, 14], limit: [20, 200] };
 export function parseProject(text) {
   const d = JSON.parse(text);
-  if (!d || d.format !== FORMAT || !d.params) throw new Error('File không phải dự án Tiến Độ 4D');
+  if (!d || !(d.format === FORMAT || OLD_FORMATS.includes(d.format)) || !d.params) throw new Error('File không phải dự án Skyline 4D');
   const p = { ...DEFAULT_PARAMS };
   for (const [k, [lo, hi]] of Object.entries(LIMITS)) {
     const v = Number(d.params[k]);
@@ -61,7 +62,7 @@ export function downloadProject(p) {
   const blob = new Blob([JSON.stringify(p, null, 2)], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = (p.name || 'du-an').replace(/[^\p{L}\p{N}_-]+/gu, '-') + '.td4d.json';
+  a.download = (p.name || 'du-an').replace(/[^\p{L}\p{N}_-]+/gu, '-') + '.skyline4d.json';
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }

@@ -1,4 +1,4 @@
-# Tiến Độ 4D
+# Skyline 4D
 
 Lập tiến độ CPM và mô phỏng biện pháp thi công 4D ngay trên trình duyệt.
 
@@ -21,7 +21,7 @@ npm run build    # đóng gói vào thư mục dist/
 | `src/cpm.js` | Tính ES/EF/LS/LF, dự trữ, đường găng, nhân lực theo ngày |
 | `src/scene3d.js` | Mô hình 3D (Three.js) và hiển thị theo ngày |
 | `src/gantt.js` | Biểu đồ Gantt và biểu đồ nhân lực (SVG) |
-| `src/project.js` | Lưu/mở dự án (trình duyệt) và xuất/nhập file `.td4d.json` |
+| `src/project.js` | Lưu/mở dự án (trình duyệt) và xuất/nhập file `.skyline4d.json` |
 | `src/layout.js` | Mặt bằng: nhịp trục, ô sàn, lõi, vị trí thiết bị, vùng phủ cẩu |
 | `src/planEditor.js` | Trình vẽ mặt bằng (SVG) |
 | `src/main.js` | Giao diện, điều khiển |
@@ -29,7 +29,7 @@ npm run build    # đóng gói vào thư mục dist/
 
 ## Triển khai
 
-Netlify tự build khi có commit mới trên nhánh `main` (cấu hình trong `netlify.toml`).
+Web: https://skyline4d.netlify.app — Netlify tự build khi có commit mới trên nhánh `main` (cấu hình trong `netlify.toml`).
 
 ## Lộ trình
 

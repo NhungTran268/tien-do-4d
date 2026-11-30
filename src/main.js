@@ -167,7 +167,7 @@ $('copy').addEventListener('click', async () => {
 $('png').addEventListener('click', () => {
   const a = document.createElement('a');
   a.href = V.snapshot();
-  a.download = `tien-do-4d-ngay-${Math.floor(st.day) + 1}.png`;
+  a.download = `skyline4d-ngay-${Math.floor(st.day) + 1}.png`;
   a.click();
 });
 new ResizeObserver(drawCharts).observe($('gantt'));
