@@ -181,7 +181,7 @@ Nguồn chính là `docs/YEU-CAU.md`; phần này chỉ tóm tắt.
 **Thứ tự đã chốt**
 
 1. ✅ Gộp một công trình dùng chung (v0.11). Xuất file và Khôi phục bản lưu giữ cả mặt bằng (v0.11.1).
-2. 🔄 Dựng mặt bằng: DXF thành tường sửa được; gõ kích thước; tự nhận phòng và diện tích; vẽ riêng từng tầng. Phạm vi đã chốt; đang triển khai trên nhánh `giai-doan-2-mat-bang`. Bản đầu bổ sung nhập chiều dài tường (mm).
+2. 🔄 Dựng mặt bằng: DXF thành tường sửa được; gõ kích thước; tự nhận phòng và diện tích; vẽ riêng từng tầng. Phạm vi đã chốt; đang triển khai trên nhánh `giai-doan-2-mat-bang`. Bản đầu bổ sung nhập chiều dài tường (mm) và chuyển nét DXF trên layer tường thành tường editable.
 3. Dự toán: dòng tự nhập, bảng đơn giá riêng, thông tin công trình, in PDF, dòng tiền theo tiến độ. Cần xem lại đơn giá: nhà phố 5 × 18 m, 3 tầng ra phần bao che & hoàn thiện khoảng 2,9 tỷ, có vẻ cao.
 4. Đổi thẻ "Đối tượng 3D" thành "Nội thất 3D", hoặc gộp tạm cho đúng thực tế.
 5. ✅ Quản trị (Admin).
