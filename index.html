@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tiến Độ 4D</title>
+<meta name="description" content="Lập tiến độ CPM và mô phỏng biện pháp thi công 4D trên web">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+<div class="top">
+ <a class="brand" href="/" aria-label="Tiến Độ 4D">
+  <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="12" fill="#111"/><rect x="12" y="44" width="40" height="7" rx="1.5" fill="#fff"/><rect x="16" y="34" width="32" height="7" rx="1.5" fill="#fff"/><rect x="20" y="24" width="24" height="7" rx="1.5" fill="#fff"/><rect x="24" y="14" width="22" height="7" rx="1.5" fill="#e4002b"/><path d="M46 10v-3h6" stroke="#f2c200" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>
+  <b>Tiến Độ <span>4D</span></b>
+ </a>
+ <div class="proj">
+  <input type="text" id="pname" value="Công trình nhà dân dụng nhiều tầng" aria-label="Tên dự án" maxlength="80">
+  <button id="save" class="pri">Lưu</button>
+  <select id="plist" aria-label="Dự án đã lưu"></select>
+  <button id="open">Mở</button>
+  <button id="del">Xoá</button>
+  <button id="export">Xuất file</button>
+  <button id="importBtn">Nhập file</button>
+  <input type="file" id="importFile" accept=".json,application/json" hidden>
+  <span class="saved" id="saved"></span>
+ </div>
+</div>
+<header>
+ <div><h1 id="title">Công trình nhà dân dụng nhiều tầng</h1>
+ <p class="sub">Nhập kích thước công trình → tự sinh WBS, tính CPM, vẽ Gantt và dựng mô hình biện pháp thi công theo từng ngày.</p></div>
+ <div class="kpi" id="kpi"></div>
+</header>
+<div class="params">
+ <label>Mặt bằng<select id="shape"><option value="U">Chữ U, lõi giữa</option><option value="R">Chữ nhật</option><option value="L">Chữ L</option></select></label>
+ <label>Số tầng nổi<input type="number" id="floors" min="3" max="30"></label>
+ <label>Số tầng hầm<input type="number" id="base" min="0" max="2"></label>
+ <label>Số nhịp X (6 m)<input type="number" id="bx" min="2" max="8"></label>
+ <label>Số nhịp Y (6 m)<input type="number" id="by" min="2" max="6"></label>
+ <label>Chu kỳ tầng (ngày)<input type="number" id="cyc" min="4" max="14"></label>
+ <label>Giới hạn nhân lực<input type="number" id="limit" min="20" max="200"></label>
+ <label>Ngày khởi công<input type="date" id="start"></label>
+ <button id="copy">Sao chép tiến độ (CSV)</button>
+ <button id="png">Tải ảnh 3D</button>
+</div>
+<main>
+ <div id="view">
+  <div class="ov legend"><span><i style="background:#f29a1f"></i>Đang làm</span><span><i style="background:#e4002b"></i>Đang làm, găng</span><span><i style="background:#9aa0a8"></i>Hoàn thành</span><span><i style="background:#2e9b4a"></i>Lưới bao che</span><span><i style="background:#1f6fd1"></i>Cây chống</span><span><i style="background:#3f86ea"></i>Lưới leo</span></div>
+  <div class="ov views" id="views"><button data-v="all" aria-pressed="true">Tổng thể</button><button data-v="front">Mặt đứng</button><button data-v="top">Mặt bằng</button><button data-v="pit">Soi hầm</button><button data-v="close">Bám tầng</button></div>
+  <div class="ov" id="now"></div>
+  <label class="ov cut">Cắt tầng <input type="range" id="cut" min="1" max="12" value="12" aria-label="Hiển thị đến tầng"><span id="cutv"></span></label>
+ </div>
+ <div id="gwrap"><svg id="gantt"></svg></div>
+</main>
+<div class="time">
+ <button class="pri" id="play">▶ Phát 4D</button>
+ <input type="range" id="slider" min="0" max="100" step="0.1" value="0" aria-label="Ngày thi công">
+ <span id="date"></span>
+ <span class="speed" id="speed"><button data-s="1" aria-pressed="true">1×</button> <button data-s="2">2×</button> <button data-s="5">5×</button></span>
+</div>
+<section class="res">
+ <h2>Biểu đồ nhân lực theo ngày</h2>
+ <div class="fig"><svg id="hist"></svg></div>
+ <p class="note">Năng suất, nhân lực và thời gian từng việc là số giả định để minh hoạ. Ngày tính theo lịch liên tục, chưa trừ ngày nghỉ. Mốc trên mặt bằng: 1 cổng chính, 2 xưởng gia công thép, 3 bãi tập kết vật liệu, 4 cẩu tháp TC-02, 5 vận thăng.</p>
+</section>
+<section class="road">
+ <div><h3>Phiên bản 0.1</h3><p>Sinh WBS theo tham số, CPM, Gantt, 3D biện pháp thi công phát theo ngày, biểu đồ nhân lực, lưu/mở dự án trong trình duyệt và qua file.</p></div>
+ <div><h3>Tiếp theo: vẽ mặt bằng</h3><p>Chọn ô lưới để tạo hình nhà bất kỳ, nhịp trục không đều, kéo thả vị trí cẩu, vận thăng, cổng, kho bãi.</p></div>
+ <div><h3>Sau đó: sửa tiến độ</h3><p>Sửa WBS trên bảng, lịch nghỉ, baseline, % thực tế, cân bằng nguồn lực, nhập/xuất MS Project.</p></div>
+ <div><h3>Lâu dài: tài khoản & BIM</h3><p>Lưu dự án trên máy chủ, nhiều người cùng xem, nhập file IFC từ Revit.</p></div>
+</section>
+<div id="toast" role="status"></div>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

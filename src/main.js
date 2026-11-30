@@ -1,0 +1,200 @@
+import { buildTasks } from './wbs.js';
+import { cpm } from './cpm.js';
+import * as V from './scene3d.js';
+import { drawGantt, drawHist, hitGantt } from './gantt.js';
+import { fmt, esc } from './util.js';
+import * as PR from './project.js';
+
+const $ = (id) => document.getElementById(id);
+const IDS = ['floors', 'base', 'bx', 'by', 'cyc', 'limit'];
+const st = { P: { ...PR.DEFAULT_PARAMS }, T: [], K: {}, end: 1, res: [], day: 0, cut: 99, play: false, speed: 1, dirty: false };
+
+function toast(msg) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.style.opacity = 1;
+  clearTimeout(toast.h);
+  toast.h = setTimeout(() => (t.style.opacity = 0), 2200);
+}
+
+/* ---------- thông số <-> giao diện ---------- */
+function paramsToUI() {
+  for (const k of IDS) $(k).value = st.P[k];
+  $('shape').value = st.P.shape;
+  $('start').value = st.P.start;
+}
+function uiToParams() {
+  for (const k of IDS) {
+    const el = $(k), v = +el.value;
+    if (v >= +el.min && v <= +el.max) st.P[k] = v;
+    else el.value = st.P[k];
+  }
+  st.P.shape = $('shape').value;
+  if ($('start').value) st.P.start = $('start').value;
+}
+
+/* ---------- tính và vẽ ---------- */
+function rebuild() {
+  const c = $('cut');
+  const wasMax = +c.value >= +c.max;
+  c.max = st.P.floors;
+  if (wasMax || +c.value > st.P.floors) c.value = st.P.floors;
+  setCut();
+  ({ T: st.T, K: st.K } = buildTasks(st.P));
+  ({ end: st.end, res: st.res } = cpm(st.T));
+  V.build(st.P, st.T, st.K);
+  $('slider').max = st.end;
+  kpis();
+  setDay(Math.min(st.day, st.end));
+}
+function kpis() {
+  const pk = Math.max(...st.res), over = st.res.filter((v) => v > st.P.limit).length, nc = st.T.filter((t) => t.crit).length;
+  $('kpi').innerHTML =
+    `<div><b>${st.end} ngày</b><span>Tổng thời gian</span></div>` +
+    `<div><b>${fmt(st.P.start, st.end)}</b><span>Dự kiến hoàn thành</span></div>` +
+    `<div><b>${nc}/${st.T.length}</b><span>Việc găng</span></div>` +
+    `<div><b class="${over ? 'bad' : ''}">${pk} người</b><span>${over ? over + ' ngày vượt giới hạn' : 'Không vượt giới hạn'}</span></div>`;
+}
+function nowPanel() {
+  const d = st.day, a = st.T.filter((t) => d >= t.es && d < t.ef);
+  $('now').innerHTML =
+    `<b>Ngày ${Math.floor(d) + 1}: ${a.length} việc đang thi công</b>` +
+    (a.length
+      ? a.map((t) => `<div style="color:${t.crit ? '#e4002b' : 'inherit'}">${esc(t.name)} · còn ${Math.ceil(t.ef - d)} ngày${t.crit ? ' · găng' : ` · dự trữ ${t.fl} ngày`}</div>`).join('')
+      : d >= st.end ? '<div>Đã hoàn thành công trình.</div>' : '');
+}
+function drawCharts() {
+  drawGantt($('gantt'), st.T, st.end, st.day, st.P.start);
+  drawHist($('hist'), st.res, st.end, st.P.limit, st.day, $('gantt'));
+}
+function setDay(d) {
+  st.day = Math.max(0, Math.min(st.end, d));
+  $('slider').value = st.day;
+  $('date').textContent = fmt(st.P.start, st.day);
+  V.update(st.day, st.cut);
+  drawCharts();
+  nowPanel();
+}
+function setCut() {
+  const v = +$('cut').value;
+  st.cut = v >= st.P.floors ? 99 : v - 1;
+  $('cutv').textContent = v >= st.P.floors ? 'Toàn bộ' : 'T' + v;
+}
+
+/* ---------- dự án ---------- */
+function refreshList(sel) {
+  const list = PR.listProjects();
+  $('plist').innerHTML = list.length
+    ? list.map((p) => `<option value="${esc(p.name)}">${esc(p.name)}</option>`).join('')
+    : '<option value="">Chưa có dự án đã lưu</option>';
+  if (sel) $('plist').value = sel;
+}
+function markDirty(v = true) {
+  st.dirty = v;
+  $('saved').textContent = v ? 'Chưa lưu thay đổi' : 'Đã lưu ' + new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+}
+function loadProject(p) {
+  st.P = { ...PR.DEFAULT_PARAMS, ...p.params };
+  $('pname').value = p.name;
+  $('title').textContent = p.name;
+  paramsToUI();
+  rebuild();
+  markDirty(false);
+}
+$('save').addEventListener('click', () => {
+  const name = $('pname').value.trim() || 'Dự án chưa đặt tên';
+  $('pname').value = name;
+  $('title').textContent = name;
+  if (PR.saveProject(PR.makeProject(name, st.P))) { refreshList(name); markDirty(false); toast('Đã lưu dự án “' + name + '”'); }
+  else toast('Trình duyệt không cho lưu, hãy dùng Xuất file');
+});
+$('open').addEventListener('click', () => {
+  const p = PR.getProject($('plist').value);
+  if (p) { loadProject(p); toast('Đã mở “' + p.name + '”'); }
+});
+$('del').addEventListener('click', () => {
+  const n = $('plist').value;
+  if (!n) return;
+  if ($('del').dataset.confirm !== n) { $('del').dataset.confirm = n; $('del').textContent = 'Bấm lần nữa để xoá'; setTimeout(() => { $('del').textContent = 'Xoá'; delete $('del').dataset.confirm; }, 3000); return; }
+  PR.deleteProject(n); refreshList(); $('del').textContent = 'Xoá'; delete $('del').dataset.confirm; toast('Đã xoá “' + n + '”');
+});
+$('export').addEventListener('click', () => PR.downloadProject(PR.makeProject($('pname').value.trim() || 'du-an', st.P)));
+$('importBtn').addEventListener('click', () => $('importFile').click());
+$('importFile').addEventListener('change', async (e) => {
+  const f = e.target.files[0];
+  if (!f) return;
+  try { const p = PR.parseProject(await f.text()); loadProject(p); markDirty(true); toast('Đã nhập “' + p.name + '”, bấm Lưu để giữ lại'); }
+  catch (err) { toast(err.message || 'File không đọc được'); }
+  e.target.value = '';
+});
+$('pname').addEventListener('input', () => { $('title').textContent = $('pname').value || 'Dự án chưa đặt tên'; markDirty(); });
+window.addEventListener('beforeunload', (e) => { if (st.dirty) e.preventDefault(); });
+
+/* ---------- điều khiển ---------- */
+IDS.forEach((k) => $(k).addEventListener('change', () => { uiToParams(); rebuild(); markDirty(); }));
+['shape', 'start'].forEach((k) => $(k).addEventListener('change', () => { uiToParams(); rebuild(); markDirty(); }));
+$('cut').addEventListener('input', () => { setCut(); V.update(st.day, st.cut); });
+$('slider').addEventListener('input', (e) => { st.play = false; $('play').textContent = '▶ Phát 4D'; setDay(+e.target.value); });
+$('play').addEventListener('click', () => {
+  st.play = !st.play;
+  if (st.play && st.day >= st.end) st.day = 0;
+  $('play').textContent = st.play ? '❚❚ Tạm dừng' : '▶ Phát 4D';
+});
+$('speed').addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  st.speed = +b.dataset.s;
+  for (const x of $('speed').children) x.setAttribute('aria-pressed', x === b);
+});
+$('views').addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  V.setView(b.dataset.v);
+  for (const x of $('views').children) x.setAttribute('aria-pressed', x === b);
+});
+$('gantt').addEventListener('click', (e) => { const d = hitGantt($('gantt'), e, st.T, st.end); if (d != null) setDay(d); });
+$('copy').addEventListener('click', async () => {
+  const rows = [['STT', 'Công việc', 'Nhóm', 'Thời gian', 'Bắt đầu', 'Kết thúc', 'Dự trữ', 'Găng', 'Nhân lực', 'Liên kết']].concat(
+    st.T.map((t) => [t.id + 1, t.name, t.grp, t.dur, fmt(st.P.start, t.es), fmt(st.P.start, t.ef - 1), t.fl, t.crit ? 'x' : '', t.crew,
+      t.preds.map(([p, ty, l]) => `${p + 1}${ty}${l ? '+' + l : ''}`).join(' ')]));
+  const csv = rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
+  try { await navigator.clipboard.writeText(csv); toast('Đã sao chép ' + st.T.length + ' dòng, dán vào Excel được'); }
+  catch { toast('Trình duyệt chặn sao chép'); }
+});
+$('png').addEventListener('click', () => {
+  const a = document.createElement('a');
+  a.href = V.snapshot();
+  a.download = `tien-do-4d-ngay-${Math.floor(st.day) + 1}.png`;
+  a.click();
+});
+new ResizeObserver(drawCharts).observe($('gantt'));
+new ResizeObserver(drawCharts).observe($('hist'));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', V.bgColor);
+
+/* ---------- khởi động ---------- */
+V.init($('view'));
+V.bgColor();
+const last = PR.lastProject();
+refreshList(last && last.name);
+if (last) loadProject(last);
+else {
+  paramsToUI();
+  rebuild();
+  const s5 = st.T[st.K.slab[Math.min(5, st.P.floors - 1)]];
+  setDay(s5.es + s5.dur * 0.7);
+  $('saved').textContent = 'Dự án mẫu, chưa lưu';
+}
+
+let lastT = performance.now();
+function loop(t) {
+  const dt = Math.min(0.1, (t - lastT) / 1000);
+  lastT = t;
+  if (st.play) {
+    let d = st.day + dt * st.speed * 5;
+    if (d >= st.end) { d = st.end; st.play = false; $('play').textContent = '▶ Phát 4D'; }
+    setDay(d);
+  }
+  V.render(dt);
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
