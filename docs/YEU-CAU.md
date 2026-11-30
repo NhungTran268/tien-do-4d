@@ -29,6 +29,7 @@ Trạng thái: ✅ xong · 🔄 đang làm / làm một phần · ⏳ chờ ch�
 | 19 | Nội thất: kiểu bấm vào xem bên trong; làm thế nào hợp lý | 💡 | Đề xuất ứng dụng Nội thất 3D 3 mức; chờ chốt |
 | 20 | Mở ứng dụng không vào thẳng công trình mẫu; bấm vào mới mở; có các bản lưu công trình | ✅ | Trang Công trình của tôi, tự lưu, Lưu bản, Khôi phục |
 | 21 | Trong lúc làm, lưu lại và hỏi lại trước khi chốt để không sót tin nhắn | ✅ | Chính là sổ này |
+| 22 | Đánh giá cần điều chỉnh gì ở Dựng mặt bằng, Đối tượng 3D, Dự toán | 💡 | Đã gửi đề xuất 19:2x, chờ chọn thứ tự |
 
 ## Việc đang chờ chủ dự án quyết
 
