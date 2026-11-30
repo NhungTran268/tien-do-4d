@@ -15,6 +15,15 @@ export const uid = (p) => p + Date.now().toString(36) + (seq++).toString(36);
 export const wallLen = (w) => Math.hypot(w.x2 - w.x1, w.z2 - w.z1);
 export const wallDir = (w) => { const L = wallLen(w) || 1; return [(w.x2 - w.x1) / L, (w.z2 - w.z1) / L]; };
 
+// Thay chiều dài, giữ nguyên điểm đầu và hướng tường.
+export function resizeWallLength(w, length) {
+  if (!Number.isFinite(length) || length < 0.05 || length > 1000) return false;
+  const [dx, dz] = wallDir(w);
+  w.x2 = Math.round((w.x1 + dx * length) * 100) / 100;
+  w.z2 = Math.round((w.z1 + dz * length) * 100) / 100;
+  return true;
+}
+
 // Khoảng cách từ điểm tới đoạn tường, kèm vị trí chiếu u (m tính từ đầu tường)
 export function projectOnWall(w, x, z) {
   const L = wallLen(w), [dx, dz] = wallDir(w);
