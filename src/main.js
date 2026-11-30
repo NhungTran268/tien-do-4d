@@ -184,7 +184,17 @@ plan = createPlanEditor($('planEditor'), {
 V.bgColor();
 const last = PR.lastProject();
 refreshList(last && last.name);
-if (last) loadProject(last);
+let handoff = null;
+if (location.hash === '#nhap-mat-bang') {
+  try { handoff = JSON.parse(localStorage.getItem('skyline.handoff') || 'null'); localStorage.removeItem('skyline.handoff'); } catch {}
+  history.replaceState(null, '', location.pathname);
+}
+if (handoff && Array.isArray(handoff.sx)) {
+  const base = last ? last.params : PR.DEFAULT_PARAMS;
+  loadProject(PR.makeProject(String(handoff.name || 'Mặt bằng').slice(0, 80), normalizeParams({ ...PR.DEFAULT_PARAMS, ...base, sx: handoff.sx, sy: handoff.sy, mask: handoff.mask, core: null, equip: null, floors: Math.min(30, Math.max(3, handoff.floors | 0)) })));
+  markDirty(true);
+  toast('Đã nhận mặt bằng “' + handoff.name + '”, bấm Lưu để giữ lại');
+} else if (last) loadProject(last);
 else {
   paramsToUI();
   rebuild();

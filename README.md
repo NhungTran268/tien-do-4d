@@ -1,6 +1,12 @@
 # Skyline 4D
 
-Lập tiến độ CPM và mô phỏng biện pháp thi công 4D ngay trên trình duyệt.
+Bộ công cụ số cho ngành xây dựng, chạy trên trình duyệt:
+
+- `/` trang chủ giới thiệu các sản phẩm
+- `/tien-do-4d/` Tiến độ & biện pháp thi công 4D
+- `/mat-bang/` Dựng mặt bằng AutoCAD & đối tượng 3D (xuất DXF, GLB, gửi sang Tiến độ 4D)
+
+Link cũ `/app/` tự chuyển sang `/tien-do-4d/`.
 
 Nhập thông số công trình (hình dạng mặt bằng, số tầng, tầng hầm, số nhịp, chu kỳ tầng) → phần mềm tự sinh WBS, tính đường găng, vẽ Gantt, biểu đồ nhân lực và dựng mô hình 3D công trường phát theo từng ngày: tường vây, cọc, hầm, cột, dầm sàn, cốp pha – cây chống, giàn giáo, lưới leo bao che, kính mặt dựng, cẩu tháp, vận thăng, xe bơm, tổng mặt bằng.
 
@@ -26,7 +32,8 @@ npm run build    # đóng gói vào thư mục dist/
 | `src/planEditor.js` | Trình vẽ mặt bằng (SVG) |
 | `src/dxf.js` | Đọc bản vẽ DXF: lưới trục, cột → mặt bằng |
 | `src/main.js` | Giao diện ứng dụng (`/app/`) |
-| `index.html`, `src/landing.*` | Trang giới thiệu (`/`) với mô hình 3D tự phát |
+| `index.html`, `src/landing.*` | Trang chủ (`/`) với mô hình 3D tự phát |
+| `mat-bang/`, `src/floorplan/` | Dựng mặt bằng: trình vẽ, xuất DXF R12, dựng 3D, xuất GLB |
 | `tests/` | Kiểm thử CPM |
 
 ## Triển khai

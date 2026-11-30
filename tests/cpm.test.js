@@ -94,3 +94,28 @@ test('DXF chỉ có cột (m): suy lưới trục từ vị trí cột', () => {
   assert.deepEqual(r.sy, [8, 8]);
   assert.equal(r.report.source, 'vị trí cột');
 });
+
+import { samplePlan, sanitize, wallPieces } from '../src/floorplan/model.js';
+import { planToDxf } from '../src/floorplan/dxfOut.js';
+
+test('Mặt bằng mẫu: xuất DXF rồi đọc lại ra lưới cột 5 m × (6; 5; 3,5; 3,5)', () => {
+  const r = dxfToPlan(planToDxf(samplePlan()));
+  assert.deepEqual(r.sx, [5]);
+  assert.deepEqual(r.sy, [6, 5, 3.5, 3.5]);
+  assert.equal(r.report.matched, 10);
+});
+
+test('Tường có cửa sổ tách thành phần dưới bậu và trên lanh tô', () => {
+  const p = samplePlan();
+  const back = p.walls[0];
+  const pcs = wallPieces(p, back, 3.3);
+  assert.ok(pcs.some(([, , y0, y1]) => y0 === 0 && y1 === 0.9));
+  assert.ok(pcs.some(([, , y0]) => Math.abs(y0 - 2.3) < 1e-9));
+});
+
+test('File mặt bằng: loại dữ liệu sai, giữ dữ liệu đúng', () => {
+  const p = sanitize({ format: 'skyline4d-matbang', name: 'x', walls: [{ id: 'a', x1: 0, z1: 0, x2: 5, z2: 0 }, { id: 'b', x1: 1, z1: 1, x2: 1, z2: 1 }], openings: [{ id: 'o', wall: 'zz', type: 'door' }] });
+  assert.equal(p.walls.length, 1);
+  assert.equal(p.openings.length, 0);
+  assert.throws(() => sanitize({ format: 'khac' }));
+});

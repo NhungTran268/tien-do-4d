@@ -7,7 +7,8 @@ export default defineConfig({
     rollupOptions: {
       input: {
         main: resolve(__dirname, 'index.html'),
-        app: resolve(__dirname, 'app/index.html'),
+        tiendo: resolve(__dirname, 'tien-do-4d/index.html'),
+        matbang: resolve(__dirname, 'mat-bang/index.html'),
       },
     },
   },

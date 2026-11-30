@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dựng mặt bằng & 3D · Skyline 4D</title>
+<meta name="description" content="Vẽ mặt bằng tường, cửa, cột trên web, xem 3D ngay, xuất DXF cho AutoCAD và GLB.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/src/floorplan/floorplan.css">
+</head>
+<body>
+<header class="bar">
+ <a class="brand" href="/" aria-label="Skyline 4D, về trang chủ">
+  <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="12" fill="#111"/><rect x="9" y="34" width="10" height="20" fill="#fff"/><rect x="21" y="18" width="12" height="36" fill="#fff"/><rect x="35" y="27" width="9" height="27" fill="#fff"/><rect x="46" y="38" width="9" height="16" fill="#fff"/><rect x="7" y="54" width="50" height="3" fill="#e4002b"/><rect x="26" y="8" width="2.5" height="10" fill="#f2c200"/><rect x="18" y="8" width="30" height="2.5" fill="#f2c200"/><path d="M44 10.5v5" stroke="#f2c200" stroke-width="1.2"/></svg>
+  <b>Skyline <span>4D</span></b>
+ </a>
+ <span class="app-name">Dựng mặt bằng & 3D</span>
+ <nav class="apps" aria-label="Sản phẩm"><a href="/#san-pham">Sản phẩm</a><a href="/tien-do-4d/">Tiến độ 4D</a></nav>
+</header>
+
+<div class="tools" role="toolbar" aria-label="Công cụ vẽ">
+ <div class="grp" id="toolBtns">
+  <button data-tool="select" title="Chọn, kéo, xoá (V)"><svg viewBox="0 0 20 20"><path d="M4 2l11 9-5 1 3 6-2 1-3-6-4 3z"/></svg>Chọn</button>
+  <button data-tool="wall" title="Vẽ tường: bấm từng điểm, bấm đúp hoặc Esc để dừng (W)"><svg viewBox="0 0 20 20"><path d="M2 8h16v4H2z"/></svg>Tường</button>
+  <button data-tool="door" title="Đặt cửa đi lên tường (D)"><svg viewBox="0 0 20 20"><path d="M4 17V3h2v14zM6 3a11 11 0 0 1 11 11" fill="none" stroke="currentColor" stroke-width="2"/></svg>Cửa đi</button>
+  <button data-tool="window" title="Đặt cửa sổ lên tường (S)"><svg viewBox="0 0 20 20"><path d="M2 7h16v6H2z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2 10h16" stroke="currentColor" stroke-width="2"/></svg>Cửa sổ</button>
+  <button data-tool="col" title="Đặt cột (C)"><svg viewBox="0 0 20 20"><path d="M6 6h8v8H6z"/></svg>Cột</button>
+  <button data-tool="label" title="Ghi tên phòng (T)"><svg viewBox="0 0 20 20"><path d="M4 4h12v3h-2V6h-3v9h2v2H7v-2h2V6H6v1H4z"/></svg>Tên phòng</button>
+ </div>
+ <div class="grp">
+  <button id="undo" title="Hoàn tác (Ctrl+Z)">↶ Hoàn tác</button>
+  <button id="redo" title="Làm lại (Ctrl+Y)">↷</button>
+  <button id="del" title="Xoá đối tượng đang chọn (Delete)">Xoá</button>
+ </div>
+ <div class="grp">
+  <label class="chk"><input type="checkbox" id="ortho" checked> Thẳng góc</label>
+  <button id="zin" title="Phóng to" aria-label="Phóng to">+</button><button id="zout" title="Thu nhỏ" aria-label="Thu nhỏ">−</button><button id="fit">Vừa khung</button>
+ </div>
+ <div class="grp mode" role="group" aria-label="Chế độ xem">
+  <button data-mode="2d">2D</button><button data-mode="both">2D + 3D</button><button data-mode="3d">3D</button>
+ </div>
+</div>
+
+<main class="work" id="work" data-mode="both">
+ <section class="pane p2d" aria-label="Mặt bằng 2D">
+  <svg id="plan" class="plan" role="img" aria-label="Bản vẽ mặt bằng"></svg>
+  <p class="hint" id="hint"></p>
+ </section>
+ <section class="pane p3d" aria-label="Mô hình 3D">
+  <div id="view3d" class="v3d"></div>
+  <div class="v3d-tools"><label class="chk"><input type="checkbox" id="spin"> Tự xoay</label></div>
+ </section>
+</main>
+<p class="status" id="status" aria-live="polite"></p>
+
+<section class="panels">
+ <div class="card">
+  <h2>Dự án</h2>
+  <label>Tên mặt bằng<input type="text" id="name" maxlength="80"></label>
+  <div class="row3">
+   <label>Số tầng<input type="number" id="floors" min="1" max="10"></label>
+   <label>Cao tầng (m)<input type="number" id="wallH" min="2.2" max="8" step="0.1"></label>
+   <label>Dày tường (m)<input type="number" id="wallT" min="0.05" max="1" step="0.05"></label>
+  </div>
+  <div class="btns">
+   <button id="save" class="pri">Lưu</button>
+   <select id="list" aria-label="Mặt bằng đã lưu"></select><button id="open">Mở</button>
+   <button id="sample">Mẫu nhà phố</button><button id="blank">Bản trống</button>
+  </div>
+  <p class="saved" id="saved"></p>
+ </div>
+ <div class="card" id="propsCard">
+  <h2>Thuộc tính</h2>
+  <div id="props"><p class="muted">Chọn một tường, cửa, cột hoặc tên phòng để sửa.</p></div>
+  <label>Chữ cho công cụ Tên phòng<input type="text" id="labelText" value="Phòng ngủ" maxlength="40"></label>
+ </div>
+ <div class="card">
+  <h2>Xuất & chuyển</h2>
+  <div class="btns col">
+   <button id="dxf" class="pri">Xuất DXF cho AutoCAD</button>
+   <button id="glb">Xuất mô hình 3D (GLB)</button>
+   <button id="png">Lưu ảnh 3D (PNG)</button>
+   <button id="json">Xuất file dự án</button>
+   <button id="importBtn">Nhập file dự án</button><input type="file" id="importFile" accept=".json,application/json" hidden>
+   <button id="toSchedule" class="dark">Mở bằng Tiến độ 4D →</button>
+  </div>
+  <p class="muted">DXF đơn vị mm, các lớp TUONG, CUA, CUASO, COT, CHU, KICHTHUOC. GLB mở được bằng Blender, SketchUp, Windows 3D Viewer.</p>
+ </div>
+</section>
+<div id="toast" role="status"></div>
+<script type="module" src="/src/floorplan/main.js"></script>
+</body>
+</html>

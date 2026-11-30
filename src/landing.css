@@ -97,3 +97,32 @@ p{margin:0}
  .feat.rev figure{order:0}
 }
 @media(min-width:901px) and (max-width:1100px){.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.eyebrow{font-weight:800;color:var(--red);margin-bottom:12px;font-size:15px}
+.prods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.prod{display:flex;flex-direction:column;gap:8px;text-decoration:none;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:#fff;transition:transform .15s,box-shadow .15s;padding-bottom:18px}
+.prod:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(0,0,0,.1)}
+.prod img{width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;object-position:left top;background:var(--soft);border-bottom:1px solid var(--line)}
+.prod img.crop-r{object-position:right center}
+.prod .tag,.prod h3,.prod p,.prod .go{margin:0 18px}
+.tag{align-self:flex-start;font-size:13px;font-weight:800;background:var(--ink);color:#fff;padding:2px 8px;border-radius:3px;margin-top:6px!important}
+.tag.new{background:var(--red)}
+.prod p{color:#444;font-size:16px}
+.go{font-weight:800;color:var(--red);margin-top:auto!important}
+.soon-h{margin:48px auto 16px;font-size:20px}
+.soon{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px}
+.soon article{border:1px dashed #bbb;border-radius:6px;padding:16px;color:#444}
+.soon svg{width:36px;height:36px;color:var(--mut)}
+.soon h4{margin:8px 0 4px;font-size:16px;color:var(--ink);font-stretch:112%}
+.soon p{font-size:14px}
+.flow{list-style:none;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0}
+.flow li{padding:0 24px 0 0;position:relative}
+.flow li:not(:last-child)::after{content:"→";position:absolute;right:4px;top:18px;font-size:28px;color:#777}
+.flow p{color:#cfcfcf;font-size:16px;max-width:30ch}
+.flow .later{opacity:.55}
+.flow .num{display:block;margin-bottom:12px}
+.center-row{justify-content:center}
+.foot-links{display:flex;gap:18px}.foot-links a{font-weight:600}
+@media(prefers-reduced-motion:reduce){.prod{transition:none}.prod:hover{transform:none}}
+@media(max-width:1100px){.soon{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.prods,.flow{grid-template-columns:minmax(0,1fr)}.flow li{padding:0 0 24px}.flow li:not(:last-child)::after{content:"↓";right:auto;left:70px;top:8px}.soon{grid-template-columns:minmax(0,1fr)}}

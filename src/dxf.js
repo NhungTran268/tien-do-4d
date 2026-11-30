@@ -38,7 +38,27 @@ export function parseDxf(text) {
     if (cur) { if (c === 8) cur.layer = v; cur.codes.push([c, v]); }
   }
   flush();
-  return { header, blocks, entities };
+  for (const b of Object.values(blocks)) b.ents = mergePolylines(b.ents);
+  return { header, blocks, entities: mergePolylines(entities) };
+}
+
+// Gộp POLYLINE + VERTEX… + SEQEND (DXF R12) thành một LWPOLYLINE
+function mergePolylines(list) {
+  const out = [];
+  for (let i = 0; i < list.length; i++) {
+    const e = list[i];
+    if (e.type !== 'POLYLINE') { if (e.type !== 'VERTEX' && e.type !== 'SEQEND') out.push(e); continue; }
+    const flag = e.codes.find(([c]) => c === 70);
+    const codes = [[8, e.layer], [70, flag ? flag[1] : '0']];
+    let j = i + 1;
+    for (; j < list.length && list[j].type === 'VERTEX'; j++) {
+      const v = list[j], x = v.codes.find(([c]) => c === 10), y = v.codes.find(([c]) => c === 20);
+      if (x && y) codes.push([10, x[1]], [20, y[1]]);
+    }
+    if (list[j] && list[j].type === 'SEQEND') i = j; else i = j - 1;
+    out.push({ type: 'LWPOLYLINE', layer: e.layer, codes });
+  }
+  return out;
 }
 
 const get = (e, code, d = 0) => { const f = e.codes.find(([c]) => c === code); return f ? +f[1] : d; };

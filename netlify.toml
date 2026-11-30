@@ -4,3 +4,14 @@
 
 [build.environment]
   NODE_VERSION = "22"
+
+# Link cũ /app/ chuyển sang /tien-do-4d/
+[[redirects]]
+  from = "/app/*"
+  to = "/tien-do-4d/:splat"
+  status = 301
+
+[[redirects]]
+  from = "/app"
+  to = "/tien-do-4d/"
+  status = 301
