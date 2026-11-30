@@ -25,7 +25,8 @@ npm run build    # đóng gói vào thư mục dist/
 | `src/layout.js` | Mặt bằng: nhịp trục, ô sàn, lõi, vị trí thiết bị, vùng phủ cẩu |
 | `src/planEditor.js` | Trình vẽ mặt bằng (SVG) |
 | `src/dxf.js` | Đọc bản vẽ DXF: lưới trục, cột → mặt bằng |
-| `src/main.js` | Giao diện, điều khiển |
+| `src/main.js` | Giao diện ứng dụng (`/app/`) |
+| `index.html`, `src/landing.*` | Trang giới thiệu (`/`) với mô hình 3D tự phát |
 | `tests/` | Kiểm thử CPM |
 
 ## Triển khai

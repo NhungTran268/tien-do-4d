@@ -18,7 +18,8 @@ export function drawGantt(svg, T, end, day, start) {
   svg.setAttribute('height', h);
   svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
   let s = '';
-  const step = end > 200 ? 28 : end > 90 ? 14 : 7;
+  const pxDay = (w - nw - 10) / end;
+  const step = Math.max(7, Math.ceil(56 / pxDay / 7) * 7);
   for (let d = 0; d <= end; d += step) {
     const x = X(svg, d, end);
     s += `<line x1="${x}" x2="${x}" y1="${HD - 6}" y2="${h}" stroke="var(--line)"/>`;

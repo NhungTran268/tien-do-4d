@@ -4,7 +4,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { layout } from './layout.js';
 
 let P, T, K, pours = [], view = 'all', lastDay = 0, lastCut = 99;
-let R, cam, ctl, box;
+let R, cam, ctl, box, shift = 0;
 const S = new THREE.Scene();
 S.add(new THREE.HemisphereLight(0xffffff, 0x8a8f99, 0.8 * Math.PI));
 const sun = new THREE.DirectionalLight(0xffffff, 0.8 * Math.PI);
@@ -26,12 +26,22 @@ export function resize() {
   const w = box.clientWidth, h = box.clientHeight;
   R.setSize(w, h, false);
   cam.aspect = w / h;
+  if (shift) cam.setViewOffset(w, h, -w * shift, 0, w, h);
+  else cam.clearViewOffset();
   cam.updateProjectionMatrix();
 }
 export function render(dt) {
   if (pump && pump.visible) for (const d of spin) d.rotation.y += dt * 2;
   ctl.update();
   R.render(S, cam);
+}
+// Dời khung hình sang phải (trang giới thiệu) và bật tự xoay
+export function setShowcase({ frameShift = 0, autoRotate = false, zoom = true } = {}) {
+  shift = frameShift;
+  ctl.autoRotate = autoRotate;
+  ctl.autoRotateSpeed = 0.6;
+  ctl.enableZoom = zoom;
+  resize();
 }
 export function snapshot() { return R.domElement.toDataURL('image/png'); }
 const M=(c,o)=>new THREE.MeshLambertMaterial(Object.assign({color:c},o||{}));
