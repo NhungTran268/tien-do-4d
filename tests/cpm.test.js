@@ -224,6 +224,6 @@ test('Chỉnh chiều dài tường bằng số giữ điểm đầu và hướn
 
 import { dxfToEditableWalls } from '../src/dxf.js';
 test('DXF layer tường chuyển thành đối tượng tường có thể chỉnh sửa', () => {
-  const dxf = ['0','SECTION','2','HEADER','9','$INSUNITS','70','6','0','ENDSEC','0','SECTION','2','ENTITIES','0','LINE','8','TUONG','10','0','20','0','11','5','21','0','0','LINE','8','TUONG','10','5','20','0','11','5','21','4','0','ENDSEC','0','EOF'].join('\\n');
+  const dxf = ['0','SECTION','2','HEADER','9','$INSUNITS','70','6','0','ENDSEC','0','SECTION','2','ENTITIES','0','LINE','8','TUONG','10','0','20','0','11','5','21','0','0','LINE','8','TUONG','10','5','20','0','11','5','21','4','0','ENDSEC','0','EOF'].join('\n');
   const r=dxfToEditableWalls(dxf); assert.equal(r.count,2); assert.ok(r.width>=5); assert.ok(r.depth>=4);
 });
