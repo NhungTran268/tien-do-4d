@@ -34,7 +34,7 @@ Trạng thái: ✅ xong · 🔄 đang làm / làm một phần · ⏳ chờ ch�
 | 24 | Bảng tính lưu dự án + câu lệnh để ChatGPT (AI khác) làm tiếp | ✅ | Google Sheets "Skyline 4D – Sổ dự án và bàn giao" + docs/BAN-GIAO-AI.md |
 | 25 | Bộ tài liệu bàn giao: BAN-GIAO-AI.md mô tả kho `skyline.projects.v2` và `skyline.current`; README tổng thể; danh sách tài liệu phải đọc | ✅ | v0.11.1. Kèm sửa lỗi Xuất file và Khôi phục bản lưu làm mất mặt bằng; bỏ các khoá chuyển dữ liệu cũ |
 
-| 26 | Giai đoạn 2 mặt bằng: nhập chiều dài tường chính xác, nền hình học cho DXF/phòng/tầng | 🔄 | Đang triển khai trên nhánh `giai-doan-2-mat-bang`; bản đầu nhập chiều dài tường (mm), giữ hướng và điểm đầu |
+| 26 | Giai đoạn 2 mặt bằng: nhập chiều dài tường chính xác, nền hình học cho DXF/phòng/tầng | 🔄 | Đang triển khai trên nhánh `giai-doan-2-mat-bang`; nhập chiều dài và chuyển nét layer tường DXF thành tường editable bước đầu |
 
 ## Ghi chú mục 1 (19:36)
 
