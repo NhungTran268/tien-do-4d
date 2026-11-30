@@ -1,7 +1,7 @@
 // Mặt bằng công trình: lưới trục (nhịp không đều), ô sàn, lõi thang, vị trí thiết bị.
 // Toạ độ tính bằng mét, gốc ở tâm khung bao công trình; +x sang phải (trục 1 → n), +z ra mặt tiền (trục A → …).
 
-export const LIM = { span: [3, 15], nx: [1, 16], ny: [1, 12] };
+export const LIM = { span: [1.5, 15], nx: [1, 16], ny: [1, 12] };
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
 export function presetMask(shape, nx, ny) {
@@ -54,6 +54,8 @@ export function normalizeParams(p) {
   const e = q.equip || {};
   const eq = (v, withR) => (okPt(v) ? { x: +v.x, z: +v.z, ...(withR && Number.isFinite(+v.r) ? { r: clamp(+v.r, 15, 80) } : {}) } : null);
   q.equip = { tc1: eq(e.tc1, 1), tc2: eq(e.tc2, 1), hoist: eq(e.hoist) };
+  const A = q.arch;
+  q.arch = A && typeof A === 'object' ? { wallLen: Math.max(0, Math.min(1e5, +A.wallLen || 0)), doors: Math.max(0, Math.min(1e4, +A.doors | 0)), windows: Math.max(0, Math.min(1e4, +A.windows | 0)), layers: Array.isArray(A.layers) ? A.layers.slice(0, 6).map(String) : [], file: String(A.file || '').slice(0, 80) } : null;
   q.bx = nx;
   q.by = ny;
   delete q.shape;
@@ -110,7 +112,7 @@ export function layout(P) {
       [ci, cj] = best;
     }
   }
-  const core = { ci, cj, x: (gx[ci] + gx[ci + 1]) / 2, z: (gz[cj] + gz[cj + 1]) / 2, w: Math.max(2.4, Math.min(sx[ci], sy[cj]) - 1.6) };
+  const core = { ci, cj, x: (gx[ci] + gx[ci + 1]) / 2, z: (gz[cj] + gz[cj + 1]) / 2, w: Math.min(5, Math.max(2.4, Math.min(sx[ci], sy[cj]) - 1.6)) };
 
   // Thiết bị: tự động hoặc theo vị trí người dùng kéo thả
   const o = 1.5, R = Math.max(W, D);

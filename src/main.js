@@ -6,6 +6,7 @@ import { fmt, esc, arrMax, installErrorReporter } from './util.js';
 import * as PR from './project.js';
 import { normalizeParams, layout } from './layout.js';
 import { createPlanEditor } from './planEditor.js';
+import { record, pickType, drawBand } from './recorder.js';
 
 const $ = (id) => document.getElementById(id);
 const IDS = ['floors', 'base', 'cyc', 'limit'];
@@ -44,6 +45,7 @@ function rebuild() {
   ({ T: st.T, K: st.K } = buildTasks(st.P));
   ({ end: st.end, res: st.res } = cpm(st.T));
   V.build(st.P, st.T, st.K);
+  V.setUnderlay({});
   const L = layout(st.P);
   $('planSum').textContent = `${Math.round(L.W * 10) / 10} × ${Math.round(L.D * 10) / 10} m · ${Math.round(L.area)} m²/tầng${L.uncovered.length ? ' · ' + L.uncovered.length + ' ô ngoài tầm cẩu' : ''}`;
   if (plan) plan.render();
@@ -185,6 +187,7 @@ V.init($('view'));
 plan = createPlanEditor($('planEditor'), {
   getParams: () => st.P,
   onChange: (P) => { st.P = normalizeParams(P); rebuild(); markDirty(); },
+  onUnderlay: (u) => { V.setUnderlay(u); if (u.lines || u.image) V.setView('top'); for (const x of $('views').children) x.setAttribute('aria-pressed', x.dataset.v === 'top'); },
 });
 V.bgColor();
 const last = PR.lastProject();
@@ -208,10 +211,55 @@ else {
   $('saved').textContent = 'Dự án mẫu, chưa lưu';
 }
 
+/* ---------- quay video ---------- */
+const rec = { on: false, signal: null };
+function openRec() {
+  $('recTo').max = $('recFrom').max = st.end;
+  $('recTo').value = st.end;
+  const type = pickType();
+  $('recNote').textContent = type ? `Video sẽ lưu dạng ${type.startsWith('video/mp4') ? 'MP4' : 'WebM (mở bằng Chrome, VLC; muốn MP4 có thể đổi đuôi bằng công cụ chuyển đổi miễn phí)'}. Giữ tab này mở trong lúc quay.` : 'Trình duyệt này không hỗ trợ quay video. Hãy dùng Chrome, Edge hoặc Firefox bản mới.';
+  $('recGo').disabled = !type;
+  $('recDlg').hidden = false;
+  $('recGo').focus();
+}
+$('recBtn').addEventListener('click', openRec);
+$('recCancel').addEventListener('click', () => { if (rec.on) { rec.signal.stop = true; return; } $('recDlg').hidden = true; });
+$('recDlg').addEventListener('keydown', (e) => { if (e.key === 'Escape' && !rec.on) $('recDlg').hidden = true; });
+$('recGo').addEventListener('click', async () => {
+  const from = Math.max(0, (+$('recFrom').value || 1) - 1), to = Math.min(st.end, +$('recTo').value || st.end);
+  if (!(to > from)) { toast('“Đến ngày” phải sau “Từ ngày”'); return; }
+  const [w, h] = $('recSize').value.split('x').map(Number), seconds = +$('recLen').value, orbit = $('recCam').value === 'orbit';
+  rec.on = true; rec.signal = { stop: false }; st.play = false; $('play').textContent = '▶ Phát 4D';
+  $('recGo').disabled = true; $('recCancel').textContent = 'Dừng quay'; document.querySelector('.dlg-prog').hidden = false;
+  V.forceSize([w, h]);
+  if (orbit) { V.setView('all'); V.dolly(h > w ? 1.9 : h === w ? 1.35 : 1.05); V.setAutoRotate(true, 60 / seconds); }
+  const name = $('pname').value.trim() || 'Công trình';
+  try {
+    const out = await record({
+      source: V.canvas(), width: w, height: h, seconds, fps: 30, signal: rec.signal,
+      step: (p, dt) => { st.day = from + (to - from) * p; V.update(st.day, st.cut); V.render(dt); if (p >= 1 || Math.floor(p * 20) !== rec.k) { rec.k = Math.floor(p * 20); setDay(st.day); } },
+      overlay: (ctx, W, H, p) => {
+        const a = st.T.filter((t) => st.day >= t.es && st.day < t.ef), t = a.find((x) => x.crit) || a[0];
+        drawBand(ctx, W, H, { title: 'Skyline 4D · ' + name, line1: fmt(st.P.start, st.day), line2: `Ngày ${Math.min(st.end, Math.floor(st.day) + 1)}/${st.end} · ` + (t ? t.name : st.day >= st.end - 0.01 ? 'Hoàn thành công trình' : ''), p, crit: t && t.crit });
+      },
+      onProgress: (p) => { $('recBar').style.width = Math.round(p * 100) + '%'; $('recPct').textContent = Math.round(p * 100) + '%'; },
+    });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(out.blob);
+    a.download = `skyline4d-${name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').replace(/[^\w-]+/g, '-').toLowerCase()}.${out.ext}`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    toast(`Đã xuất video ${out.ext.toUpperCase()} (${(out.blob.size / 1048576).toFixed(1)} MB)`);
+  } catch (err) { toast(err.message || 'Không quay được video'); }
+  V.setAutoRotate(false); V.forceSize(null);
+  rec.on = false; $('recGo').disabled = false; $('recCancel').textContent = 'Đóng'; document.querySelector('.dlg-prog').hidden = true; $('recDlg').hidden = true;
+});
+
 let lastT = performance.now();
 function loop(t) {
   const dt = Math.min(0.1, (t - lastT) / 1000);
   lastT = t;
+  if (rec.on) { requestAnimationFrame(loop); return; }
   if (st.play) {
     let d = st.day + dt * st.speed * 5;
     if (d >= st.end) { d = st.end; st.play = false; $('play').textContent = '▶ Phát 4D'; }

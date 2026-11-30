@@ -6,12 +6,13 @@ import { dxfToPlan } from './dxf.js';
 const AX = (j) => String.fromCharCode(65 + j);
 const r1 = (v) => Math.round(v * 10) / 10;
 
-export function createPlanEditor(root, { getParams, onChange }) {
+export function createPlanEditor(root, { getParams, onChange, onUnderlay = () => {} }) {
   root.innerHTML = `
   <div class="pe-canvas"><svg class="pe-svg" role="img" aria-label="Mặt bằng công trình"></svg></div>
   <div class="pe-side">
     <fieldset class="pe-under pe-dxf"><legend>Nhập bản vẽ mặt bằng kết cấu (DXF)</legend>
       <input type="file" class="pe-dxfin" accept=".dxf,.dwg,.pdf,image/*" aria-label="Chọn file bản vẽ DXF">
+      <button type="button" class="pe-clrdxf">Ẩn nét bản vẽ</button>
       <p class="pe-dxfmsg pe-hint">AutoCAD: File → Save As → chọn kiểu <b>DXF</b>. Phần mềm tự đọc đường trục và cột để dựng mặt bằng. Đường trục nên nằm trên lớp tên có chữ TRUC / AXIS / GRID, cột trên lớp COT / COLUMN.</p>
     </fieldset>
     <p class="pe-sum" aria-live="polite"></p>
@@ -33,9 +34,9 @@ export function createPlanEditor(root, { getParams, onChange }) {
     <p class="pe-cover"></p>
     <fieldset class="pe-under"><legend>Ảnh mặt bằng để đồ theo</legend>
       <input type="file" class="pe-img" accept="image/png,image/jpeg,image/webp" aria-label="Chọn ảnh mặt bằng">
-      <label class="pe-mini">Độ mờ<input type="range" class="pe-op" min="0.1" max="1" step="0.05" value="0.5"></label>
+      <label class="pe-mini">Độ mờ<input type="range" class="pe-op" min="0.1" max="1" step="0.05" value="0.7"></label>
       <button type="button" class="pe-noimg">Bỏ ảnh</button>
-      <p class="pe-hint">Ảnh được căng khớp từ trục đầu đến trục cuối. Nhập nhịp đúng theo bản vẽ rồi chỉnh cho các trục trùng nhau. Ảnh chỉ hiện trên máy này, không lưu vào dự án.</p>
+      <p class="pe-hint">Ảnh được căng khớp từ trục đầu đến trục cuối. Nhập nhịp đúng theo bản vẽ rồi chỉnh cho các trục trùng nhau. Ảnh hiện cả trên mặt bằng và trên nền mô hình 3D/4D, chỉ trên máy này, không lưu vào dự án.</p>
     </fieldset>
     <p class="pe-hint">Kéo biểu tượng cẩu (vòng tròn là tầm với) và vận thăng để đổi vị trí. Mặt tiền, phía đường, ở dưới.</p>
   </div>`;
@@ -68,14 +69,14 @@ export function createPlanEditor(root, { getParams, onChange }) {
     const unc = new Set(L.uncovered.map(([i, j]) => i + ',' + j));
     let s = `<defs><pattern id="pe-h" width="1.2" height="1.2" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="1.2" height="1.2" fill="rgba(228,0,43,.15)"/><line x1="0" y1="0" x2="0" y2="1.2" stroke="#e4002b" stroke-width=".25"/></pattern></defs>`;
     s += `<rect x="${-hw}" y="${hd}" width="${2 * hw}" height="3" fill="#3c4046"/><text x="0" y="${hd + 2}" font-size="1.3" text-anchor="middle" fill="#fff">Đường, mặt tiền</text>`;
-    if (dxfLines) s += `<path d="${dxfLines}" stroke="var(--mut)" stroke-width=".05" fill="none" opacity=".8" pointer-events="none"/>`;
-    if (img) s += `<image href="${img.url}" x="${gx[0]}" y="${gz[0]}" width="${W}" height="${D}" preserveAspectRatio="none" opacity="${img.op}"/>`;
     for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) {
       const isOn = L.on(i, j), isCore = i === L.core.ci && j === L.core.cj;
-      const fill = isOn ? (isCore ? 'var(--pe-core)' : unc.has(i + ',' + j) ? 'url(#pe-h)' : dxfLines ? 'var(--pe-slab-t)' : 'var(--pe-slab)') : 'transparent';
+      const fill = isOn ? (isCore ? (dxfLines || img ? 'rgba(91,97,107,.35)' : 'var(--pe-core)') : unc.has(i + ',' + j) ? 'url(#pe-h)' : dxfLines || img ? 'var(--pe-slab-t)' : 'var(--pe-slab)') : 'transparent';
       s += `<rect class="pe-cell" data-i="${i}" data-j="${j}" x="${gx[i]}" y="${gz[j]}" width="${P.sx[i]}" height="${P.sy[j]}" fill="${fill}" stroke="var(--pe-grid)" stroke-width=".08" ${isOn ? '' : 'stroke-dasharray=".4 .4"'}><title>Ô ${i + 1}-${i + 2} / ${AX(j)}-${AX(j + 1)}: ${isOn ? 'có sàn' : 'không có sàn'}</title></rect>`;
       if (isCore) s += `<text x="${(gx[i] + gx[i + 1]) / 2}" y="${(gz[j] + gz[j + 1]) / 2 + 0.5}" font-size="1.4" text-anchor="middle" fill="#fff" pointer-events="none">Lõi</text>`;
     }
+    if (img) s += `<image href="${img.url}" x="${gx[0]}" y="${gz[0]}" width="${W}" height="${D}" preserveAspectRatio="none" opacity="${img.op}"/>`;
+    if (dxfLines) s += `<path d="${dxfLines}" stroke="var(--ink)" stroke-width=".06" fill="none" opacity=".9"/>`;
     for (const g of L.runs) s += g.o === 'h' ? `<line x1="${g.a}" x2="${g.b}" y1="${g.c}" y2="${g.c}" stroke="var(--ink)" stroke-width=".35"/>` : `<line x1="${g.c}" x2="${g.c}" y1="${g.a}" y2="${g.b}" stroke="var(--ink)" stroke-width=".35"/>`;
     const top = gz[0] - 3.2, lft = gx[0] - 3.2;
     gx.forEach((x, i) => { s += `<line x1="${x}" x2="${x}" y1="${top + 1.1}" y2="${gz[ny] + 1}" stroke="var(--pe-axis)" stroke-width=".06" stroke-dasharray="1 .4 .2 .4"/><circle cx="${x}" cy="${top}" r="1.1" fill="var(--bg)" stroke="var(--ink)" stroke-width=".12"/><text x="${x}" y="${top + 0.45}" font-size="1.2" text-anchor="middle" fill="var(--ink)">${i + 1}</text>`; });
@@ -178,10 +179,13 @@ export function createPlanEditor(root, { getParams, onChange }) {
     if (!f) return;
     if (img) URL.revokeObjectURL(img.url);
     img = { url: URL.createObjectURL(f), op: +$('.pe-op').value, name: esc(f.name) };
+    onUnderlay({ image: { url: img.url, op: img.op } });
     render();
   });
   $('.pe-op').addEventListener('input', (ev) => { if (img) { img.op = +ev.target.value; const im = svg.querySelector('image'); if (im) im.setAttribute('opacity', img.op); } });
-  $('.pe-noimg').addEventListener('click', () => { if (img) URL.revokeObjectURL(img.url); img = null; $('.pe-img').value = ''; render(); });
+  $('.pe-op').addEventListener('change', () => { if (img) onUnderlay({ image: { url: img.url, op: img.op } }); });
+  $('.pe-noimg').addEventListener('click', () => { if (img) URL.revokeObjectURL(img.url); img = null; $('.pe-img').value = ''; onUnderlay({ image: null }); render(); });
+  root.querySelector('.pe-clrdxf').addEventListener('click', () => { dxfLines = null; onUnderlay({ lines: null }); render(); });
 
   $('.pe-dxfin').addEventListener('change', async (ev) => {
     const f = ev.target.files[0], msg = $('.pe-dxfmsg');
@@ -201,11 +205,14 @@ export function createPlanEditor(root, { getParams, onChange }) {
       if (f.size > 150 * 1024 * 1024) throw new Error('File lớn hơn 150 MB. Hãy chỉ giữ các lớp trục và cột rồi lưu DXF lại.');
       const r = dxfToPlan(await f.text(), { maxX: LIM.nx[1], maxY: LIM.ny[1] });
       dxfLines = r.lines.map(([a, b, c, d]) => `M${a.toFixed(2)} ${b.toFixed(2)}L${c.toFixed(2)} ${d.toFixed(2)}`).join('');
+      onUnderlay({ lines: r.lines });
       const P = getParams();
-      commit({ ...P, sx: r.sx, sy: r.sy, mask: r.mask, core: null, equip: { tc1: null, tc2: null, hoist: null } });
+      const A = r.arch, hasArch = A.wallLen > 0 || A.doors + A.windows > 0;
+      commit({ ...P, sx: r.sx, sy: r.sy, mask: r.mask, core: null, equip: { tc1: null, tc2: null, hoist: null }, arch: hasArch ? { ...A, file: f.name.slice(0, 80) } : null });
       const R = r.report;
-      msg.innerHTML = `<b>Đã dựng từ ${esc(f.name)}</b>: ${R.nx} × ${R.ny} nhịp (đơn vị ${R.unit}, lấy theo ${R.source}), nhận ${R.matched}/${R.columns} cột. ` +
-        'Kiểm tra lại các ô sàn và bấm để sửa nếu cần.' + (R.warn.length ? '<br>' + R.warn.map(esc).join('<br>') : '');
+      msg.innerHTML = `<b>Đã dựng từ ${esc(f.name)}</b>: ${R.nx} × ${R.ny} nhịp (đơn vị ${R.unit}, lưới lấy theo ${R.source}), ${R.matched} cột nằm đúng giao điểm trục` + (R.columns > R.matched ? ` (bỏ qua ${R.columns - R.matched} hình nhỏ khác như đồ nội thất)` : '') + '. ' +
+        'Nét bản vẽ hiện trên mặt bằng và trên nền mô hình 3D. Kiểm tra lại các ô sàn và bấm để sửa nếu cần.' +
+        (hasArch ? `<br><b>Đưa vào bóc khối lượng:</b> tường ${A.wallLen.toLocaleString('vi-VN')} m (lớp ${A.layers.map(esc).join(', ') || '—'}), ${A.doors} cửa đi, ${A.windows} cửa sổ. Bấm “Bóc khối lượng →” để xem dự toán.` : '<br>Không thấy lớp tường (TUONG / WALL) hay block cửa nên chưa bóc được phần xây, trát, cửa từ bản vẽ này.') + (R.warn.length ? '<br>' + R.warn.map(esc).join('<br>') : '');
     } catch (err) {
       msg.classList.add('bad');
       msg.textContent = err.message || 'Không đọc được file.';

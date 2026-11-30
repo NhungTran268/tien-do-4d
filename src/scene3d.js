@@ -4,7 +4,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { layout } from './layout.js';
 
 let P, T, K, pours = [], view = 'all', lastDay = 0, lastCut = 99;
-let R, cam, ctl, box, shift = 0;
+let R, cam, ctl, box, shift = 0, forced = null;
 const S = new THREE.Scene();
 S.add(new THREE.HemisphereLight(0xffffff, 0x8a8f99, 0.8 * Math.PI));
 const sun = new THREE.DirectionalLight(0xffffff, 0.8 * Math.PI);
@@ -23,7 +23,9 @@ export function init(container) {
   resize();
 }
 export function resize() {
-  const w = box.clientWidth, h = box.clientHeight;
+  const w = forced ? forced[0] : box.clientWidth, h = forced ? forced[1] : box.clientHeight;
+  if (!w || !h) return;
+  if (forced) R.setPixelRatio(1); else R.setPixelRatio(Math.min(devicePixelRatio, 2));
   R.setSize(w, h, false);
   cam.aspect = w / h;
   if (shift) cam.setViewOffset(w, h, -w * shift, 0, w, h);
@@ -43,6 +45,37 @@ export function setShowcase({ frameShift = 0, autoRotate = false, zoom = true } 
   ctl.enableZoom = zoom;
   resize();
 }
+// Bản vẽ nền (nét DXF, ảnh mặt bằng) trải trên mặt đất của mô hình 3D/4D
+let under = null, underData = { lines: null, image: null };
+export function setUnderlay(part) {
+  underData = { ...underData, ...part };
+  if (under) { S.remove(under); under.traverse((o) => { o.geometry && o.geometry.dispose(); if (o.material) { o.material.map && o.material.map.dispose(); o.material.dispose(); } }); under = null; }
+  const { lines, image } = underData;
+  if (!lines && !image) return;
+  under = new THREE.Group();
+  const y = 0.08;
+  if (lines && lines.length) {
+    const pos = new Float32Array(lines.length * 6);
+    lines.forEach(([a, b, c, d], i) => pos.set([a, y, b, c, y, d], i * 6));
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    under.add(new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0x1d4fa3, transparent: true, opacity: 0.85 })));
+  }
+  if (image && dims.W) {
+    const tex = new THREE.TextureLoader().load(image.url);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(dims.W, dims.D), new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: image.op ?? 0.8, depthWrite: false }));
+    m.rotation.x = -Math.PI / 2;
+    m.position.y = y - 0.02;
+    under.add(m);
+  }
+  S.add(under);
+}
+// Cho quay video: cỡ khung cố định, tự xoay
+export const canvas = () => R.domElement;
+export function dolly(f) { cam.position.sub(ctl.target).multiplyScalar(f).add(ctl.target); ctl.update(); }
+export function forceSize(wh) { forced = wh; resize(); }
+export function setAutoRotate(on, speed = 1.2) { ctl.autoRotate = on; ctl.autoRotateSpeed = speed; }
 export function snapshot() { return R.domElement.toDataURL('image/png'); }
 const M=(c,o)=>new THREE.MeshLambertMaterial(Object.assign({color:c},o||{}));
 function cvTex(w,h,draw,rx,ry){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx||1,ry||1);return t}

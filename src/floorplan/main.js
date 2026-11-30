@@ -2,7 +2,7 @@ import { createEditor } from './editor.js';
 import * as V from './view3d.js';
 import { planToDxf } from './dxfOut.js';
 import { emptyPlan, samplePlan, sanitize, FORMAT } from './model.js';
-import { dxfToPlan } from '../dxf.js';
+import { dxfToPlan, dxfToLines } from '../dxf.js';
 import { esc, installErrorReporter } from '../util.js';
 
 const $ = (id) => document.getElementById(id);
@@ -151,6 +151,37 @@ $('toQto').addEventListener('click', () => {
   try { localStorage.setItem('skyline.qto.handoff', JSON.stringify({ kind: 'arch', name: p.name, plan: { ...p, format: FORMAT } })); } catch {}
   location.href = '/du-toan/';
 });
+
+/* ---------- bản vẽ nền ---------- */
+let under = null;
+function applyUnder(u) { under = u; ed.setUnderlay(u); V.setUnderlay(u); V.build(ed.getPlan(), { keepView: false }); if (!ed.getPlan().walls.length) ed.fit(); }
+async function loadUnder() {
+  const f = $('underFile').files[0];
+  if (!f) return;
+  const msg = $('underMsg');
+  msg.textContent = 'Đang đọc ' + f.name + '…';
+  await new Promise((r) => setTimeout(r, 30));
+  try {
+    if (/\.dxf$/i.test(f.name)) {
+      const r = dxfToLines(await f.text());
+      let w = 0, d = 0;
+      for (const [a, b, c, e] of r.lines) { w = Math.max(w, a, c); d = Math.max(d, b, e); }
+      applyUnder({ lines: r.lines, w, d });
+      msg.textContent = `Đã đặt nền ${f.name}: ${Math.round(w * 10) / 10} × ${Math.round(d * 10) / 10} m, ${r.count.toLocaleString('vi-VN')} nét${r.count > r.lines.length ? ' (hiện bớt ' + r.lines.length.toLocaleString('vi-VN') + ' nét cho nhẹ)' : ''}. Chọn công cụ Tường để đồ theo.`;
+    } else if (/^image\//.test(f.type)) {
+      const url = URL.createObjectURL(f);
+      const im = new Image();
+      await new Promise((ok, no) => { im.onload = ok; im.onerror = no; im.src = url; });
+      const w = Math.min(300, Math.max(2, +$('underW').value || 20)), h = (w * im.naturalHeight) / im.naturalWidth;
+      if (under && under.image) URL.revokeObjectURL(under.image.url);
+      applyUnder({ image: { url, w, h, op: 0.6 }, w, d: h });
+      msg.textContent = `Đã đặt ảnh nền ${f.name}: ${w} × ${Math.round(h * 10) / 10} m. Sai tỉ lệ thì sửa bề rộng rồi chọn lại ảnh.`;
+    } else throw new Error('Chỉ nhận file DXF hoặc ảnh PNG, JPG, WebP. File DWG hãy lưu sang DXF trong AutoCAD.');
+  } catch (err) { msg.textContent = err.message || 'Không đọc được file'; }
+}
+$('underFile').addEventListener('change', loadUnder);
+$('underW').addEventListener('change', () => { if (under && under.image && $('underFile').files[0]) loadUnder(); });
+$('underClear').addEventListener('click', () => { if (under && under.image) URL.revokeObjectURL(under.image.url); $('underFile').value = ''; applyUnder(null); $('underMsg').textContent = 'Đã bỏ bản vẽ nền.'; });
 
 /* ---------- chế độ xem, phím tắt ---------- */
 function setMode(m) {

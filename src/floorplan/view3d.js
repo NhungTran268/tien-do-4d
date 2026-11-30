@@ -4,7 +4,8 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { GLTFExporter } from 'three/examples/jsm/exporters/GLTFExporter.js';
 import { wallLen, wallDir, wallPieces, bounds } from './model.js';
 
-let R, S, cam, ctl, box, G = null, auto = false;
+let R, S, cam, ctl, box, G = null, auto = false, under = null;
+export function setUnderlay(u) { under = u; }
 const M = (c, o) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.85, metalness: 0 }, o || {}));
 const mat = {
   wall: M(0xf1ece4), slab: M(0xc9c5bd), col: M(0x9aa0a8), glass: M(0x7fb3e6, { transparent: true, opacity: 0.45, roughness: 0.1 }),
@@ -46,14 +47,31 @@ export function build(plan, { cutTop = false, keepView = false } = {}) {
   if (G) { S.remove(G); G.traverse((o) => o.geometry && o.geometry.dispose()); }
   G = new THREE.Group();
   S.add(G);
-  const b = bounds(plan), cx = (b.x0 + b.x1) / 2, cz = (b.z0 + b.z1) / 2;
+  let b = bounds(plan);
+  if (b.empty && under) { const w = under.w || 10, d = under.d || 10; b = { x0: 0, x1: w, z0: 0, z1: d, w, d, empty: true }; }
+  const cx = (b.x0 + b.x1) / 2, cz = (b.z0 + b.z1) / 2;
   const H = plan.wallH, nF = plan.floors, slabT = 0.2;
   const add = (geo, m, x, y, z, ry = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(x - cx, y, z - cz); o.rotation.y = ry; o.castShadow = o.receiveShadow = true; G.add(o); return o; };
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), mat.ground);
   ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; G.add(ground);
+  if (under && under.lines && under.lines.length) {
+    const pos = new Float32Array(under.lines.length * 6);
+    under.lines.forEach(([a, b2, c, d], i) => pos.set([a - cx, 0.03, b2 - cz, c - cx, 0.03, d - cz], i * 6));
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    G.add(new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0x1d4fa3 })));
+  }
+  if (under && under.image) {
+    const tex = new THREE.TextureLoader().load(under.image.url);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(under.image.w, under.image.h), new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: under.image.op, depthWrite: false }));
+    m.rotation.x = -Math.PI / 2;
+    m.position.set(under.image.w / 2 - cx, 0.02, under.image.h / 2 - cz);
+    G.add(m);
+  }
   const pad = 0.3;
   const levels = cutTop ? nF : nF;
-  for (let f = 0; f < levels; f++) {
+  for (let f = 0; f < (b.empty ? 0 : levels); f++) {
     const y0 = f * (H + slabT);
     add(new THREE.BoxGeometry(b.w + pad * 2, slabT, b.d + pad * 2), mat.slab, cx, y0 + slabT / 2, cz);
     for (const w of plan.walls) {
@@ -71,7 +89,7 @@ export function build(plan, { cutTop = false, keepView = false } = {}) {
     }
     for (const c of plan.cols) add(new THREE.BoxGeometry(c.s, H, c.s), mat.col, c.x, y0 + slabT + H / 2, c.z);
   }
-  if (!cutTop) {
+  if (!cutTop && !b.empty) {
     const yr = nF * (H + slabT);
     add(new THREE.BoxGeometry(b.w + pad * 2, slabT, b.d + pad * 2), mat.roof, cx, yr + slabT / 2, cz);
     const ph = 0.9;

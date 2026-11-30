@@ -158,3 +158,21 @@ test('File không phải DXF báo lỗi tiếng Việt, không treo', () => {
   assert.throws(() => dxfToPlan('AutoCAD Binary DXF\r\n\x1a\x00'), /nhị phân/);
   assert.throws(() => dxfToPlan('xin chao'), /DXF/);
 });
+
+test('DXF nội thất nhà phố: bỏ qua khung tên và đồ nội thất xoay, lấy lưới theo cột', () => {
+  const r = dxfToPlan(readFileSync(new URL('./fixtures/noi-that-nha-pho.dxf', import.meta.url), 'utf8'));
+  assert.deepEqual(r.sx, [4.2, 4.2, 4.2, 3.6]);
+  assert.deepEqual(r.sy, [5.3, 5.3]);
+  assert.equal(r.report.matched, 15);
+  assert.deepEqual(r.mask, ['1111', '1111']);
+});
+
+test('DXF nội thất: lấy chiều dài tường để bóc xây, trát vào dự toán', () => {
+  const r = dxfToPlan(readFileSync(new URL('./fixtures/noi-that-nha-pho.dxf', import.meta.url), 'utf8'));
+  assert.ok(r.arch.wallLen > 50 && r.arch.wallLen < 70, 'tường ≈ chu vi 54 m + vách 6 m: ' + r.arch.wallLen);
+  const P = normalizeParams({ sx: r.sx, sy: r.sy, mask: r.mask, floors: 4, base: 0, fh: 3.6, cyc: 7, arch: { ...r.arch, file: 'x.dxf' } });
+  const { items } = structQty(P);
+  const xay = items.find((i) => i.code === 'xay');
+  assert.ok(xay && xay.qty > 0);
+  assert.match(xay.note, /x\.dxf/);
+});

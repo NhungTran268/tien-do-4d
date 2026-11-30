@@ -24,6 +24,7 @@ const r = (v, d = 2) => Math.round(v * 10 ** d) / 10 ** d;
 const fmt = (v) => r(v, 2).toLocaleString('vi-VN');
 
 export function structQty(P, A = DEFAULT_ASSUME) {
+  const A0 = A;
   const L = layout(P), items = [], B = P.base | 0, nF = P.floors, fh = P.fh || 3.6, bh = P.bh || 3.3;
   const add = (group, code, name, unit, qty, note, conc) => { if (qty > 0) items.push({ group, code, name, unit, qty: r(qty, 3), note, conc }); };
   const W = L.W, D = L.D, depth = B ? B * bh + 1 : 1.5;
@@ -94,6 +95,19 @@ export function structQty(P, A = DEFAULT_ASSUME) {
   for (const [k, v] of Object.entries(by)) { const kg = v * (A.steel[k] || 100); t += kg; parts.push(`${names[k]} ${fmt(v)} m³ × ${A.steel[k]} kg`); }
   const pileSteel = pileM * A.pileA * A.pileA * A.steel.pile;
   add('Phần thân', 'thep', 'Cốt thép các loại (ước tính theo hàm lượng)', 'tấn', t / 1000, parts.join('; ') + ' (không gồm thép cọc mua sẵn)');
+
+  /* Xây, trát, cửa từ bản vẽ DXF đã nhập (mặt bằng điển hình × số tầng) */
+  const AR = P.arch;
+  if (AR && (AR.wallLen > 0 || AR.doors + AR.windows > 0)) {
+    const src = AR.file ? `theo bản vẽ ${AR.file}` : 'theo bản vẽ đã nhập';
+    const hw = fh - A0.beamH, doorA = AR.doors * 0.9 * 2.2, winA = AR.windows * 1.2 * 1.4;
+    const net = Math.max(0, AR.wallLen * hw - doorA - winA);
+    add('Bao che & hoàn thiện', 'xay', 'Xây tường gạch dày 200 mm (từ bản vẽ)', 'm³', nF * net * 0.2, `${src}: tường ${fmt(AR.wallLen)} m × cao ${fmt(hw)} m − ô cửa ${fmt(doorA + winA)} m² = ${fmt(net)} m²/tầng × ${nF} tầng × 0,2 m`);
+    add('Bao che & hoàn thiện', 'trat', 'Trát tường 2 mặt (từ bản vẽ)', 'm²', nF * net * 2, `${fmt(net)} m²/tầng × 2 mặt × ${nF} tầng`);
+    add('Bao che & hoàn thiện', 'son', 'Sơn tường 2 mặt (từ bản vẽ)', 'm²', nF * net * 2, `${fmt(net)} m²/tầng × 2 mặt × ${nF} tầng`);
+    add('Bao che & hoàn thiện', 'cua_di', 'Cửa đi (từ bản vẽ, 0,9 × 2,2 m/bộ)', 'm²', nF * doorA, `${AR.doors} cửa/tầng × 1,98 m² × ${nF} tầng`);
+    add('Bao che & hoàn thiện', 'cua_so', 'Cửa sổ (từ bản vẽ, 1,2 × 1,4 m/bộ)', 'm²', nF * winA, `${AR.windows} cửa sổ/tầng × 1,68 m² × ${nF} tầng`);
+  }
 
   /* Bao che */
   add('Bao che & hoàn thiện', 'kinh', 'Kính mặt dựng', 'm²', nF * facade * (fh - 0.45), `${nF} tầng × chu vi ${fmt(facade)} m × cao ${fmt(fh - 0.45)} m`);

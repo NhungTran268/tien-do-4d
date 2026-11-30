@@ -7,7 +7,7 @@ const mm = (v) => String(Math.round(v * 1000));
 
 export function createEditor(svg, { onChange, onSelect, onStatus }) {
   let plan = null, tool = 'wall', sel = null, view = { x: -2, y: -2, w: 20, h: 14 };
-  let chain = null, hover = null, pan = null, ortho = true, snapGrid = 0.1;
+  let chain = null, hover = null, pan = null, ortho = true, snapGrid = 0.1, under = null, underPath = '';
   const undo = [], redo = [];
 
   const snapshot = () => JSON.stringify(plan);
@@ -49,7 +49,9 @@ export function createEditor(svg, { onChange, onSelect, onStatus }) {
   function setView(v) { view = v; svg.setAttribute('viewBox', `${v.x} ${v.y} ${v.w} ${v.h}`); }
   function fit() {
     if (hidden()) return;
-    const b = bounds(plan), m = 3;
+    let b = bounds(plan);
+    if (b.empty && under) { const w = under.w || 10, d = under.d || 10; b = { x0: 0, x1: w, z0: 0, z1: d, w, d }; }
+    const m = 3;
     const ar = (svg.clientHeight || 500) / (svg.clientWidth || 800);
     let w = Math.max(b.w + 2 * m, 8), h = Math.max(b.d + 2 * m, 6);
     if (h / w > ar) w = h / ar; else h = w * ar;
@@ -65,6 +67,9 @@ export function createEditor(svg, { onChange, onSelect, onStatus }) {
     const g1 = v.w / svg.clientWidth > 0.08 ? 5 : 1;
     for (let x = Math.floor(v.x / g1) * g1; x <= v.x + v.w; x += g1) s += `<line x1="${x}" x2="${x}" y1="${v.y}" y2="${v.y + v.h}" class="g${x % 5 === 0 ? ' g5' : ''}"/>`;
     for (let z = Math.floor(v.y / g1) * g1; z <= v.y + v.h; z += g1) s += `<line y1="${z}" y2="${z}" x1="${v.x}" x2="${v.x + v.w}" class="g${z % 5 === 0 ? ' g5' : ''}"/>`;
+    // bản vẽ nền để đồ
+    if (under && under.image) s += `<image href="${under.image.url}" x="0" y="0" width="${under.image.w}" height="${under.image.h}" opacity="${under.image.op}" preserveAspectRatio="none" pointer-events="none"/>`;
+    if (underPath) s += `<path class="under" d="${underPath}" stroke-width="${r2(1.2 * k)}"/>`;
     // tường
     for (const w of plan.walls) {
       const [dx, dz] = wallDir(w), nx = -dz, nz = dx, h = w.t / 2, L = wallLen(w);
@@ -203,6 +208,7 @@ export function createEditor(svg, { onChange, onSelect, onStatus }) {
 
   const api = {
     labelText: () => '',
+    setUnderlay(u) { under = u; underPath = u && u.lines ? u.lines.map(([a, b, c, d]) => `M${a.toFixed(2)} ${b.toFixed(2)}L${c.toFixed(2)} ${d.toFixed(2)}`).join('') : ''; draw(); },
     setPlan(p, { keepHistory = false } = {}) { plan = p; chain = null; sel = null; if (!keepHistory) { undo.length = 0; redo.length = 0; } onSelect(null); fit(); status(); },
     getPlan: () => plan,
     setTool(t) { tool = t; chain = null; hover = null; svg.dataset.tool = t; draw(); },

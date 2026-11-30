@@ -55,7 +55,7 @@ export function parseProject(text) {
   }
   if (['U', 'R', 'L'].includes(d.params.shape)) p.shape = d.params.shape;
   if (/^\d{4}-\d{2}-\d{2}$/.test(d.params.start || '')) p.start = d.params.start;
-  for (const k of ['sx', 'sy', 'mask', 'core', 'equip']) if (d.params[k] != null) p[k] = d.params[k];
+  for (const k of ['sx', 'sy', 'mask', 'core', 'equip', 'arch']) if (d.params[k] != null) p[k] = d.params[k];
   return makeProject(String(d.name || 'Dự án nhập').slice(0, 80), normalizeParams(p));
 }
 
