@@ -212,3 +212,12 @@ test('file dự án giữ cả mặt bằng vẽ tay khi xuất rồi nhập l�
   const old = PR.parseProject(JSON.stringify({ format: 'skyline4d', version: 2, name: 'Cũ', params: PR.DEFAULT_PARAMS }));
   assert.equal(old.plan, null);
 });
+
+import { resizeWallLength, wallLen } from '../src/floorplan/model.js';
+test('Chỉnh chiều dài tường bằng số giữ điểm đầu và hướng', () => {
+  const w = { id: 'w', x1: 2, z1: 3, x2: 5, z2: 3, t: 0.2 };
+  assert.equal(resizeWallLength(w, 4.25), true);
+  assert.equal(w.x1, 2); assert.equal(w.z1, 3); assert.equal(w.z2, 3);
+  assert.ok(Math.abs(wallLen(w) - 4.25) < 1e-9);
+  assert.equal(resizeWallLength(w, 0.01), false);
+});
