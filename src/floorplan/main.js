@@ -2,7 +2,7 @@ import { createEditor } from './editor.js';
 import * as V from './view3d.js';
 import { planToDxf } from './dxfOut.js';
 import { emptyPlan, samplePlan, sanitize, FORMAT } from './model.js';
-import { dxfToPlan, dxfToLines } from '../dxf.js';
+import { dxfToPlan, dxfToLines, dxfToEditableWalls } from '../dxf.js';
 import { esc, installErrorReporter } from '../util.js';
 import * as PR from '../project.js';
 import { normalizeParams, layout } from '../layout.js';
@@ -216,7 +216,7 @@ $('toQto').addEventListener('click', () => { saveNow(); location.href = '/du-toa
 /* ---------- bản vẽ nền ---------- */
 let under = null;
 function applyUnder(u) { under = u; ed.setUnderlay(u); V.setUnderlay(u); V.build(ed.getPlan(), { keepView: false }); if (!ed.getPlan().walls.length) ed.fit(); }
-async function loadUnder() {
+let convertDxfWalls = false;\nasync function loadUnder() {
   const f = $('underFile').files[0];
   if (!f) return;
   const msg = $('underMsg');
@@ -240,7 +240,7 @@ async function loadUnder() {
     } else throw new Error('Chỉ nhận file DXF hoặc ảnh PNG, JPG, WebP. File DWG hãy lưu sang DXF trong AutoCAD.');
   } catch (err) { msg.textContent = err.message || 'Không đọc được file'; }
 }
-$('underFile').addEventListener('change', loadUnder);
+$('underFile').addEventListener('change', loadUnder);\n$('dxfWalls').addEventListener('click', () => { convertDxfWalls = true; $('underFile').click(); });
 $('underW').addEventListener('change', () => { if (under && under.image && $('underFile').files[0]) loadUnder(); });
 $('underClear').addEventListener('click', () => { if (under && under.image) URL.revokeObjectURL(under.image.url); $('underFile').value = ''; applyUnder(null); $('underMsg').textContent = 'Đã bỏ bản vẽ nền.'; });
 
