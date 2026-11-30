@@ -6,7 +6,7 @@ import { samplePlan, sanitize } from '../floorplan/model.js';
 import { esc, installErrorReporter } from '../util.js';
 
 const $ = (id) => document.getElementById(id);
-const SKEY = 'skyline.qto.settings', HANDOFF = 'skyline.qto.handoff';
+const SKEY = 'skyline.qto.settings';
 const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? d; } catch { return d; } };
 const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 

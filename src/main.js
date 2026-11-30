@@ -183,7 +183,7 @@ $('cards').addEventListener('click', (e) => {
   if (t.dataset.open) openProject(t.dataset.open);
   if (t.dataset.go) { PR.setCurrent(t.dataset.id); location.href = t.dataset.go; return; }
   if (t.dataset.dup) { PR.duplicateProject(t.dataset.dup); renderHub(); toast('Đã nhân bản'); }
-  if (t.dataset.exp) { const p = PR.getById(t.dataset.exp); if (p) PR.downloadProject(PR.makeProject(p.name, p.params)); }
+  if (t.dataset.exp) { const p = PR.getById(t.dataset.exp); if (p) PR.downloadProject(PR.makeProject(p.name, p.params, p.plan)); }
   if (t.dataset.del) {
     if (t.dataset.confirm) { const p = PR.getById(t.dataset.del); PR.removeProject(t.dataset.del); renderHub(); toast('Đã xoá “' + (p ? p.name : '') + '”'); return; }
     t.dataset.confirm = '1'; t.textContent = 'Bấm lần nữa để xoá';
@@ -225,6 +225,7 @@ $('restore').addEventListener('click', () => {
   const p = PR.getById(curId), v = p && p.versions[+$('vlist').value];
   if (!v) return;
   PR.addVersion(curId, 'trước khi khôi phục');
+  if ('plan' in v) PR.updateProject(curId, { plan: v.plan });
   st.P = normalizeParams({ ...PR.DEFAULT_PARAMS, ...v.params });
   paramsToUI();
   rebuild();
@@ -232,12 +233,12 @@ $('restore').addEventListener('click', () => {
   refreshVersions();
   toast('Đã khôi phục bản ' + vnTime(v.at));
 });
-$('export').addEventListener('click', () => PR.downloadProject(PR.makeProject($('pname').value.trim() || 'cong-trinh', st.P)));
+$('export').addEventListener('click', () => { const p = PR.getById(curId); PR.downloadProject(PR.makeProject($('pname').value.trim() || 'cong-trinh', st.P, p && p.plan)); });
 $('importBtn').addEventListener('click', () => $('importFile').click());
 $('importFile').addEventListener('change', async (e) => {
   const f = e.target.files[0];
   if (!f) return;
-  try { const p = PR.parseProject(await f.text()); const id = PR.createProject(p.name, p.params); openProject(id); toast('Đã nhập “' + p.name + '” thành công trình mới'); }
+  try { const p = PR.parseProject(await f.text()); const id = PR.createProject(p.name, p.params, { plan: p.plan }); openProject(id); toast('Đã nhập “' + p.name + '” thành công trình mới'); }
   catch (err) { toast(err.message || 'File không đọc được'); }
   e.target.value = '';
 });
@@ -284,8 +285,8 @@ $('png').addEventListener('click', () => {
 });
 $('toQto').addEventListener('click', () => {
   saveNow(true);
-  try { localStorage.setItem('skyline.qto.handoff', JSON.stringify({ kind: 'struct', name: $('pname').value.trim() || 'Công trình', params: st.P })); } catch {}
-  location.href = '/du-toan/';
+  PR.setCurrent(curId);
+  location.href = '/du-toan/#cong-trinh';
 });
 new ResizeObserver(drawCharts).observe($('gantt'));
 new ResizeObserver(drawCharts).observe($('hist'));
@@ -301,17 +302,7 @@ plan = createPlanEditor($('planEditor'), {
   onUnderlay: (u) => { V.setUnderlay(u); if (u.lines || u.image) V.setView('top'); for (const x of $('views').children) x.setAttribute('aria-pressed', x.dataset.v === 'top'); },
 });
 V.bgColor();
-let handoff = null;
-if (location.hash === '#nhap-mat-bang') {
-  try { handoff = JSON.parse(localStorage.getItem('skyline.handoff') || 'null'); localStorage.removeItem('skyline.handoff'); } catch {}
-  history.replaceState(null, '', location.pathname);
-}
-if (handoff && Array.isArray(handoff.sx)) {
-  const id = PR.createProject(String(handoff.name || 'Mặt bằng').slice(0, 80), { ...PR.DEFAULT_PARAMS, sx: handoff.sx, sy: handoff.sy, mask: handoff.mask, core: null, equip: null, floors: Math.min(30, Math.max(3, handoff.floors | 0)), base: 0 });
-  openProject(id, { play: true });
-  toast('Đã nhận mặt bằng “' + handoff.name + '” thành công trình mới và dựng 4D');
-  setTimeout(() => $('view').scrollIntoView({ block: 'center' }), 300);
-} else if (location.hash === '#cong-trinh' && PR.getCurrent() && PR.getById(PR.getCurrent())) openProject(PR.getCurrent());
+if (location.hash === '#cong-trinh' && PR.getCurrent() && PR.getById(PR.getCurrent())) openProject(PR.getCurrent());
 else showHub();
 
 /* ---------- sau khi nhập bản vẽ: hỏi số tầng rồi dựng 4D ---------- */

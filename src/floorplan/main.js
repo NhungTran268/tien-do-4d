@@ -9,7 +9,8 @@ import { normalizeParams, layout } from '../layout.js';
 import { mountBar, chooseProject, watchProject } from '../projectBar.js';
 
 const $ = (id) => document.getElementById(id);
-const KEY = 'skyline.matbang', LAST = 'skyline.matbang.last', HANDOFF = 'skyline.handoff';
+// Kho mặt bằng cũ (trước v0.11), chỉ còn đọc để chuyển sang kho công trình chung
+const OLD_KEY = 'skyline.matbang';
 let dirty = false, t3d = null;
 
 function toast(msg) {
@@ -20,10 +21,7 @@ function toast(msg) {
   toast.h = setTimeout(() => (t.style.opacity = 0), 2600);
 }
 installErrorReporter(toast);
-const store = {
-  all() { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { return {}; } },
-  put(p) { try { const a = store.all(); a[p.name] = { ...p, savedAt: new Date().toISOString() }; localStorage.setItem(KEY, JSON.stringify(a)); localStorage.setItem(LAST, p.name); return true; } catch { return false; } },
-};
+const oldPlans = () => { try { return Object.values(JSON.parse(localStorage.getItem(OLD_KEY) || '{}')); } catch { return []; } };
 function download(blob, name) {
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
@@ -279,7 +277,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && dir
 // Chuyển mặt bằng lưu theo cách cũ thành công trình (một lần)
 try {
   if (!localStorage.getItem('skyline.matbang.migrated')) {
-    for (const old of Object.values(store.all())) {
+    for (const old of oldPlans()) {
       try { const plan = sanitize(old); const { patch } = syncParams(plan, null); PR.createProject(plan.name, { ...PR.DEFAULT_PARAMS, cyc: 10, base: 0, ...patch }, { plan }); } catch {}
     }
     localStorage.setItem('skyline.matbang.migrated', '1');

@@ -1,50 +1,89 @@
 # Skyline 4D
 
-Bộ công cụ số cho ngành xây dựng, chạy trên trình duyệt:
+Bộ công cụ web cho ngành xây dựng Việt Nam, chạy hoàn toàn trên trình duyệt.
 
-- `/` trang chủ giới thiệu các sản phẩm
-- `/tien-do-4d/` Tiến độ & biện pháp thi công 4D
-- `/mat-bang/` Dựng mặt bằng AutoCAD & đối tượng 3D (xuất DXF, GLB, gửi sang Tiến độ 4D)
-- `/du-toan/` Bóc khối lượng & dự toán (từ Tiến độ 4D và Mặt bằng, xuất Excel có công thức)
+- Web: https://skyline4d.netlify.app
+- Kho mã: https://github.com/NhungTran268/tien-do-4d (nhánh `main`)
+- Phiên bản: xem `version` trong `package.json` và tab Phiên bản của bảng theo dõi.
 
-Link cũ `/app/` tự chuyển sang `/tien-do-4d/`.
+## Tài liệu
 
-Nhập thông số công trình (hình dạng mặt bằng, số tầng, tầng hầm, số nhịp, chu kỳ tầng) → phần mềm tự sinh WBS, tính đường găng, vẽ Gantt, biểu đồ nhân lực và dựng mô hình 3D công trường phát theo từng ngày: tường vây, cọc, hầm, cột, dầm sàn, cốp pha – cây chống, giàn giáo, lưới leo bao che, kính mặt dựng, cẩu tháp, vận thăng, xe bơm, tổng mặt bằng.
+| Tệp | Nội dung | Ai đọc |
+|---|---|---|
+| `README.md` | Hướng dẫn tổng thể (tệp này) | Mọi người |
+| `docs/YEU-CAU.md` | Sổ yêu cầu của chủ dự án và lịch sử xử lý | Mọi người, cập nhật mỗi lần làm |
+| `docs/BAN-GIAO-AI.md` | Quy tắc cho trợ lý AI làm tiếp dự án; mô tả kho công trình `skyline.projects.v2` và `skyline.current` | AI và lập trình viên mới |
+
+Người hay AI mới vào dự án đọc theo thứ tự: `README.md` → `docs/BAN-GIAO-AI.md` → `docs/YEU-CAU.md`.
+
+## Các ứng dụng
+
+Ba ứng dụng dùng chung một **công trình**. Sửa ở ứng dụng này thì các ứng dụng kia tự cập nhật, kể cả khi đang mở ở tab khác.
+
+| Đường dẫn | Ứng dụng | Làm gì |
+|---|---|---|
+| `/` | Trang chủ | Giới thiệu sản phẩm. Nội dung lấy từ `content/home.json` |
+| `/mat-bang/` | Dựng mặt bằng & 3D | Vẽ tường, cửa đi, cửa sổ, cột, tên phòng; xem 3D; xuất DXF, GLB, PNG; nhập bản vẽ nền DXF/ảnh |
+| `/tien-do-4d/` | Tiến độ 4D | Danh sách công trình; lưới trục, ô sàn, cẩu, vận thăng; tự sinh WBS, tính đường găng (CPM), Gantt, nhân lực; mô hình 3D thi công theo ngày; nhập DXF; quay video |
+| `/du-toan/` | Bóc khối lượng & dự toán | Khối lượng kết cấu từ Tiến độ 4D, xây/trát/cửa từ Mặt bằng; đơn giá sửa được; xuất Excel có công thức |
+| `/quan-tri/` | Quản trị | Lối vào các công cụ quản trị (không hiện trên tìm kiếm) |
+| `/admin` | Sửa nội dung trang chủ | Decap CMS, đăng nhập bằng GitHub |
+
+Đường dẫn cũ `/app/` tự chuyển sang `/tien-do-4d/`.
 
 ## Chạy trên máy
+
+Cần Node 22.
 
 ```bash
 npm install
 npm run dev      # mở http://localhost:5173
-npm test         # kiểm thử bộ tính CPM
-npm run build    # đóng gói vào thư mục dist/
+npm test         # kiểm thử (node --test)
+npm run build    # đóng gói vào dist/
 ```
 
-## Cấu trúc
+## Đưa lên web
 
-| File | Vai trò |
+Push lên nhánh `main` là đủ. Netlify chạy `npm test && npm run build` rồi đăng thư mục `dist` (cấu hình trong `netlify.toml`). Kiểm thử hỏng thì bản mới không được đăng, web giữ bản cũ.
+
+## Lưu dữ liệu
+
+Chưa có máy chủ hay tài khoản. Mọi công trình lưu trong `localStorage` của trình duyệt đang dùng:
+
+- `skyline.projects.v2`: kho công trình (tất cả công trình, bản lưu, ảnh thu nhỏ).
+- `skyline.current`: mã công trình đang mở.
+
+Mô tả chi tiết ở mục "Kho công trình" trong `docs/BAN-GIAO-AI.md`.
+
+Hệ quả cho người dùng: dữ liệu chỉ có trên đúng trình duyệt đó, xoá dữ liệu trình duyệt là mất. Muốn chuyển máy hay sao lưu, bấm **Xuất file** ở Tiến độ 4D. File `.skyline4d.json` chứa cả kết cấu lẫn mặt bằng vẽ tay.
+
+## Cấu trúc mã
+
+| Đường dẫn | Vai trò |
 |---|---|
-| `src/wbs.js` | Sinh danh sách công việc và liên kết (FS/SS + lag) từ thông số |
+| `src/project.js` | Kho công trình, bản lưu, xuất/nhập file `.skyline4d.json` |
+| `src/projectBar.js`, `.css` | Thanh công trình chung, hộp chọn công trình, đồng bộ giữa các tab |
+| `src/layout.js` | Chuẩn hoá tham số; hình học lưới trục, ô sàn, lõi, thiết bị |
+| `src/wbs.js` | Sinh danh sách công việc và liên kết (FS/SS + lag) |
 | `src/cpm.js` | Tính ES/EF/LS/LF, dự trữ, đường găng, nhân lực theo ngày |
-| `src/scene3d.js` | Mô hình 3D (Three.js) và hiển thị theo ngày |
-| `src/gantt.js` | Biểu đồ Gantt và biểu đồ nhân lực (SVG) |
-| `src/project.js` | Lưu/mở dự án (trình duyệt) và xuất/nhập file `.skyline4d.json` |
-| `src/layout.js` | Mặt bằng: nhịp trục, ô sàn, lõi, vị trí thiết bị, vùng phủ cẩu |
-| `src/planEditor.js` | Trình vẽ mặt bằng (SVG) |
-| `src/dxf.js` | Đọc bản vẽ DXF: lưới trục, cột → mặt bằng |
-| `src/main.js` | Giao diện ứng dụng (`/app/`) |
-| `index.html`, `src/landing.*` | Trang chủ (`/`) với mô hình 3D tự phát |
-| `du-toan/`, `src/qto/` | Bóc khối lượng, dự toán, xuất Excel (ExcelJS) |
-| `mat-bang/`, `src/floorplan/` | Dựng mặt bằng: trình vẽ, xuất DXF R12, dựng 3D, xuất GLB |
-| `tests/` | Kiểm thử CPM |
-
-## Triển khai
-
-Web: https://skyline4d.netlify.app — Netlify tự build khi có commit mới trên nhánh `main` (cấu hình trong `netlify.toml`).
+| `src/scene3d.js` | Mô hình 3D/4D (Three.js) |
+| `src/gantt.js` | Biểu đồ Gantt và nhân lực (SVG) |
+| `src/recorder.js` | Quay video 4D (MP4/WebM) |
+| `src/dxf.js` | Đọc DXF: lưới trục, cột, tường, cửa; nét nền |
+| `src/planEditor.js` | Trình sửa lưới trục trong Tiến độ 4D |
+| `src/main.js` | Ứng dụng Tiến độ 4D |
+| `src/floorplan/` | Ứng dụng Dựng mặt bằng: mô hình (`model.js`), trình vẽ, 3D, xuất DXF |
+| `src/qto/` | Ứng dụng Dự toán: khối lượng, đơn giá, xuất Excel |
+| `src/util.js` | Hàm dùng chung (`esc`, `fmt`, `arrMax`, `arrMin`, báo lỗi) |
+| `src/landing.*`, `site/home.mjs` | Trang chủ, dựng từ `content/home.json` khi build |
+| `public/admin/` | Cấu hình Decap CMS |
+| `tests/` | Kiểm thử và bản vẽ DXF mẫu (`tests/fixtures/`) |
 
 ## Lộ trình
 
-1. ~~Vẽ mặt bằng~~ (đã có ở v0.2). Tiếp: đọc file DXF (lưới trục, cột) và kéo thả cổng, kho bãi.
-2. Sửa tiến độ trên bảng, lịch nghỉ, baseline, % thực tế, cân bằng nguồn lực, nhập/xuất MS Project.
-3. Tài khoản và lưu dự án trên máy chủ.
-4. Nhập file IFC từ Revit.
+Thứ tự chi tiết và trạng thái nằm trong `docs/YEU-CAU.md`. Tóm tắt các bước tiếp theo:
+
+1. Dựng mặt bằng: DXF thành tường sửa được, gõ kích thước, tự nhận phòng và diện tích, vẽ riêng từng tầng.
+2. Dự toán: dòng tự nhập, bảng đơn giá riêng, in PDF, dòng tiền theo tiến độ.
+3. Nội thất 3D.
+4. Về sau: tài khoản và lưu công trình trên máy chủ; nhập IFC từ Revit; sửa tiến độ trên bảng, baseline, % thực tế.

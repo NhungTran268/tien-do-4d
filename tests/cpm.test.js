@@ -201,3 +201,14 @@ test('Trang chủ dựng từ content/home.json; chữ nhập ở Quản trị �
   assert.ok(!bad.includes('javascript:'));
   assert.match(renderHead(c), /<title>/);
 });
+
+test('file dự án giữ cả mặt bằng vẽ tay khi xuất rồi nhập lại', async () => {
+  const PR = await import('../src/project.js');
+  const { samplePlan } = await import('../src/floorplan/model.js');
+  const plan = samplePlan();
+  const back = PR.parseProject(JSON.stringify(PR.makeProject('Nhà thử', PR.DEFAULT_PARAMS, plan)));
+  assert.equal(back.plan.walls.length, plan.walls.length);
+  assert.equal(back.plan.openings.length, plan.openings.length);
+  const old = PR.parseProject(JSON.stringify({ format: 'skyline4d', version: 2, name: 'Cũ', params: PR.DEFAULT_PARAMS }));
+  assert.equal(old.plan, null);
+});

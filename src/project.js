@@ -1,4 +1,5 @@
 import { normalizeParams } from './layout.js';
+import { sanitize as sanitizePlan } from './floorplan/model.js';
 
 // Lưu / mở dự án. Hiện lưu trong trình duyệt (localStorage) và xuất/nhập file .json.
 // Sau này thay phần lưu trình duyệt bằng API máy chủ (PostgreSQL) mà không đổi định dạng file.
@@ -13,8 +14,9 @@ export const DEFAULT_PARAMS = {
   sx: null, sy: null, mask: null, core: null, equip: null, bh: 3.3, cyc: 7, limit: 70, start: '2026-12-07',
 };
 
-export function makeProject(name, params) {
-  return { format: FORMAT, version: VERSION, name, params: { ...params }, savedAt: new Date().toISOString() };
+// File xuất .skyline4d.json: kết cấu (params) và mặt bằng vẽ tay (plan, có thể null)
+export function makeProject(name, params, plan = null) {
+  return { format: FORMAT, version: VERSION, name, params: { ...params }, plan: plan || null, savedAt: new Date().toISOString() };
 }
 
 function readAll() {
@@ -56,7 +58,9 @@ export function parseProject(text) {
   if (['U', 'R', 'L'].includes(d.params.shape)) p.shape = d.params.shape;
   if (/^\d{4}-\d{2}-\d{2}$/.test(d.params.start || '')) p.start = d.params.start;
   for (const k of ['sx', 'sy', 'mask', 'core', 'equip', 'arch']) if (d.params[k] != null) p[k] = d.params[k];
-  return makeProject(String(d.name || 'Dự án nhập').slice(0, 80), normalizeParams(p));
+  let plan = null;
+  try { plan = d.plan ? sanitizePlan(d.plan) : null; } catch { plan = null; }
+  return makeProject(String(d.name || 'Dự án nhập').slice(0, 80), normalizeParams(p), plan);
 }
 
 export function downloadProject(p) {

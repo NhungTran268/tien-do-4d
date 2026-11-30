@@ -32,6 +32,7 @@ Trạng thái: ✅ xong · 🔄 đang làm / làm một phần · ⏳ chờ ch�
 | 22 | Đánh giá cần điều chỉnh gì ở Dựng mặt bằng, Đối tượng 3D, Dự toán | ✅ | Thứ tự đã chốt 19:20, xem bên dưới |
 | 23 | Thêm Admin như WordPress: sửa web, tải ảnh, sửa mã code | ✅ | /quan-tri/ + /admin (Decap CMS). **Chờ chủ dự án bật đăng nhập GitHub OAuth** |
 | 24 | Bảng tính lưu dự án + câu lệnh để ChatGPT (AI khác) làm tiếp | ✅ | Google Sheets "Skyline 4D – Sổ dự án và bàn giao" + docs/BAN-GIAO-AI.md |
+| 25 | Bộ tài liệu bàn giao: BAN-GIAO-AI.md mô tả kho `skyline.projects.v2` và `skyline.current`; README tổng thể; danh sách tài liệu phải đọc | ✅ | v0.11.1. Kèm sửa lỗi Xuất file và Khôi phục bản lưu làm mất mặt bằng; bỏ các khoá chuyển dữ liệu cũ |
 
 ## Ghi chú mục 1 (19:36)
 

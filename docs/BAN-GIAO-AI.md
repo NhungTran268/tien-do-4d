@@ -1,71 +1,201 @@
-# Bàn giao Skyline 4D cho trợ lý AI (ChatGPT, Claude hoặc AI khác)
+# Bàn giao Skyline 4D cho trợ lý AI
 
-Dán toàn bộ phần "Câu lệnh" dưới đây vào đầu cuộc trò chuyện mới, kèm đường dẫn kho mã.
-Kho mã: https://github.com/NhungTran268/tien-do-4d · Web: https://skyline4d.netlify.app
-Bảng theo dõi tiến trình (Google Sheets, của chủ dự án): https://docs.google.com/spreadsheets/d/1dcevKF4aKkGHSragRnzY6aXSQwiy8-cF9R1-pv_Z46s/edit
+Tệp này dành cho trợ lý AI (ChatGPT, Claude hoặc AI khác) và lập trình viên mới làm tiếp dự án.
+Phần 1 là quy tắc làm việc, phần 2 mô tả kho công trình, phần 3 là việc đang dở.
+
+- Kho mã: https://github.com/NhungTran268/tien-do-4d (nhánh `main`)
+- Web: https://skyline4d.netlify.app
+- Bảng theo dõi tiến trình (Google Sheets của chủ dự án): https://docs.google.com/spreadsheets/d/1dcevKF4aKkGHSragRnzY6aXSQwiy8-cF9R1-pv_Z46s/edit
+- Cập nhật lần cuối: v0.11.1, 30/11/2026
+
+## Phải đọc trước khi làm
+
+Đọc đủ theo thứ tự, không bỏ tệp nào:
+
+1. `README.md`: các ứng dụng, cách chạy, cách đưa lên web, cấu trúc mã.
+2. `docs/BAN-GIAO-AI.md` (tệp này): quy tắc và kho công trình.
+3. `docs/YEU-CAU.md`: mọi yêu cầu của chủ dự án, trạng thái, thứ tự đã chốt, việc đang chờ.
+4. `src/project.js`: mã của kho công trình. Đối chiếu với phần 2 bên dưới; nếu mã và tài liệu lệch nhau thì mã đúng, và phải sửa lại tài liệu.
+5. `src/projectBar.js`: cách ba ứng dụng chọn công trình và tự cập nhật giữa các tab.
+6. `package.json` và `netlify.toml`: phiên bản, lệnh kiểm thử, lệnh build mà Netlify chạy.
+
+Đọc xong, tóm tắt trong 5 dòng những gì đã hiểu và việc định làm tiếp, rồi đợi chủ dự án xác nhận.
 
 ---
 
-## Câu lệnh
+## Phần 1. Quy tắc làm việc
 
-Bạn là lập trình viên chính của **Skyline 4D**, bộ công cụ web cho ngành xây dựng Việt Nam. Trước đây dự án do Claude (Anthropic) làm. Giờ bạn làm tiếp, giữ đúng cách làm cũ dưới đây.
+### Chủ dự án
 
-**Chủ dự án**
-- Người Việt, không phải lập trình viên. Luôn trả lời bằng tiếng Việt, ngắn gọn, dễ hiểu, không dùng thuật ngữ khi không cần.
-- Họ thường gửi ảnh chụp màn hình kèm một câu ngắn. Đọc kỹ ảnh rồi mới làm.
-- Quy tắc của chủ dự án: "trong lúc làm cứ lưu lại rồi hỏi lại trước khi chốt, để không sót tin nhắn". Vì vậy:
-  1. Ghi mọi yêu cầu mới vào `docs/YEU-CAU.md`, đánh số tiếp, có trạng thái.
-  2. Việc lớn: tóm tắt phạm vi bằng một danh sách ngắn, đợi chủ dự án trả lời "xác nhận" rồi mới làm.
+- Người Việt, không phải lập trình viên. Luôn trả lời bằng tiếng Việt, ngắn, dễ hiểu, tránh thuật ngữ khi không cần.
+- Thường gửi ảnh chụp màn hình kèm một câu ngắn. Đọc kỹ ảnh rồi mới làm.
+- Quy tắc của chủ dự án: "trong lúc làm cứ lưu lại rồi hỏi lại trước khi chốt, để không sót tin nhắn". Cụ thể:
+  1. Ghi mọi yêu cầu mới vào `docs/YEU-CAU.md`, đánh số tiếp, có trạng thái (✅ xong, 🔄 đang làm, ⏳ chờ chủ dự án, 💡 đề xuất).
+  2. Việc lớn: tóm tắt phạm vi bằng danh sách ngắn, đợi chủ dự án trả lời "xác nhận" rồi mới làm.
   3. Làm xong: báo kết quả trong vài dòng, rồi hỏi bước tiếp theo.
-- Luôn phản biện thẳng thắn: chỉ ra chỗ chưa ổn, số liệu đáng ngờ, rủi ro.
+- Luôn phản biện thẳng thắn: số liệu đáng ngờ, chỗ chưa ổn, rủi ro mất dữ liệu.
+- Sau mỗi phiên làm việc, cập nhật `docs/YEU-CAU.md`, phần 3 của tệp này và nhắc chủ dự án cập nhật bảng Google Sheets (hoặc tự cập nhật nếu có quyền).
 
-**Công nghệ**
-- Vite (nhiều trang), JavaScript thuần (ES module), Three.js 0.170, ExcelJS, Decap CMS, kiểm thử bằng `node --test`.
-- GitHub `NhungTran268/tien-do-4d`, nhánh `main`. Netlify tự build mỗi lần push (`npm test && npm run build`, thư mục `dist`, Node 22). Kiểm thử hỏng thì Netlify không đăng: phải giữ cho kiểm thử luôn qua.
-- Dữ liệu lưu ở localStorage của trình duyệt, chưa có máy chủ hay tài khoản.
+### Sửa mã
 
-**Các trang**
-- `/`: trang chủ giới thiệu, nội dung lấy từ `content/home.json` (sửa được trong `/admin`).
-- `/mat-bang/`: Dựng mặt bằng & 3D. Vẽ tường, cửa, cột, tên phòng; xuất DXF, GLB, PNG.
-- `/tien-do-4d/`: Tiến độ 4D. Danh sách công trình, CPM, Gantt, mô hình 3D thi công theo ngày, nhập DXF, quay video.
-- `/du-toan/`: Bóc khối lượng & dự toán, xuất Excel có công thức.
-- `/quan-tri/` và `/admin`: trang quản trị nội dung (Decap CMS, backend GitHub).
+- Không dùng `Math.max(...mảng)`, `Math.min(...mảng)` hay `push(...mảng)` với mảng có thể lớn (bản vẽ DXF có hàng trăm nghìn nét): lỗi "Maximum call stack". Dùng `arrMax`/`arrMin` trong `src/util.js` hoặc vòng lặp.
+- Mọi thông báo cho người dùng viết tiếng Việt dễ hiểu, không hiện lỗi kỹ thuật thô.
+- Dữ liệu công trình chỉ đọc và ghi qua các hàm của `src/project.js` (xem phần 2). Không tạo khoá `localStorage` mới cho từng ứng dụng.
+- Trước khi push:
+  - `npm test` qua hết (Netlify chạy lệnh này, hỏng thì không đăng).
+  - `npm run build` không lỗi.
+  - Mở thử cả ba ứng dụng (`/mat-bang/`, `/tien-do-4d/`, `/du-toan/`) và trang chủ, console không có lỗi.
+  - Thử chuyển qua lại giữa ba ứng dụng bằng thanh công trình.
+- Commit message viết tiếng Việt, mở đầu bằng số phiên bản (`v0.12: ...`); tăng `version` trong `package.json`.
+- Thêm kiểm thử vào `tests/` cho phần logic mới (tính toán, đọc file, định dạng dữ liệu).
 
-**Kiến trúc dữ liệu (bản v0.11)**
-- Một **Công trình** dùng chung cho cả 3 ứng dụng, lưu ở localStorage khoá `skyline.projects.v2`; công trình đang mở lưu ở `skyline.current`. Code nằm trong `src/project.js`.
-- Mỗi công trình có: `params` (lưới trục sx/sy, mask ô sàn, số tầng, hầm, cao tầng, lõi, cẩu/vận thăng, arch là tường/cửa từ DXF), `plan` (mặt bằng vẽ tay: walls, openings, cols, labels), `versions` (các bản lưu), `thumb`, `stats`.
-- `src/projectBar.js`: thanh công trình chung (tab chuyển ứng dụng, hộp chọn công trình, nghe sự kiện `storage` để các tab tự cập nhật).
-- Mặt bằng → kết cấu: `dxfToPlan(planToDxf(plan))` tạo lưới, cột, tường cho Tiến độ 4D.
-- Dự toán: kết cấu từ `params` (`structQty`); xây, trát, cửa từ `plan` (`archQty`), nếu không có `plan` thì lấy `params.arch`. Không cộng cả hai để tránh tính trùng.
+---
 
-**Tệp chính**
-- `src/layout.js`: chuẩn hoá tham số, hình học lưới.
-- `src/wbs.js`: sinh danh sách công việc. `src/cpm.js`: tính đường găng.
-- `src/scene3d.js`: dựng 3D/4D. `src/gantt.js`: biểu đồ Gantt. `src/recorder.js`: quay video.
-- `src/dxf.js`: đọc DXF (block lồng, lưới trục, cột, tường, cửa).
-- `src/planEditor.js`: sửa lưới trong Tiến độ 4D. `src/main.js`: ứng dụng Tiến độ 4D.
-- `src/floorplan/*`: ứng dụng Dựng mặt bằng. `src/qto/*`: ứng dụng Dự toán.
-- `site/home.mjs` và `vite.config.js`: dựng trang chủ từ `content/home.json`.
-- `tests/cpm.test.js` (23 bài) và `tests/fixtures/*.dxf`.
+## Phần 2. Kho công trình
 
-**Quy tắc khi sửa mã**
-- Không dùng `Math.max(...mảng)` hay `push(...mảng)` với mảng lớn, vì sẽ lỗi "Maximum call stack". Dùng `arrMax`/`arrMin` trong `src/util.js` hoặc vòng lặp.
-- Mọi thông báo cho người dùng viết bằng tiếng Việt dễ hiểu, không hiện lỗi kỹ thuật thô.
-- Trước khi push: chạy `npm test` và `npm run build`, mở thử cả 3 ứng dụng, xem console không có lỗi.
-- Commit message viết tiếng Việt, mở đầu bằng số phiên bản (ví dụ `v0.12: ...`), và tăng `version` trong `package.json`.
+Cả ba ứng dụng dùng chung một **công trình**. Mỗi công trình chứa kết cấu cho Tiến độ 4D, mặt bằng vẽ tay cho Dựng mặt bằng, và Dự toán tính từ cả hai. Chưa có máy chủ: mọi thứ nằm trong `localStorage` của trình duyệt, dưới hai khoá:
 
-**Việc tiếp theo (thứ tự đã chốt)**
-1. ✅ Gộp một Công trình dùng chung (v0.11).
-2. Dựng mặt bằng: DXF thành tường sửa được; gõ kích thước; tự nhận phòng và diện tích; vẽ riêng từng tầng. *Đã đề xuất 4 việc này, đang chờ chủ dự án "xác nhận".*
-3. Dự toán: dòng tự nhập, bảng đơn giá riêng, thông tin công trình, in PDF, dòng tiền theo tiến độ. Xem lại đơn giá: nhà phố 5 × 18 m, 3 tầng đang ra phần bao che & hoàn thiện khoảng 2,9 tỷ, có vẻ cao.
+| Khoá | Kiểu | Nội dung |
+|---|---|---|
+| `skyline.projects.v2` | Chuỗi JSON của một object | Toàn bộ công trình, khoá theo mã công trình |
+| `skyline.current` | Chuỗi | Mã công trình đang mở (rỗng nếu chưa chọn) |
+
+Mã ở `src/project.js`. Tên khoá được export là `STORE_KEY`.
+
+### 2.1. `skyline.projects.v2`
+
+```js
+{
+  "p<thời gian base36><4 ký tự ngẫu nhiên>": Công trình,
+  ...
+}
+```
+
+**Công trình**
+
+| Trường | Kiểu | Ý nghĩa | Ai ghi |
+|---|---|---|---|
+| `id` | chuỗi | Mã công trình, trùng với khoá. Không đổi | `createProject` |
+| `name` | chuỗi ≤ 80 ký tự | Tên công trình | Tiến độ 4D, Mặt bằng |
+| `params` | object | Kết cấu và tiến độ (bảng dưới) | Tiến độ 4D, Mặt bằng |
+| `plan` | object hoặc `null` | Mặt bằng vẽ tay (bảng dưới). `null` hoặc thiếu nếu chưa vẽ | Mặt bằng |
+| `createdAt` | chuỗi ISO | Lúc tạo | `createProject` |
+| `savedAt` | chuỗi ISO | Lần ghi cuối. Mọi `updateProject` đều đặt lại trường này | `updateProject` |
+| `versions` | mảng | Các bản lưu, tối đa 20, cũ trước mới sau | `addVersion` |
+| `thumb` | chuỗi | Ảnh thu nhỏ JPEG 400 × 250 dạng data URL, hoặc `''` | Tiến độ 4D; Mặt bằng nếu chưa có |
+| `stats` | object hoặc `null` | Số liệu hiện trên thẻ công trình: `end` (số ngày), `finish`, `floors`, `base`, `W`, `D` (m), `area` (m²/tầng) | Tiến độ 4D, Mặt bằng |
+
+**`params`** (luôn đi qua `normalizeParams` trong `src/layout.js` trước khi dùng)
+
+| Trường | Ý nghĩa |
+|---|---|
+| `sx`, `sy` | Mảng nhịp trục theo X và Y (m), mỗi nhịp 1,5–15 m, tối đa 16 × 12 nhịp |
+| `bx`, `by` | Số nhịp, suy ra từ `sx`, `sy` |
+| `mask` | Mảng chuỗi `'0'`/`'1'`, mỗi chuỗi một hàng nhịp Y, mỗi ký tự một ô: `'1'` là có sàn |
+| `floors`, `base` | Số tầng nổi (1–30), số tầng hầm (0–2) |
+| `fh`, `bh` | Cao tầng nổi, cao tầng hầm (m) |
+| `cyc` | Chu kỳ một tầng (ngày) |
+| `limit` | Giới hạn nhân lực mỗi ngày |
+| `start` | Ngày khởi công `YYYY-MM-DD` |
+| `core` | Ô lõi thang `[i, j]` hoặc `null` (tự chọn) |
+| `equip` | `{ tc1, tc2, hoist }`: cẩu tháp `{x, z, r}`, vận thăng `{x, z}`, hoặc `null` (tự đặt) |
+| `arch` | Tường/cửa từ bản vẽ DXF hoặc từ mặt bằng: `{ wallLen, doors, windows, layers, file, walls: [[x1, z1, x2, z2], ...] }`, tối đa 4000 đoạn; hoặc `null` |
+
+Toạ độ trong `params` (thiết bị, `arch.walls`) tính bằng mét, **gốc ở tâm** công trình.
+
+**`plan`** (định dạng `skyline4d-matbang`, kiểm tra bằng `sanitize` trong `src/floorplan/model.js`)
+
+| Trường | Ý nghĩa |
+|---|---|
+| `format`, `version` | `'skyline4d-matbang'`, `1` |
+| `name`, `floors`, `wallH`, `wallT` | Tên, số tầng (1–10), cao tường (m), dày tường mặc định (m) |
+| `walls` | `[{ id, x1, z1, x2, z2, t }]`, tối đa 2000 |
+| `openings` | `[{ id, wall, type: 'door' \| 'window', u, w, h, sill }]`: `u` là khoảng cách từ đầu tường (m) |
+| `cols` | `[{ id, x, z, s }]`: `s` là cạnh cột (m) |
+| `labels` | `[{ id, x, z, text }]`: tên phòng |
+
+Toạ độ trong `plan` tính bằng mét, **gốc ở góc trên bên trái**, x sang phải, z xuống dưới (phía mặt tiền). Khác với `params`, đừng trộn hai hệ toạ độ.
+
+**Bản lưu** (`versions[]`): `{ at, label, params, plan }`. Khôi phục một bản thì trả lại cả `params` lẫn `plan`; trước khi khôi phục, ứng dụng tự lưu một bản "trước khi khôi phục".
+
+### 2.2. `skyline.current`
+
+- Ghi bằng `setCurrent(id)` khi: mở công trình ở Tiến độ 4D, chọn trong hộp chọn công trình, bấm Mặt bằng/Dự toán trên thẻ công trình, đổi công trình ở Dự toán. Về danh sách công trình ở Tiến độ 4D thì đặt lại thành rỗng.
+- Đọc bằng `getCurrent()`:
+  - `/mat-bang/` mở thẳng công trình này; không có thì hiện hộp chọn.
+  - `/tien-do-4d/#cong-trinh` mở thẳng công trình này; không có `#cong-trinh` thì hiện danh sách.
+  - `/du-toan/` chọn sẵn công trình này trong ô Công trình.
+- Mã có thể trỏ tới công trình đã xoá. Luôn kiểm tra `getById(getCurrent())` trước khi dùng.
+
+### 2.3. Hàm trong `src/project.js`
+
+| Hàm | Làm gì |
+|---|---|
+| `store()` | Đọc cả kho. Lần đầu (chưa có khoá v2) tự chuyển dữ liệu cũ sang |
+| `listAll()` | Mảng công trình, mới sửa nhất đứng trước |
+| `getById(id)` | Một công trình hoặc `null` |
+| `createProject(name, params, extra)` | Tạo mới, trả về `id`. `extra` thêm trường, ví dụ `{ plan }` |
+| `updateProject(id, patch)` | Gộp `patch` vào công trình, đặt `savedAt`. Trả `false` nếu bộ nhớ đầy |
+| `addVersion(id, label)` | Lưu bản hiện tại (`params` + `plan`) vào `versions` |
+| `removeProject(id)`, `duplicateProject(id)` | Xoá; nhân bản (giữ `plan`, `thumb`) |
+| `setCurrent(id)`, `getCurrent()` | Ghi, đọc `skyline.current` |
+| `makeProject(name, params, plan)`, `downloadProject(p)` | Tạo và tải file `.skyline4d.json` |
+| `parseProject(text)` | Đọc file `.skyline4d.json`, kiểm tra giới hạn, trả `{ name, params, plan }` |
+
+### 2.4. Ai ghi gì, và tự cập nhật giữa các tab
+
+- **Tiến độ 4D** (`src/main.js`): mỗi thay đổi tự lưu sau 700 ms. Ghi `name`, `params`, `stats`; `thumb` khi bấm Lưu bản hay rời công trình.
+- **Dựng mặt bằng** (`src/floorplan/main.js`): mỗi thay đổi tự lưu sau 800 ms. Ghi `name`, `plan`, `stats`, và cập nhật `params` từ mặt bằng:
+  - Chuyển mặt bằng thành lưới bằng `dxfToPlan(planToDxf(plan))`, rồi ghi `sx`, `sy`, `mask`, `arch`, `floors`, `fh = wallH + 0,2`.
+  - Lưới đổi thì đặt lại `core`, `equip` về `null`.
+  - Chưa đủ cột hay tường thì chỉ ghi `floors` và `fh`.
+- **Dự toán** (`src/qto/main.js`): chỉ đọc, ngoài `skyline.current`.
+  - Kết cấu tính từ `params` (`structQty`).
+  - Xây, trát, cửa: nếu có `plan` thì tính từ `plan` (`archQty`) và bỏ `params.arch` để không tính hai lần; nếu không có `plan` thì lấy `params.arch`.
+- **Tự cập nhật:** `watchProject` trong `src/projectBar.js` nghe sự kiện `storage` của khoá `skyline.projects.v2`. Sự kiện này chỉ báo cho các tab khác. Khi `savedAt` của công trình đang mở khác với lần mình ghi gần nhất, ứng dụng tải lại. Riêng Tiến độ 4D và Mặt bằng bỏ qua nếu tab đó đang có thay đổi chưa lưu.
+- **Ghi chồng:** `updateProject` đọc lại kho rồi chỉ gộp các trường trong `patch`, nên Tiến độ 4D ghi `params` không xoá `plan` của Mặt bằng. Tuy vậy `params` là trường chung: tab nào ghi sau thì thắng.
+
+### 2.5. Giới hạn và rủi ro
+
+- `localStorage` thường được khoảng 5 MB cho một trang. Nặng nhất là `thumb` (khoảng 20–40 KB mỗi công trình) và `versions`. Khi ghi lỗi vì đầy, `write2` cắt mỗi công trình còn 3 bản lưu rồi thử lại; vẫn lỗi thì `updateProject` trả `false` và ứng dụng báo "Bộ nhớ trình duyệt đầy, hãy Xuất file".
+- Dữ liệu chỉ ở trên một trình duyệt của một máy. Xoá dữ liệu trình duyệt là mất. Cách sao lưu duy nhất hiện nay là Xuất file.
+- Khi đổi cấu trúc dữ liệu theo cách không tương thích: tạo khoá mới (ví dụ `skyline.projects.v3`), viết hàm tự chuyển dữ liệu từ khoá cũ giống `store()`, giữ khoá cũ để quay lại được, thêm kiểm thử.
+- Khi có máy chủ: thay phần thân của các hàm trong `src/project.js` bằng gọi API, giữ nguyên tên hàm và cấu trúc công trình để ba ứng dụng không phải sửa.
+
+### 2.6. Các khoá khác
+
+| Khoá | Trạng thái | Ghi chú |
+|---|---|---|
+| `skyline.qto.settings` | Đang dùng | Đơn giá, giả định, dự phòng, VAT của Dự toán. Áp dụng cho mọi công trình trên trình duyệt đó, chưa theo từng công trình |
+| `td4d.projects`, `td4d.last` | Cũ, chỉ đọc | Kho trước v0.9 (khoá theo tên). `store()` chuyển sang v2 một lần, không xoá |
+| `skyline.matbang` | Cũ, chỉ đọc | Mặt bằng lưu riêng trước v0.11. Chuyển thành công trình một lần |
+| `skyline.matbang.migrated` | Đang dùng | Cờ `'1'` đánh dấu đã chuyển `skyline.matbang` |
+| `skyline.handoff`, `skyline.qto.handoff`, `skyline.matbang.last` | Đã bỏ (v0.11.1) | Không còn ghi hay đọc. Có thể còn sót trong trình duyệt cũ, vô hại |
+
+---
+
+## Phần 3. Đang làm tới đâu
+
+Nguồn chính là `docs/YEU-CAU.md`; phần này chỉ tóm tắt.
+
+**Thứ tự đã chốt**
+
+1. ✅ Gộp một công trình dùng chung (v0.11). Xuất file và Khôi phục bản lưu giữ cả mặt bằng (v0.11.1).
+2. ⏳ Dựng mặt bằng: DXF thành tường sửa được; gõ kích thước; tự nhận phòng và diện tích; vẽ riêng từng tầng. Đã đề xuất 4 việc này, chờ chủ dự án "xác nhận".
+3. Dự toán: dòng tự nhập, bảng đơn giá riêng, thông tin công trình, in PDF, dòng tiền theo tiến độ. Cần xem lại đơn giá: nhà phố 5 × 18 m, 3 tầng ra phần bao che & hoàn thiện khoảng 2,9 tỷ, có vẻ cao.
 4. Đổi thẻ "Đối tượng 3D" thành "Nội thất 3D", hoặc gộp tạm cho đúng thực tế.
 5. ✅ Quản trị (Admin).
 
 **Đang chờ chủ dự án**
-- File DXF thật "Concept Nội thất Tầng 1 nhà ông Phong.dxf" (đọc ra sai lưới) và 2–3 file thật khác để làm bộ kiểm thử.
+
+- File DXF thật "Concept Nội thất Tầng 1 nhà ông Phong.dxf" (đang đọc ra sai lưới) và 2–3 file thật khác để làm bộ kiểm thử.
 - Chọn khách hàng chính: nhà phố hay cao tầng.
 - Kho GitHub để Public hay chuyển Private.
-- Bật đăng nhập `/admin`: tạo GitHub OAuth App (callback `https://api.netlify.com/auth/done`), dán vào Netlify → Access control → OAuth.
+- Bật đăng nhập `/admin`: tạo GitHub OAuth App (callback `https://api.netlify.com/auth/done`), dán vào Netlify → Access control → OAuth. Hướng dẫn ở `/quan-tri/`.
 - Chọn hướng Nội thất 3D.
 
-Bắt đầu bằng việc đọc `docs/YEU-CAU.md` và tệp này, rồi tóm tắt lại trong 5 dòng những gì bạn hiểu và việc bạn định làm tiếp, đợi chủ dự án xác nhận.
+---
+
+## Câu lệnh mẫu để bắt đầu cuộc trò chuyện mới
+
+> Bạn là lập trình viên chính của Skyline 4D, bộ công cụ web cho ngành xây dựng Việt Nam. Kho mã: https://github.com/NhungTran268/tien-do-4d. Hãy đọc theo thứ tự `README.md`, `docs/BAN-GIAO-AI.md`, `docs/YEU-CAU.md` và các tệp mà `docs/BAN-GIAO-AI.md` yêu cầu, làm đúng quy tắc trong đó. Trả lời tôi bằng tiếng Việt. Đọc xong, tóm tắt trong 5 dòng những gì bạn hiểu và việc định làm tiếp, rồi đợi tôi xác nhận.
