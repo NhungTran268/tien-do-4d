@@ -65,7 +65,7 @@ function showProps(s) {
   const box = $('props');
   if (!s) { box.innerHTML = '<p class="muted">Chọn một tường, cửa, cột hoặc tên phòng để sửa.</p>'; return; }
   const it = s.item;
-  if (s.kind === 'wall') box.innerHTML = `<p><b>Tường</b> dài ${Math.round(Math.hypot(it.x2 - it.x1, it.z2 - it.z1) * 1000)} mm</p>` + num('Dày (m)', 't', it.t, 0.05, 1, 0.05);
+  if (s.kind === 'wall') box.innerHTML = '<p><b>Tường</b></p>' + num('Chiều dài (mm)', 'lengthMm', Math.round(Math.hypot(it.x2 - it.x1, it.z2 - it.z1) * 1000), 50, 1000000, 10) + num('Dày (m)', 't', it.t, 0.05, 1, 0.05);
   if (s.kind === 'op') box.innerHTML = `<p><b>${it.type === 'door' ? 'Cửa đi' : 'Cửa sổ'}</b></p><div class="row3">` + num('Rộng (m)', 'w', it.w, 0.4, 6, 0.1) + num('Cao (m)', 'h', it.h, 0.4, 4, 0.1) + num('Bậu (m)', 'sill', it.sill, 0, 3, 0.1) + '</div>';
   if (s.kind === 'col') box.innerHTML = '<p><b>Cột</b></p>' + num('Cạnh (m)', 's', it.s, 0.15, 2, 0.05);
   if (s.kind === 'label') box.innerHTML = `<p><b>Tên phòng</b></p><label>Chữ<input type="text" data-key="text" value="${esc(it.text)}" maxlength="40"></label>`;
