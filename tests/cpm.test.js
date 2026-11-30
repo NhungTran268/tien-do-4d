@@ -188,3 +188,16 @@ test('DXF có lớp tường: trả đoạn tường để dựng 4D; nhà nhỏ
   assert.ok(!T.some((t) => /cẩu tháp/.test(t.name)));
   assert.equal(layout(normalizeParams({ ...P, floors: 12 })).small, false);
 });
+
+import { renderBody, renderHead } from '../site/home.mjs';
+
+test('Trang chủ dựng từ content/home.json; chữ nhập ở Quản trị được thoát ký tự', () => {
+  const c = JSON.parse(readFileSync(new URL('../content/home.json', import.meta.url), 'utf8'));
+  const html = renderBody(c);
+  assert.match(html, /id="stage"/);
+  assert.ok(c.products.every((p) => html.includes(p.title.replace(/&/g, '&amp;'))));
+  const bad = renderBody({ ...c, hero: { ...c.hero, title: '<img src=x onerror=alert(1)>' }, products: [{ title: 'x', link: 'javascript:alert(1)', text: '' }] });
+  assert.ok(!bad.includes('<img src=x'));
+  assert.ok(!bad.includes('javascript:'));
+  assert.match(renderHead(c), /<title>/);
+});

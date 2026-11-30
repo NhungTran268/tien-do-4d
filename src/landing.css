@@ -126,3 +126,5 @@ p{margin:0}
 @media(prefers-reduced-motion:reduce){.prod{transition:none}.prod:hover{transform:none}}
 @media(max-width:1100px){.soon{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:900px){.prods,.flow{grid-template-columns:minmax(0,1fr)}.flow li{padding:0 0 24px}.flow li:not(:last-child)::after{content:"↓";right:auto;left:70px;top:8px}.soon{grid-template-columns:minmax(0,1fr)}}
+.prod .noimg{aspect-ratio:16/10;background:var(--soft);border-bottom:1px solid var(--line)}
+.foot .contact a{font-weight:600}

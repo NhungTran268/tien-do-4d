@@ -3,139 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Skyline 4D · Bộ công cụ số cho ngành xây dựng</title>
-<meta name="description" content="Vẽ mặt bằng, dựng mô hình 3D, lập tiến độ và mô phỏng biện pháp thi công 4D ngay trên trình duyệt, bằng tiếng Việt.">
-<meta property="og:title" content="Skyline 4D · Bộ công cụ số cho ngành xây dựng">
-<meta property="og:description" content="Tải bản vẽ, phần mềm tự lập tiến độ và dựng công trường 3D theo từng ngày.">
-<meta property="og:image" content="/img/3d-tong-the.jpg">
+<!--@head-->
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/src/landing.css">
 </head>
 <body>
-<header class="nav">
- <a class="brand" href="/" aria-label="Skyline 4D">
-  <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="12" fill="#111"/><rect x="9" y="34" width="10" height="20" fill="#fff"/><rect x="21" y="18" width="12" height="36" fill="#fff"/><rect x="35" y="27" width="9" height="27" fill="#fff"/><rect x="46" y="38" width="9" height="16" fill="#fff"/><rect x="7" y="54" width="50" height="3" fill="#e4002b"/><rect x="26" y="8" width="2.5" height="10" fill="#f2c200"/><rect x="18" y="8" width="30" height="2.5" fill="#f2c200"/><path d="M44 10.5v5" stroke="#f2c200" stroke-width="1.2"/></svg>
-  <b>Skyline <span>4D</span></b>
- </a>
- <nav class="links" aria-label="Mục lục">
-  <a href="#san-pham">Sản phẩm</a><a href="#ket-noi">Cách kết nối</a><a href="#tinh-nang">Tiến độ 4D</a><a href="#doi-tuong">Dành cho ai</a><a href="#lo-trinh">Lộ trình</a>
- </nav>
- <a class="btn pri" href="#san-pham">Chọn sản phẩm</a>
-</header>
-
-<section class="hero" aria-labelledby="h-hero">
- <div class="stage" id="stage" aria-label="Mô phỏng 3D công trường đang thi công theo tiến độ"></div>
- <div class="hero-copy">
-  <p class="eyebrow">Bộ công cụ số cho ngành xây dựng</p>
-  <h1 id="h-hero">Vẽ mặt bằng, dựng 3D, lập tiến độ thi công 4D, ngay trên trình duyệt</h1>
-  <p class="lead">Mỗi công cụ giải một việc của kỹ sư, và chúng nối với nhau: bản vẽ ở công cụ này mở thẳng sang công cụ kia, không phải nhập lại.</p>
-  <div class="ctas"><a class="btn pri big" href="#san-pham">Xem các sản phẩm</a><a class="btn big" href="/tien-do-4d/">Mở Tiến độ 4D</a></div>
-  <p class="free">Không cần cài đặt · Giao diện tiếng Việt · Dữ liệu lưu trên máy bạn</p>
- </div>
- <div class="ticker" aria-live="off"><span class="dot"></span><b id="tkDay">Ngày 1</b><span id="tkTask">Chuẩn bị mặt bằng</span></div>
-</section>
-
-<section class="band" id="san-pham" aria-labelledby="h-sp">
- <h2 id="h-sp">Sản phẩm</h2>
- <div class="prods">
-  <a class="prod live" href="/tien-do-4d/">
-   <img src="/img/3d-tong-the.jpg" width="1575" height="1380" alt="Mô hình công trường đang thi công tầng trên, lưới leo bao che và hai cẩu tháp" loading="lazy">
-   <span class="tag">Đang có</span><h3>Tiến độ & biện pháp thi công 4D</h3>
-   <p>Tự lập tiến độ CPM, Gantt, nhân lực và dựng công trường 3D theo từng ngày; nhập bản vẽ DXF, quay video 4D xuất MP4.</p><span class="go">Mở ứng dụng →</span></a>
-  <a class="prod live" href="/mat-bang/">
-   <img src="/img/mat-bang-3d.jpg" width="1920" height="996" alt="Mặt bằng nhà phố 5 × 18 m bên trái và khối 3D ba tầng bên phải" loading="lazy">
-   <span class="tag new">Mới</span><h3>Dựng mặt bằng AutoCAD</h3>
-   <p>Vẽ tường, cửa đi, cửa sổ, cột, tên phòng trên web, có bắt điểm và kích thước. Xuất file DXF mở bằng AutoCAD.</p><span class="go">Mở ứng dụng →</span></a>
-  <a class="prod live" href="/mat-bang/#3d">
-   <img src="/img/mat-bang-3d.jpg" width="1920" height="996" alt="Khối 3D nhà phố dựng tự động từ mặt bằng" loading="lazy" class="crop-r">
-   <span class="tag new">Mới</span><h3>Đối tượng 3D từ mặt bằng</h3>
-   <p>Mặt bằng tự dựng thành nhà 3D: tường, ô cửa, kính, sàn, mái, nhiều tầng. Xoay xem, xuất GLB cho Blender, SketchUp.</p><span class="go">Mở ứng dụng →</span></a>
-  <a class="prod live" href="/du-toan/">
-   <img src="/img/du-toan.jpg" width="1920" height="1050" alt="Bảng dự toán với tổng chi phí, khối lượng bê tông, cốt thép, cốp pha và cơ cấu chi phí" loading="lazy">
-   <span class="tag new">Mới</span><h3>Bóc khối lượng & dự toán</h3>
-   <p>Lấy khối lượng bê tông, cốp pha, cốt thép, cọc, xây trát, cửa từ chính mô hình; nhân đơn giá, xuất Excel có công thức.</p><span class="go">Mở ứng dụng →</span></a>
- </div>
- <h3 class="soon-h">Sắp ra mắt</h3>
- <div class="soon">
-  <article><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 32V14l14-8 14 8v18z" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M14 32V22h12v10M10 18h20" fill="none" stroke="currentColor" stroke-width="2.5"/></svg><h4>Phối cảnh 3D nội thất (AI)</h4><p>Tải ảnh mặt bằng, chọn phong cách, góc nhìn, bảng màu; AI vẽ phối cảnh để thuyết trình.</p></article>
-  <article><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M4 34h32M8 34V10h4v24M10 10h22v3H10zM28 13v8" fill="none" stroke="currentColor" stroke-width="2.5"/></svg><h4>Chọn cẩu tháp</h4><p>Nhập tải trọng và tầm với, gợi ý loại cẩu và vị trí đặt, kiểm tra vùng phủ.</p></article>
-  <article><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M4 30h32M6 30V18h10v12M20 30V12h14v18M6 8h6v4H6z" fill="none" stroke="currentColor" stroke-width="2.5"/></svg><h4>Tổng mặt bằng thi công</h4><p>Kéo thả cổng, lán trại, kho bãi, đường tạm, bãi thép; xuất bản vẽ.</p></article>
-  <article><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 4h20l6 6v26H8zM14 16h14M14 22h14M14 28h8" fill="none" stroke="currentColor" stroke-width="2.5"/></svg><h4>Nhật ký công trường</h4><p>Cập nhật % hoàn thành kèm ảnh hằng ngày, so với kế hoạch 4D, xuất báo cáo tuần.</p></article>
- </div>
-</section>
-
-<section class="band dark" id="ket-noi" aria-labelledby="h-kn">
- <h2 id="h-kn">Các công cụ nối với nhau</h2>
- <ol class="flow">
-  <li><span class="num">1</span><h3>Dựng mặt bằng</h3><p>Vẽ hoặc nhập DXF. Xuất DXF cho AutoCAD.</p></li>
-  <li><span class="num">2</span><h3>Đối tượng 3D</h3><p>Mặt bằng tự thành khối nhà nhiều tầng.</p></li>
-  <li><span class="num">3</span><h3>Tiến độ 4D</h3><p>Bấm “Mở bằng Tiến độ 4D”: lưới trục và cột chuyển sang, tự lập tiến độ.</p></li>
-  <li><span class="num">4</span><h3>Dự toán</h3><p>Bấm “Bóc khối lượng”: ra bảng dự toán, xuất Excel.</p></li>
- </ol>
-</section>
-
-<section class="band" id="tinh-nang" aria-labelledby="h-tn">
- <h2 id="h-tn">Nổi bật: Tiến độ & biện pháp thi công 4D</h2>
- <div class="feat">
-  <figure><img src="/img/mat-bang.jpg" width="1920" height="1050" alt="Trình vẽ mặt bằng với lưới trục, ô sàn, lõi thang và hai cẩu tháp có vòng tầm với" loading="lazy"></figure>
-  <div><h3>Vẽ mặt bằng và nhập DXF</h3><p>Lưới trục với nhịp không đều, hình chữ U, chữ L hay bất kỳ. Kéo thả cẩu tháp và vận thăng, phần mềm báo ngay ô sàn nằm ngoài tầm với. Nhập DXF để tự dựng từ bản vẽ kết cấu.</p></div>
- </div>
- <div class="feat rev">
-  <figure><img src="/img/gantt.jpg" width="1310" height="1380" alt="Biểu đồ Gantt các công việc phần ngầm và phần thân, việc găng tô đỏ, vạch ngày hiện tại" loading="lazy"></figure>
-  <div><h3>Gantt và đường găng</h3><p>Phần ngầm, phần thân, bao che, thiết bị, hoàn thiện: mỗi việc có thời gian, dự trữ và liên kết. Việc găng tô đỏ, bấm vào một việc để tua mô hình tới đúng ngày đó.</p></div>
- </div>
- <div class="feat">
-  <figure><img src="/img/3d-soi-ham.jpg" width="1575" height="1380" alt="Góc nhìn soi hầm: tường vây, dầm và cây chống tầng hầm đang thi công" loading="lazy"></figure>
-  <div><h3>Mô hình biện pháp thi công</h3><p>Tường vây, ép cọc, đào đất, cốp pha và cây chống luân chuyển, giàn giáo, lưới leo bao che, sàn công xôn, kính mặt dựng, xe bơm khi đổ bê tông. Năm góc nhìn và cắt tầng để soi từng chi tiết.</p></div>
- </div>
- <div class="feat rev">
-  <figure><img src="/img/nhan-luc.jpg" width="1920" height="380" alt="Biểu đồ nhân lực theo ngày với vạch giới hạn 70 người" loading="lazy"></figure>
-  <div><h3>Nhân lực và lưu dự án</h3><p>Biểu đồ nhân công theo ngày có vạch giới hạn. Lưu nhiều dự án, mở lại bất cứ lúc nào, xuất và nhập file để làm việc cùng đồng nghiệp.</p></div>
- </div>
-</section>
-
-<section class="band soft" id="doi-tuong" aria-labelledby="h-dt">
- <h2 id="h-dt">Dành cho ai</h2>
- <div class="four">
-  <article><h3>Nhà thầu thi công</h3><p>Lập tiến độ và biện pháp thi công cho hồ sơ dự thầu, trình bày phương án với chủ đầu tư bằng mô phỏng trực quan.</p></article>
-  <article><h3>Tư vấn giám sát</h3><p>Đối chiếu tiến độ nhà thầu với mô hình, xem trước những ngày có nhiều việc chồng lấn.</p></article>
-  <article><h3>Chủ đầu tư</h3><p>Hiểu công trình sẽ trông thế nào vào từng mốc thời gian mà không cần đọc bản vẽ kỹ thuật.</p></article>
-  <article><h3>Sinh viên xây dựng</h3><p>Học CPM, trình tự thi công nhà cao tầng và bố trí tổng mặt bằng bằng cách thử và xem kết quả ngay.</p></article>
- </div>
-</section>
-
-<section class="band" aria-labelledby="h-vs">
- <h2 id="h-vs">Vì sao chọn Skyline 4D</h2>
- <ul class="why">
-  <li><b>Chạy trên web.</b> Mở trình duyệt là dùng, không cài phần mềm, không cần máy cấu hình cao.</li>
-  <li><b>Tiếng Việt, theo cách làm ở Việt Nam.</b> Tên công việc, trục định vị, chu kỳ tầng, lưới leo, sàn công xôn: đúng những gì kỹ sư công trường dùng hằng ngày.</li>
-  <li><b>Nhanh.</b> Từ bản vẽ tới mô phỏng 4D và video thuyết trình trong vài phút, thay vì vài ngày gắn mô hình với tiến độ bằng tay.</li>
-  <li><b>Đi cùng xu hướng BIM.</b> Lộ trình áp dụng BIM theo Quyết định 258/QĐ-TTg đang mở rộng dần; mô phỏng 4D là bước dễ bắt đầu nhất.</li>
- </ul>
-</section>
-
-<section class="band dark" id="lo-trinh" aria-labelledby="h-lt">
- <h2 id="h-lt">Lộ trình phát triển</h2>
- <ol class="road">
-  <li class="done"><span>Đã có</span><b>Tiến độ 4D, Dựng mặt bằng AutoCAD, Đối tượng 3D, Bóc khối lượng & dự toán</b></li>
-  <li><span>Tiếp theo</span><b>Tổng mặt bằng thi công, Chọn cẩu tháp</b></li>
-  <li><span>Sau đó</span><b>Phối cảnh nội thất AI, Chọn cẩu tháp, Nhật ký công trường, nhập IFC</b></li>
-  <li><span>Lâu dài</span><b>Tài khoản, lưu dự án trên máy chủ, nhiều người cùng xem và góp ý</b></li>
- </ol>
-</section>
-
-<section class="cta" aria-labelledby="h-cta">
- <h2 id="h-cta">Xem công trình của bạn mọc lên trước khi đổ mẻ bê tông đầu tiên</h2>
- <div class="ctas center-row"><a class="btn pri big" href="/mat-bang/">Bắt đầu vẽ mặt bằng</a><a class="btn pri big" href="/tien-do-4d/">Mở Tiến độ 4D</a></div>
-</section>
-
-<footer class="foot">
- <span>© 2026 Skyline 4D</span>
- <span>Năng suất, nhân lực trong công trình mẫu là số giả định để minh hoạ.</span>
- <nav class="foot-links" aria-label="Sản phẩm"><a href="/tien-do-4d/">Tiến độ 4D</a><a href="/mat-bang/">Dựng mặt bằng & 3D</a><a href="/du-toan/">Dự toán</a></nav>
-</footer>
+<!--@body-->
 <script type="module" src="/src/landing.js"></script>
 </body>
 </html>

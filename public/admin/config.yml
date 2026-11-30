@@ -1,0 +1,150 @@
+# Trình sửa nội dung (Decap CMS). Sửa xong bấm Publish: lưu vào GitHub, Netlify tự build lại web.
+backend:
+  name: github
+  repo: NhungTran268/tien-do-4d # đổi nếu repo được đổi tên
+  branch: main
+  commit_messages:
+    update: "Quản trị: sửa {{collection}} “{{slug}}”"
+    uploadMedia: "Quản trị: tải ảnh {{path}}"
+    deleteMedia: "Quản trị: xoá ảnh {{path}}"
+
+site_url: https://skyline4d.netlify.app
+display_url: https://skyline4d.netlify.app
+logo_url: /favicon.svg
+media_folder: public/img/uploads
+public_folder: /img/uploads
+
+collections:
+  - name: trang
+    label: Trang web
+    editor: { preview: false }
+    files:
+      - name: home
+        label: Trang chủ
+        file: content/home.json
+        format: json
+        fields:
+          - label: SEO (Google, chia sẻ Facebook/Zalo)
+            name: seo
+            widget: object
+            collapsed: true
+            fields:
+              - { label: Tiêu đề tab, name: title, widget: string }
+              - { label: Mô tả, name: description, widget: text }
+              - { label: Ảnh khi chia sẻ, name: image, widget: image, required: false }
+          - label: Nút góc trên phải
+            name: nav_button
+            widget: object
+            collapsed: true
+            fields:
+              - { label: Chữ, name: text, widget: string }
+              - { label: Liên kết, name: link, widget: string, hint: "Ví dụ: #san-pham hoặc /tien-do-4d/" }
+          - label: Màn hình đầu
+            name: hero
+            widget: object
+            fields:
+              - { label: Dòng nhỏ phía trên, name: eyebrow, widget: string, required: false }
+              - { label: Tiêu đề lớn, name: title, widget: string }
+              - { label: Đoạn giới thiệu, name: lead, widget: text }
+              - label: Nút
+                name: buttons
+                widget: list
+                max: 3
+                fields:
+                  - { label: Chữ, name: text, widget: string }
+                  - { label: Liên kết, name: link, widget: string }
+                  - { label: Nút đỏ (chính), name: primary, widget: boolean, default: false }
+              - { label: Dòng ghi chú dưới nút, name: note, widget: string, required: false }
+          - { label: Tiêu đề mục Sản phẩm, name: products_title, widget: string }
+          - label: Sản phẩm
+            name: products
+            widget: list
+            summary: "{{fields.title}} · {{fields.tag}}"
+            fields:
+              - { label: Tên, name: title, widget: string }
+              - { label: Nhãn, name: tag, widget: select, options: ["Đang có", "Mới", "Thử nghiệm", ""], default: "Mới", required: false }
+              - { label: Ảnh, name: image, widget: image, required: false }
+              - { label: Mô tả ảnh (cho người khiếm thị và Google), name: image_alt, widget: string, required: false }
+              - { label: Phần ảnh hiện trong thẻ, name: image_align, widget: select, options: [{ label: "Bên trái", value: left }, { label: "Bên phải", value: right }], default: left }
+              - { label: Giới thiệu, name: text, widget: text }
+              - { label: Liên kết khi bấm, name: link, widget: string }
+          - { label: Tiêu đề mục Sắp ra mắt, name: soon_title, widget: string }
+          - label: Sắp ra mắt
+            name: soon
+            widget: list
+            summary: "{{fields.title}}"
+            fields:
+              - { label: Tên, name: title, widget: string }
+              - { label: Biểu tượng, name: icon, widget: select, options: [{ label: "Ngôi nhà", value: nha }, { label: "Cẩu tháp", value: cau }, { label: "Mặt bằng", value: mat-bang }, { label: "Nhật ký", value: nhat-ky }, { label: "Bảng tính", value: du-toan }, { label: "Khác", value: khac }], default: khac }
+              - { label: Giới thiệu, name: text, widget: text }
+          - { label: Tiêu đề mục kết nối, name: flow_title, widget: string }
+          - label: Các bước kết nối
+            name: flow
+            widget: list
+            summary: "{{fields.title}}"
+            fields:
+              - { label: Tên bước, name: title, widget: string }
+              - { label: Mô tả, name: text, widget: text }
+              - { label: Làm mờ (chưa có), name: later, widget: boolean, default: false }
+          - { label: Tiêu đề mục Tính năng, name: features_title, widget: string }
+          - label: Tính năng (ảnh + chữ, tự xen kẽ trái phải)
+            name: features
+            widget: list
+            summary: "{{fields.title}}"
+            fields:
+              - { label: Tiêu đề, name: title, widget: string }
+              - { label: Ảnh, name: image, widget: image, required: false }
+              - { label: Mô tả ảnh, name: image_alt, widget: string, required: false }
+              - { label: Nội dung, name: text, widget: text }
+          - { label: Tiêu đề mục Dành cho ai, name: audience_title, widget: string }
+          - label: Dành cho ai
+            name: audience
+            widget: list
+            summary: "{{fields.title}}"
+            fields:
+              - { label: Đối tượng, name: title, widget: string }
+              - { label: Mô tả, name: text, widget: text }
+          - { label: Tiêu đề mục Vì sao chọn, name: why_title, widget: string }
+          - label: Lý do
+            name: why
+            widget: list
+            summary: "{{fields.bold}}"
+            fields:
+              - { label: Câu in đậm, name: bold, widget: string }
+              - { label: Giải thích, name: text, widget: text }
+          - { label: Tiêu đề mục Lộ trình, name: roadmap_title, widget: string }
+          - label: Lộ trình
+            name: roadmap
+            widget: list
+            summary: "{{fields.label}}: {{fields.text}}"
+            fields:
+              - { label: Mốc, name: label, widget: string }
+              - { label: Nội dung, name: text, widget: text }
+              - { label: Đã xong, name: done, widget: boolean, default: false }
+          - label: Dải kêu gọi cuối trang
+            name: cta
+            widget: object
+            fields:
+              - { label: Tiêu đề, name: title, widget: string }
+              - label: Nút
+                name: buttons
+                widget: list
+                max: 3
+                fields:
+                  - { label: Chữ, name: text, widget: string }
+                  - { label: Liên kết, name: link, widget: string }
+          - label: Thông tin liên hệ (chân trang)
+            name: contact
+            widget: object
+            fields:
+              - { label: Hiện thông tin liên hệ, name: show, widget: boolean, default: false }
+              - { label: Điện thoại, name: phone, widget: string, required: false }
+              - { label: Zalo, name: zalo, widget: string, required: false }
+              - { label: Email, name: email, widget: string, required: false }
+              - { label: Địa chỉ, name: address, widget: string, required: false }
+          - label: Chân trang
+            name: footer
+            widget: object
+            fields:
+              - { label: Bản quyền, name: copyright, widget: string }
+              - { label: Ghi chú, name: note, widget: string, required: false }

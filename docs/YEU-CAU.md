@@ -29,7 +29,16 @@ Trạng thái: ✅ xong · 🔄 đang làm / làm một phần · ⏳ chờ ch�
 | 19 | Nội thất: kiểu bấm vào xem bên trong; làm thế nào hợp lý | 💡 | Đề xuất ứng dụng Nội thất 3D 3 mức; chờ chốt |
 | 20 | Mở ứng dụng không vào thẳng công trình mẫu; bấm vào mới mở; có các bản lưu công trình | ✅ | Trang Công trình của tôi, tự lưu, Lưu bản, Khôi phục |
 | 21 | Trong lúc làm, lưu lại và hỏi lại trước khi chốt để không sót tin nhắn | ✅ | Chính là sổ này |
-| 22 | Đánh giá cần điều chỉnh gì ở Dựng mặt bằng, Đối tượng 3D, Dự toán | 💡 | Đã gửi đề xuất 19:2x, chờ chọn thứ tự |
+| 22 | Đánh giá cần điều chỉnh gì ở Dựng mặt bằng, Đối tượng 3D, Dự toán | ✅ | Thứ tự đã chốt 19:20, xem bên dưới |
+| 23 | Thêm Admin như WordPress: sửa web, tải ảnh, sửa mã code | ✅ | /quan-tri/ + /admin (Decap CMS). **Chờ chủ dự án bật đăng nhập GitHub OAuth** |
+
+## Thứ tự làm đã chốt (19:20)
+
+1. 🔄 Gộp thành một Công trình dùng chung cho Tiến độ 4D, Dựng mặt bằng, Dự toán
+2. ⏳ Dựng mặt bằng: DXF thành tường sửa được, gõ kích thước, phòng và diện tích, vẽ riêng từng tầng
+3. ⏳ Dự toán: dòng tự nhập, bảng đơn giá riêng, thông tin công trình, in PDF, dòng tiền theo tiến độ
+4. ⏳ Thẻ Đối tượng 3D → Nội thất 3D (hoặc gộp tạm)
+5. ✅ Quản trị (Admin)
 
 ## Việc đang chờ chủ dự án quyết
 
@@ -38,3 +47,4 @@ Trạng thái: ✅ xong · 🔄 đang làm / làm một phần · ⏳ chờ ch�
 - Có làm 3 việc đồng bộ dự toán (#12) không.
 - Hướng Nội thất 3D (#19): làm mức 1 trước, hay ưu tiên ảnh phối cảnh AI.
 - Repo GitHub đang Public: có chuyển Private không.
+- Bật đăng nhập trang Quản trị (tạo GitHub OAuth App, dán vào Netlify) theo hướng dẫn ở /quan-tri/.

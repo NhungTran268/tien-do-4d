@@ -1,0 +1,79 @@
+{
+  "seo": {
+    "title": "Skyline 4D · Bộ công cụ số cho ngành xây dựng",
+    "description": "Vẽ mặt bằng, dựng mô hình 3D, lập tiến độ và mô phỏng biện pháp thi công 4D ngay trên trình duyệt, bằng tiếng Việt.",
+    "image": "/img/3d-tong-the.jpg"
+  },
+  "nav_button": { "text": "Chọn sản phẩm", "link": "#san-pham" },
+  "hero": {
+    "eyebrow": "Bộ công cụ số cho ngành xây dựng",
+    "title": "Vẽ mặt bằng, dựng 3D, lập tiến độ thi công 4D, ngay trên trình duyệt",
+    "lead": "Mỗi công cụ giải một việc của kỹ sư, và chúng nối với nhau: bản vẽ ở công cụ này mở thẳng sang công cụ kia, không phải nhập lại.",
+    "buttons": [
+      { "text": "Xem các sản phẩm", "link": "#san-pham", "primary": true },
+      { "text": "Mở Tiến độ 4D", "link": "/tien-do-4d/", "primary": false }
+    ],
+    "note": "Không cần cài đặt · Giao diện tiếng Việt · Dữ liệu lưu trên máy bạn"
+  },
+  "products_title": "Sản phẩm",
+  "products": [
+    { "title": "Tiến độ & biện pháp thi công 4D", "tag": "Đang có", "image": "/img/3d-tong-the.jpg", "image_alt": "Mô hình công trường đang thi công tầng trên, lưới leo bao che và hai cẩu tháp", "image_align": "left", "text": "Tự lập tiến độ CPM, Gantt, nhân lực và dựng công trường 3D theo từng ngày; nhập bản vẽ DXF, quay video 4D xuất MP4.", "link": "/tien-do-4d/" },
+    { "title": "Dựng mặt bằng AutoCAD", "tag": "Mới", "image": "/img/mat-bang-3d.jpg", "image_alt": "Mặt bằng nhà phố 5 × 18 m bên trái và khối 3D ba tầng bên phải", "image_align": "left", "text": "Vẽ tường, cửa đi, cửa sổ, cột, tên phòng trên web, có bắt điểm và kích thước. Xuất file DXF mở bằng AutoCAD.", "link": "/mat-bang/" },
+    { "title": "Đối tượng 3D từ mặt bằng", "tag": "Mới", "image": "/img/mat-bang-3d.jpg", "image_alt": "Khối 3D nhà phố dựng tự động từ mặt bằng", "image_align": "right", "text": "Mặt bằng tự dựng thành nhà 3D: tường, ô cửa, kính, sàn, mái, nhiều tầng. Xoay xem, xuất GLB cho Blender, SketchUp.", "link": "/mat-bang/#3d" },
+    { "title": "Bóc khối lượng & dự toán", "tag": "Mới", "image": "/img/du-toan.jpg", "image_alt": "Bảng dự toán với tổng chi phí, khối lượng bê tông, cốt thép, cốp pha và cơ cấu chi phí", "image_align": "left", "text": "Lấy khối lượng bê tông, cốp pha, cốt thép, cọc, xây trát, cửa từ chính mô hình; nhân đơn giá, xuất Excel có công thức.", "link": "/du-toan/" }
+  ],
+  "soon_title": "Sắp ra mắt",
+  "soon": [
+    { "title": "Phối cảnh 3D nội thất (AI)", "icon": "nha", "text": "Tải ảnh mặt bằng, chọn phong cách, góc nhìn, bảng màu; AI vẽ phối cảnh để thuyết trình." },
+    { "title": "Chọn cẩu tháp", "icon": "cau", "text": "Nhập tải trọng và tầm với, gợi ý loại cẩu và vị trí đặt, kiểm tra vùng phủ." },
+    { "title": "Tổng mặt bằng thi công", "icon": "mat-bang", "text": "Kéo thả cổng, lán trại, kho bãi, đường tạm, bãi thép; xuất bản vẽ." },
+    { "title": "Nhật ký công trường", "icon": "nhat-ky", "text": "Cập nhật % hoàn thành kèm ảnh hằng ngày, so với kế hoạch 4D, xuất báo cáo tuần." }
+  ],
+  "flow_title": "Các công cụ nối với nhau",
+  "flow": [
+    { "title": "Dựng mặt bằng", "text": "Vẽ hoặc nhập DXF. Xuất DXF cho AutoCAD.", "later": false },
+    { "title": "Đối tượng 3D", "text": "Mặt bằng tự thành khối nhà nhiều tầng.", "later": false },
+    { "title": "Tiến độ 4D", "text": "Bấm “Mở bằng Tiến độ 4D”: lưới trục và cột chuyển sang, tự lập tiến độ.", "later": false },
+    { "title": "Dự toán", "text": "Bấm “Bóc khối lượng”: ra bảng dự toán, xuất Excel.", "later": false }
+  ],
+  "features_title": "Nổi bật: Tiến độ & biện pháp thi công 4D",
+  "features": [
+    { "title": "Vẽ mặt bằng và nhập DXF", "image": "/img/mat-bang.jpg", "image_alt": "Trình vẽ mặt bằng với lưới trục, ô sàn, lõi thang và hai cẩu tháp có vòng tầm với", "text": "Lưới trục với nhịp không đều, hình chữ U, chữ L hay bất kỳ. Kéo thả cẩu tháp và vận thăng, phần mềm báo ngay ô sàn nằm ngoài tầm với. Nhập DXF để tự dựng từ bản vẽ kết cấu." },
+    { "title": "Gantt và đường găng", "image": "/img/gantt.jpg", "image_alt": "Biểu đồ Gantt các công việc phần ngầm và phần thân, việc găng tô đỏ, vạch ngày hiện tại", "text": "Phần ngầm, phần thân, bao che, thiết bị, hoàn thiện: mỗi việc có thời gian, dự trữ và liên kết. Việc găng tô đỏ, bấm vào một việc để tua mô hình tới đúng ngày đó." },
+    { "title": "Mô hình biện pháp thi công", "image": "/img/3d-soi-ham.jpg", "image_alt": "Góc nhìn soi hầm: tường vây, dầm và cây chống tầng hầm đang thi công", "text": "Tường vây, ép cọc, đào đất, cốp pha và cây chống luân chuyển, giàn giáo, lưới leo bao che, sàn công xôn, kính mặt dựng, xe bơm khi đổ bê tông. Năm góc nhìn và cắt tầng để soi từng chi tiết." },
+    { "title": "Nhân lực và lưu dự án", "image": "/img/nhan-luc.jpg", "image_alt": "Biểu đồ nhân lực theo ngày với vạch giới hạn 70 người", "text": "Biểu đồ nhân công theo ngày có vạch giới hạn. Lưu nhiều dự án, mở lại bất cứ lúc nào, xuất và nhập file để làm việc cùng đồng nghiệp." }
+  ],
+  "audience_title": "Dành cho ai",
+  "audience": [
+    { "title": "Nhà thầu thi công", "text": "Lập tiến độ và biện pháp thi công cho hồ sơ dự thầu, trình bày phương án với chủ đầu tư bằng mô phỏng trực quan." },
+    { "title": "Tư vấn giám sát", "text": "Đối chiếu tiến độ nhà thầu với mô hình, xem trước những ngày có nhiều việc chồng lấn." },
+    { "title": "Chủ đầu tư", "text": "Hiểu công trình sẽ trông thế nào vào từng mốc thời gian mà không cần đọc bản vẽ kỹ thuật." },
+    { "title": "Sinh viên xây dựng", "text": "Học CPM, trình tự thi công nhà cao tầng và bố trí tổng mặt bằng bằng cách thử và xem kết quả ngay." }
+  ],
+  "why_title": "Vì sao chọn Skyline 4D",
+  "why": [
+    { "bold": "Chạy trên web.", "text": "Mở trình duyệt là dùng, không cài phần mềm, không cần máy cấu hình cao." },
+    { "bold": "Tiếng Việt, theo cách làm ở Việt Nam.", "text": "Tên công việc, trục định vị, chu kỳ tầng, lưới leo, sàn công xôn: đúng những gì kỹ sư công trường dùng hằng ngày." },
+    { "bold": "Nhanh.", "text": "Từ bản vẽ tới mô phỏng 4D và video thuyết trình trong vài phút, thay vì vài ngày gắn mô hình với tiến độ bằng tay." },
+    { "bold": "Đi cùng xu hướng BIM.", "text": "Lộ trình áp dụng BIM theo Quyết định 258/QĐ-TTg đang mở rộng dần; mô phỏng 4D là bước dễ bắt đầu nhất." }
+  ],
+  "roadmap_title": "Lộ trình phát triển",
+  "roadmap": [
+    { "label": "Đã có", "text": "Tiến độ 4D, Dựng mặt bằng AutoCAD, Đối tượng 3D, Bóc khối lượng & dự toán", "done": true },
+    { "label": "Tiếp theo", "text": "Gộp công trình dùng chung, Nội thất 3D, dòng tiền theo tiến độ", "done": false },
+    { "label": "Sau đó", "text": "Phối cảnh nội thất AI, Chọn cẩu tháp, Tổng mặt bằng thi công, Nhật ký công trường", "done": false },
+    { "label": "Lâu dài", "text": "Tài khoản, lưu dự án trên máy chủ, nhiều người cùng xem và góp ý, nhập IFC", "done": false }
+  ],
+  "cta": {
+    "title": "Xem công trình của bạn mọc lên trước khi đổ mẻ bê tông đầu tiên",
+    "buttons": [
+      { "text": "Bắt đầu vẽ mặt bằng", "link": "/mat-bang/" },
+      { "text": "Mở Tiến độ 4D", "link": "/tien-do-4d/" }
+    ]
+  },
+  "contact": { "show": false, "email": "", "phone": "", "zalo": "", "address": "" },
+  "footer": {
+    "copyright": "© 2026 Skyline 4D",
+    "note": "Năng suất, nhân lực trong công trình mẫu là số giả định để minh hoạ."
+  }
+}

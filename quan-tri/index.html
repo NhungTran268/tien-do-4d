@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Quản trị · Skyline 4D</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/src/landing.css">
+<style>
+.qt-wrap{max-width:1100px;margin:0 auto;padding:32px max(4vw,16px) 64px}
+.qt-wrap h1{font-size:clamp(30px,4vw,44px);margin-bottom:8px}
+.qt-sub{color:var(--mut);margin-bottom:28px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.tile{display:flex;flex-direction:column;gap:6px;text-decoration:none;border:1px solid var(--line);border-top:5px solid var(--ink);border-radius:6px;padding:18px}
+.tile:hover{border-top-color:var(--red)}
+.tile b{font-size:19px;font-stretch:112%}
+.tile span{color:#444;font-size:15px}
+.tile.main{border-top-color:var(--red)}
+.tile .ext{font-size:13px;color:var(--mut)}
+.steps-box{margin-top:40px;border:1px solid var(--line);border-radius:6px;padding:20px 24px;background:var(--soft)}
+.steps-box h2{font-size:22px;margin-bottom:10px;max-width:none}
+.steps-box ol{margin:0;padding-left:20px;display:grid;gap:8px}
+.steps-box code{background:#fff;border:1px solid var(--line);padding:1px 6px;border-radius:3px;font-size:14px}
+.warn{margin-top:16px;color:#7a5400;background:#fff6d6;border-left:4px solid var(--yel);padding:10px 14px;border-radius:3px}
+</style>
+</head>
+<body>
+<header class="nav">
+ <a class="brand" href="/" aria-label="Skyline 4D, về trang chủ">
+  <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="12" fill="#111"/><rect x="9" y="34" width="10" height="20" fill="#fff"/><rect x="21" y="18" width="12" height="36" fill="#fff"/><rect x="35" y="27" width="9" height="27" fill="#fff"/><rect x="46" y="38" width="9" height="16" fill="#fff"/><rect x="7" y="54" width="50" height="3" fill="#e4002b"/><rect x="26" y="8" width="2.5" height="10" fill="#f2c200"/><rect x="18" y="8" width="30" height="2.5" fill="#f2c200"/><path d="M44 10.5v5" stroke="#f2c200" stroke-width="1.2"/></svg>
+  <b>Skyline <span>4D</span></b>
+ </a>
+ <span style="margin-left:auto;font-weight:800">Quản trị</span>
+</header>
+<main class="qt-wrap">
+ <h1>Quản trị website</h1>
+ <p class="qt-sub">Sửa chữ, ảnh, sản phẩm trên trang chủ như WordPress; sửa mã nguồn; xem lịch sử và trạng thái đăng web. Mọi thay đổi lưu vào GitHub, Netlify tự build lại web sau 1–2 phút.</p>
+ <div class="tiles">
+  <a class="tile main" href="/admin/"><b>Sửa nội dung & ảnh</b><span>Tiêu đề, giới thiệu, thẻ sản phẩm, ảnh, lộ trình, liên hệ trên trang chủ. Tải ảnh lên thư viện.</span><span class="ext">Mở trình sửa nội dung →</span></a>
+  <a class="tile" href="https://github.dev/NhungTran268/tien-do-4d" rel="noopener"><b>Sửa mã code</b><span>Mở trình soạn thảo VS Code trên web, sửa file rồi Commit là web tự cập nhật.</span><span class="ext">github.dev ↗</span></a>
+  <a class="tile" href="https://github.com/NhungTran268/tien-do-4d/commits/main" rel="noopener"><b>Lịch sử thay đổi</b><span>Ai sửa gì, lúc nào. Quay lại bản cũ khi cần.</span><span class="ext">GitHub ↗</span></a>
+  <a class="tile" href="https://app.netlify.com/" rel="noopener"><b>Trạng thái đăng web</b><span>Xem bản build mới nhất, lỗi build nếu có, đổi tên miền.</span><span class="ext">Netlify ↗</span></a>
+  <a class="tile" href="https://github.com/NhungTran268/tien-do-4d/blob/main/docs/YEU-CAU.md" rel="noopener"><b>Sổ yêu cầu</b><span>Danh sách yêu cầu và trạng thái từng việc.</span><span class="ext">GitHub ↗</span></a>
+  <a class="tile" href="https://github.com/NhungTran268/tien-do-4d/tree/main/public/img/uploads" rel="noopener"><b>Thư viện ảnh</b><span>Ảnh đã tải lên qua trình sửa nội dung.</span><span class="ext">GitHub ↗</span></a>
+ </div>
+
+ <section class="steps-box" aria-labelledby="h-setup">
+  <h2 id="h-setup">Bật đăng nhập cho trình sửa nội dung (làm một lần)</h2>
+  <ol>
+   <li>Vào GitHub → <b>Settings → Developer settings → OAuth Apps → New OAuth App</b>.<br>Homepage URL: <code>https://skyline4d.netlify.app</code> · Authorization callback URL: <code>https://api.netlify.com/auth/done</code>. Bấm Register, rồi <b>Generate a new client secret</b>.</li>
+   <li>Vào Netlify → trang <b>skyline4d</b> → <b>Project configuration → Access & security → OAuth → Install provider</b> → chọn <b>GitHub</b>, dán Client ID và Client Secret vừa tạo.</li>
+   <li>Mở <a href="/admin/">/admin</a> → <b>Login with GitHub</b>. Chỉ tài khoản GitHub có quyền ghi vào repo mới sửa được, người lạ không vào được.</li>
+  </ol>
+  <p class="warn">Sửa mã code có thể làm hỏng web. Mỗi lần đăng, Netlify chạy bộ kiểm thử trước; nếu kiểm thử hỏng, bản mới sẽ không được đưa lên và web vẫn giữ bản cũ.</p>
+ </section>
+</main>
+</body>
+</html>
