@@ -6,7 +6,7 @@ import { dxfToPlan } from './dxf.js';
 const AX = (j) => String.fromCharCode(65 + j);
 const r1 = (v) => Math.round(v * 10) / 10;
 
-export function createPlanEditor(root, { getParams, onChange, onUnderlay = () => {} }) {
+export function createPlanEditor(root, { getParams, onChange, onUnderlay = () => {}, onImported = () => {} }) {
   root.innerHTML = `
   <div class="pe-canvas"><svg class="pe-svg" role="img" aria-label="Mặt bằng công trình"></svg></div>
   <div class="pe-side">
@@ -212,7 +212,9 @@ export function createPlanEditor(root, { getParams, onChange, onUnderlay = () =>
       const R = r.report;
       msg.innerHTML = `<b>Đã dựng từ ${esc(f.name)}</b>: ${R.nx} × ${R.ny} nhịp (đơn vị ${R.unit}, lưới lấy theo ${R.source}), ${R.matched} cột nằm đúng giao điểm trục` + (R.columns > R.matched ? ` (bỏ qua ${R.columns - R.matched} hình nhỏ khác như đồ nội thất)` : '') + '. ' +
         'Nét bản vẽ hiện trên mặt bằng và trên nền mô hình 3D. Kiểm tra lại các ô sàn và bấm để sửa nếu cần.' +
-        (hasArch ? `<br><b>Đưa vào bóc khối lượng:</b> tường ${A.wallLen.toLocaleString('vi-VN')} m (lớp ${A.layers.map(esc).join(', ') || '—'}), ${A.doors} cửa đi, ${A.windows} cửa sổ. Bấm “Bóc khối lượng →” để xem dự toán.` : '<br>Không thấy lớp tường (TUONG / WALL) hay block cửa nên chưa bóc được phần xây, trát, cửa từ bản vẽ này.') + (R.warn.length ? '<br>' + R.warn.map(esc).join('<br>') : '');
+        '';
+      onImported({ name: f.name, area: layout(getParams()).area, W: layout(getParams()).W, D: layout(getParams()).D });
+      msg.innerHTML += (hasArch ? `<br><b>Đưa vào bóc khối lượng:</b> tường ${A.wallLen.toLocaleString('vi-VN')} m (lớp ${A.layers.map(esc).join(', ') || '—'}), ${A.doors} cửa đi, ${A.windows} cửa sổ. Bấm “Bóc khối lượng →” để xem dự toán.` : '<br>Không thấy lớp tường (TUONG / WALL) hay block cửa nên chưa bóc được phần xây, trát, cửa từ bản vẽ này.') + (R.warn.length ? '<br>' + R.warn.map(esc).join('<br>') : '');
     } catch (err) {
       msg.classList.add('bad');
       msg.textContent = err.message || 'Không đọc được file.';

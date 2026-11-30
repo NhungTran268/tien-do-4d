@@ -187,6 +187,7 @@ V.init($('view'));
 plan = createPlanEditor($('planEditor'), {
   getParams: () => st.P,
   onChange: (P) => { st.P = normalizeParams(P); rebuild(); markDirty(); },
+  onImported: (info) => openImport(info),
   onUnderlay: (u) => { V.setUnderlay(u); if (u.lines || u.image) V.setView('top'); for (const x of $('views').children) x.setAttribute('aria-pressed', x.dataset.v === 'top'); },
 });
 V.bgColor();
@@ -201,7 +202,11 @@ if (handoff && Array.isArray(handoff.sx)) {
   const base = last ? last.params : PR.DEFAULT_PARAMS;
   loadProject(PR.makeProject(String(handoff.name || 'Mặt bằng').slice(0, 80), normalizeParams({ ...PR.DEFAULT_PARAMS, ...base, sx: handoff.sx, sy: handoff.sy, mask: handoff.mask, core: null, equip: null, floors: Math.min(30, Math.max(3, handoff.floors | 0)) })));
   markDirty(true);
-  toast('Đã nhận mặt bằng “' + handoff.name + '”, bấm Lưu để giữ lại');
+  toast('Đã nhận mặt bằng “' + handoff.name + '” và dựng 4D, bấm Lưu để giữ lại');
+  setDay(0);
+  st.play = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  $('play').textContent = st.play ? '❚❚ Tạm dừng' : '▶ Phát 4D';
+  setTimeout(() => $('view').scrollIntoView({ block: 'center' }), 300);
 } else if (last) loadProject(last);
 else {
   paramsToUI();
@@ -210,6 +215,35 @@ else {
   setDay(s5.es + s5.dur * 0.7);
   $('saved').textContent = 'Dự án mẫu, chưa lưu';
 }
+
+/* ---------- sau khi nhập bản vẽ: hỏi số tầng rồi dựng 4D ---------- */
+function openImport(info) {
+  const small = info.area < 300, mid = info.area < 900;
+  $('impInfo').textContent = `Bản vẽ ${info.name}: ${Math.round(info.W * 10) / 10} × ${Math.round(info.D * 10) / 10} m, sàn khoảng ${Math.round(info.area)} m²/tầng. Bản vẽ mặt bằng không ghi số tầng, bạn nhập giúp. ` + (small ? 'Diện tích nhỏ, gợi ý nhà phố: 4 tầng, không hầm.' : mid ? 'Gợi ý: 7 tầng, 1 hầm.' : '');
+  $('impFloors').value = small ? 4 : mid ? 7 : st.P.floors;
+  $('impBase').value = small ? 0 : mid ? 1 : st.P.base;
+  $('impCyc').value = small ? 10 : st.P.cyc;
+  $('impStart').value = st.P.start;
+  $('impDlg').hidden = false;
+  $('impFloors').focus();
+}
+$('impSkip').addEventListener('click', () => { $('impDlg').hidden = true; });
+$('impDlg').addEventListener('keydown', (e) => { if (e.key === 'Escape') $('impDlg').hidden = true; });
+$('impGo').addEventListener('click', () => {
+  const v = (id, lo, hi, d) => { const x = +$(id).value; return Number.isFinite(x) ? Math.min(hi, Math.max(lo, Math.round(x))) : d; };
+  st.P = normalizeParams({ ...st.P, floors: v('impFloors', 3, 30, st.P.floors), base: v('impBase', 0, 2, st.P.base), cyc: v('impCyc', 4, 14, st.P.cyc), start: $('impStart').value || st.P.start });
+  paramsToUI();
+  $('impDlg').hidden = true;
+  rebuild();
+  markDirty();
+  V.setView('all');
+  for (const x of $('views').children) x.setAttribute('aria-pressed', x.dataset.v === 'all');
+  setDay(0);
+  $('view').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
+  st.play = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  $('play').textContent = st.play ? '❚❚ Tạm dừng' : '▶ Phát 4D';
+  toast(`Đã dựng 4D: ${st.P.floors} tầng${st.P.base ? ', ' + st.P.base + ' hầm' : ''}, ${st.end} ngày`);
+});
 
 /* ---------- quay video ---------- */
 const rec = { on: false, signal: null };

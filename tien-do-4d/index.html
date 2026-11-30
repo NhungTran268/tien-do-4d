@@ -59,10 +59,23 @@
 </main>
 <div class="time">
  <button class="pri" id="play">▶ Phát 4D</button>
+ <button id="recBtn">Quay video 4D</button>
  <input type="range" id="slider" min="0" max="100" step="0.1" value="0" aria-label="Ngày thi công">
  <span id="date"></span>
  <span class="speed" id="speed"><button data-s="1" aria-pressed="true">1×</button> <button data-s="2">2×</button> <button data-s="5">5×</button></span>
- <button id="recBtn">Quay video 4D</button>
+</div>
+<div class="dlg" id="impDlg" hidden role="dialog" aria-modal="true" aria-labelledby="impTitle">
+ <div class="dlg-box">
+  <h2 id="impTitle">Công trình trong bản vẽ cao mấy tầng?</h2>
+  <p class="muted" id="impInfo"></p>
+  <div class="dlg-grid">
+   <label>Số tầng nổi<input type="number" id="impFloors" min="3" max="30"></label>
+   <label>Số tầng hầm<input type="number" id="impBase" min="0" max="2"></label>
+   <label>Chu kỳ tầng (ngày)<input type="number" id="impCyc" min="4" max="14"></label>
+   <label>Ngày khởi công<input type="date" id="impStart"></label>
+  </div>
+  <div class="dlg-btns"><button id="impSkip">Giữ như hiện tại</button><button id="impGo" class="pri">Dựng 4D</button></div>
+ </div>
 </div>
 <div class="dlg" id="recDlg" hidden role="dialog" aria-modal="true" aria-labelledby="recTitle">
  <div class="dlg-box">
