@@ -1,5 +1,5 @@
 // Trình vẽ mặt bằng 2D bằng SVG: tường, cửa, cửa sổ, cột, tên phòng; bắt điểm, thẳng góc, hoàn tác.
-import { uid, wallLen, wallDir, wallPieces, nearestWall, clampOpening, OPENING, bounds, projectOnWall } from './model.js';
+import { uid, wallLen, wallDir, wallPieces, nearestWall, clampOpening, OPENING, bounds, projectOnWall, resizeWallLength } from './model.js';
 import { esc } from '../util.js';
 
 const r2 = (v) => Math.round(v * 100) / 100;
@@ -236,6 +236,14 @@ export function createEditor(svg, { onChange, onSelect, onStatus }) {
       const f = find(sel);
       if (!f) return;
       commit(() => {
+        if (f.kind === 'wall' && Number.isFinite(props.lengthMm)) {
+          resizeWallLength(f.item, props.lengthMm / 1000);
+          delete props.lengthMm;
+          for (const o of plan.openings.filter((x) => x.wall === f.item.id)) {
+            const u = clampOpening(f.item, o.u, o.w);
+            if (u != null) o.u = r2(u);
+          }
+        }
         Object.assign(f.item, props);
         if (f.kind === 'op') { const w = plan.walls.find((x) => x.id === f.item.wall); const u = clampOpening(w, f.item.u, f.item.w); if (u != null) f.item.u = r2(u); }
       });
