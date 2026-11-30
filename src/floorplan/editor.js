@@ -26,7 +26,8 @@ export function createEditor(svg, { onChange, onSelect, onStatus }) {
     const q = p.matrixTransform(svg.getScreenCTM().inverse());
     return { x: q.x, z: q.y };
   }
-  const pxPerM = () => svg.clientWidth / view.w;
+  const pxPerM = () => (svg.clientWidth || 800) / view.w;
+  const hidden = () => !svg.clientWidth || !svg.clientHeight;
 
   // Bắt điểm: đầu mút tường, cột, lưới
   function snap(p, from) {
@@ -47,6 +48,7 @@ export function createEditor(svg, { onChange, onSelect, onStatus }) {
 
   function setView(v) { view = v; svg.setAttribute('viewBox', `${v.x} ${v.y} ${v.w} ${v.h}`); }
   function fit() {
+    if (hidden()) return;
     const b = bounds(plan), m = 3;
     const ar = (svg.clientHeight || 500) / (svg.clientWidth || 800);
     let w = Math.max(b.w + 2 * m, 8), h = Math.max(b.d + 2 * m, 6);
@@ -56,7 +58,7 @@ export function createEditor(svg, { onChange, onSelect, onStatus }) {
   }
 
   function draw() {
-    if (!plan) return;
+    if (!plan || hidden()) return;
     const v = view, k = 1 / pxPerM();
     let s = '';
     // lưới
@@ -197,7 +199,7 @@ export function createEditor(svg, { onChange, onSelect, onStatus }) {
     setView({ x: p.x - ((p.x - view.x) * w) / view.w, y: p.z - ((p.z - view.y) * h) / view.h, w, h });
     draw();
   }, { passive: false });
-  new ResizeObserver(() => { if (plan) { const ar = svg.clientHeight / svg.clientWidth; setView({ ...view, h: view.w * ar }); draw(); } }).observe(svg);
+  new ResizeObserver(() => { if (plan && !hidden()) { const ar = svg.clientHeight / svg.clientWidth; setView({ ...view, h: view.w * ar }); draw(); } }).observe(svg);
 
   const api = {
     labelText: () => '',

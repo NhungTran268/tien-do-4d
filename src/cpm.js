@@ -11,7 +11,8 @@ export function cpm(T) {
     }
     t.ef = t.es + t.dur;
   }
-  const end = T.length ? Math.max(...T.map((t) => t.ef)) : 0;
+  let end = 0;
+  for (const t of T) if (t.ef > end) end = t.ef;
   for (const t of T) t.lf = end;
   for (let i = T.length - 1; i >= 0; i--) {
     const t = T[i];

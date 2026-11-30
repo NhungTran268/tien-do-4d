@@ -4,6 +4,11 @@
 //  - ô có sàn: ô có ít nhất 3/4 góc có cột
 // Không cần thư viện ngoài. Toạ độ DXF: y hướng lên; trong phần mềm z = -y (trục A ở trên).
 
+import { arrMax, arrMin } from './util.js';
+
+// Nối mảng bằng vòng lặp: push(...a) tràn bộ nhớ gọi hàm khi a có hàng trăm nghìn phần tử
+const append = (dst, src) => { for (let i = 0; i < src.length; i++) dst.push(src[i]); };
+
 const AXIS_LAYER = /(axis|grid|truc|trục|tim|luoi|lưới|s-grid|a-grid)/i;
 const COL_LAYER = /(cot|cột|col|column|s-col)/i;
 
@@ -77,7 +82,7 @@ function geom(e, blocks, tf = { x: 0, y: 0, sx: 1, sy: 1, depth: 0 }) {
     if (closed && pts.length >= 3) {
       segs.push([...pts[pts.length - 1], ...pts[0], e.layer]);
       const px = pts.map((p) => p[0]), py = pts.map((p) => p[1]);
-      solids.push({ x0: Math.min(...px), x1: Math.max(...px), y0: Math.min(...py), y1: Math.max(...py), layer: e.layer });
+      solids.push({ x0: arrMin(px), x1: arrMax(px), y0: arrMin(py), y1: arrMax(py), layer: e.layer });
     }
   } else if (e.type === 'CIRCLE') {
     const [x, y] = T(get(e, 10), get(e, 20)), r = get(e, 40) * Math.abs(tf.sx);
@@ -89,12 +94,13 @@ function geom(e, blocks, tf = { x: 0, y: 0, sx: 1, sy: 1, depth: 0 }) {
       const [ix, iy] = T(get(e, 10), get(e, 20));
       const sub = { x: ix - b.bx * sx, y: iy - b.by * sy, sx, sy, depth: tf.depth + 1 };
       const inner = { segs: [], solids: [] };
-      for (const be of b.ents) { const g = geom(be, blocks, sub); inner.segs.push(...g.segs); inner.solids.push(...g.solids); }
+      for (const be of b.ents) { const g = geom(be, blocks, sub); append(inner.segs, g.segs); append(inner.solids, g.solids); }
       // Cả block nhỏ → coi là một cột
-      const xs = inner.segs.flatMap((s) => [s[0], s[2]]).concat(inner.solids.flatMap((s) => [s.x0, s.x1]));
-      const ys = inner.segs.flatMap((s) => [s[1], s[3]]).concat(inner.solids.flatMap((s) => [s.y0, s.y1]));
-      if (xs.length) solids.push({ x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys), layer: e.layer, block: true });
-      segs.push(...inner.segs.map((s) => [...s.slice(0, 4), e.layer]));
+      let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+      for (const s of inner.segs) { x0 = Math.min(x0, s[0], s[2]); x1 = Math.max(x1, s[0], s[2]); y0 = Math.min(y0, s[1], s[3]); y1 = Math.max(y1, s[1], s[3]); }
+      for (const s of inner.solids) { x0 = Math.min(x0, s.x0); x1 = Math.max(x1, s.x1); y0 = Math.min(y0, s.y0); y1 = Math.max(y1, s.y1); }
+      if (x0 < Infinity) solids.push({ x0, x1, y0, y1, layer: e.layer, block: true });
+      for (const s of inner.segs) segs.push([s[0], s[1], s[2], s[3], e.layer]);
     }
   }
   return { segs, solids };
@@ -108,14 +114,22 @@ const cluster = (vals, tol) => {
 
 // Chuyển DXF thành mặt bằng. Trả về { sx, sy, mask, report, lines } hoặc ném lỗi tiếng Việt.
 export function dxfToPlan(text, opts = {}) {
+  if (text.startsWith('AutoCAD Binary DXF')) throw new Error('Đây là DXF dạng nhị phân. Trong AutoCAD chọn Save As → DXF, bấm Tools → Options → chọn ASCII rồi lưu lại.');
+  if (!/\bSECTION\b/.test(text.slice(0, 5000)) && !/\bENTITIES\b/.test(text)) throw new Error('File không phải DXF hợp lệ.');
   const maxX = opts.maxX || 16, maxY = opts.maxY || 12;
   const { header, blocks, entities } = parseDxf(text);
   if (!entities.length) throw new Error('Không đọc được hình nào trong file. Hãy lưu bản vẽ dạng DXF (ASCII).');
   const segs = [], solids = [];
-  for (const e of entities) { const g = geom(e, blocks); segs.push(...g.segs); solids.push(...g.solids); }
+  for (const e of entities) { const g = geom(e, blocks); append(segs, g.segs); append(solids, g.solids); }
+  if (segs.length > 3e6) throw new Error('Bản vẽ quá lớn. Hãy xoá bớt hoặc chỉ giữ các lớp trục và cột (lệnh LAYISO trong AutoCAD) rồi lưu DXF lại.');
 
   // Đơn vị: $INSUNITS 4 = mm, 5 = cm, 6 = m; không có thì đoán theo độ lớn bản vẽ.
-  const ext = (() => { const xs = segs.flatMap((s) => [s[0], s[2]]), ys = segs.flatMap((s) => [s[1], s[3]]); return Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)); })();
+  const ext = (() => {
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    for (const s of segs) { x0 = Math.min(x0, s[0], s[2]); x1 = Math.max(x1, s[0], s[2]); y0 = Math.min(y0, s[1], s[3]); y1 = Math.max(y1, s[1], s[3]); }
+    for (const s of solids) { x0 = Math.min(x0, s.x0); x1 = Math.max(x1, s.x1); y0 = Math.min(y0, s.y0); y1 = Math.max(y1, s.y1); }
+    return x0 < Infinity ? Math.max(x1 - x0, y1 - y0) : 0;
+  })();
   const u = +header.$INSUNITS;
   let k = u === 4 ? 0.001 : u === 5 ? 0.01 : u === 6 ? 1 : ext > 1000 ? 0.001 : 1;
   const unitName = k === 0.001 ? 'mm' : k === 0.01 ? 'cm' : 'm';
@@ -126,7 +140,8 @@ export function dxfToPlan(text, opts = {}) {
     .filter((s) => (s.vert || s.hor) && s.len >= 3);
   const named = ax.filter((s) => AXIS_LAYER.test(s.layer));
   let src = named.length >= 4 ? named : ax;
-  const maxLen = Math.max(0, ...src.map((s) => s.len));
+  let maxLen = 0;
+  for (const s of src) if (s.len > maxLen) maxLen = s.len;
   src = src.filter((s) => s.len >= maxLen * (named.length >= 4 ? 0.3 : 0.6));
   const tol = 0.15;
   let xs = cluster(src.filter((s) => s.vert).map((s) => (s.x1 + s.x2) / 2), tol).map((c) => c.v);
@@ -158,7 +173,7 @@ export function dxfToPlan(text, opts = {}) {
   const sy = ys.slice(1).map((v, i) => r2(ys[i] - v));
 
   // Cột gắn vào giao điểm trục gần nhất
-  const snap = Math.min(1, Math.min(...sx, ...sy) * 0.25);
+  const snap = Math.min(1, Math.min(arrMin(sx), arrMin(sy)) * 0.25);
   const has = new Set();
   let matched = 0;
   for (const c of cols) {

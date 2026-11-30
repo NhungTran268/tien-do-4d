@@ -2,7 +2,7 @@ import { structQty, archQty, estimate, DEFAULT_ASSUME, DEFAULT_PRICES, GROUPS } 
 import { normalizeParams } from '../layout.js';
 import { DEFAULT_PARAMS } from '../project.js';
 import { samplePlan, sanitize } from '../floorplan/model.js';
-import { esc } from '../util.js';
+import { esc, installErrorReporter } from '../util.js';
 
 const $ = (id) => document.getElementById(id);
 const SKEY = 'skyline.qto.settings', HANDOFF = 'skyline.qto.handoff';
@@ -17,6 +17,12 @@ const st = {
   vat: saved.vat ?? 10,
   est: null, items: [], meta: {},
 };
+// Bỏ giá trị hỏng đã lưu từ trước
+for (const [k, v] of Object.entries(st.assume)) if (k !== 'steel' && !(Number.isFinite(+v) && +v > 0)) st.assume[k] = DEFAULT_ASSUME[k];
+for (const [k, v] of Object.entries(st.assume.steel)) if (!(Number.isFinite(+v) && +v >= 0)) st.assume.steel[k] = DEFAULT_ASSUME.steel[k];
+for (const [k, v] of Object.entries(st.prices)) if (!(Number.isFinite(+v) && +v >= 0)) st.prices[k] = DEFAULT_PRICES[k] ?? 0;
+if (!(st.contingency >= 0 && st.contingency <= 50)) st.contingency = 5;
+if (!(st.vat >= 0 && st.vat <= 20)) st.vat = 10;
 const persist = () => write(SKEY, { prices: st.prices, assume: st.assume, contingency: st.contingency, vat: st.vat });
 const vnd = (v) => Math.round(v).toLocaleString('vi-VN');
 const n2 = (v) => (Math.round(v * 100) / 100).toLocaleString('vi-VN');
@@ -39,6 +45,7 @@ function loadSources() {
     sources[k] = Object.fromEntries(arr.map(([v, , d]) => [v, d]));
     $('src' + k).innerHTML = arr.map(([v, t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join('');
   }
+installErrorReporter(toast);
   if (hand) { $(hand.kind === 'struct' ? 'srcS' : 'srcA').value = 'hand'; if (hand.kind === 'arch') $('srcS').value = 'none'; localStorage.removeItem(HANDOFF); }
 }
 
@@ -50,7 +57,7 @@ function compute() {
   if (sP) {
     const P = normalizeParams({ ...DEFAULT_PARAMS, ...sP });
     const s = structQty(P, st.assume);
-    items.push(...s.items);
+    for (const it of s.items) items.push(it);
     meta.floorArea = s.meta.floorArea;
     meta.concrete = s.meta.concrete;
     names.push('Kết cấu: ' + $('srcS').selectedOptions[0].text);
@@ -61,7 +68,7 @@ function compute() {
     try { plan = sanitize(aP); } catch { plan = null; }
     if (plan) {
       const a = archQty(plan);
-      items.push(...a.items);
+      for (const it of a.items) items.push(it);
       if (!meta.floorArea) meta.floorArea = a.meta.floorArea;
       names.push('Kiến trúc: ' + $('srcA').selectedOptions[0].text);
     }
@@ -111,8 +118,8 @@ function renderAssume() {
     SF.map(([k, l]) => `<label>${l}<input type="number" data-s="${k}" value="${st.assume.steel[k]}" min="0" step="5"></label>`).join('');
 }
 $('assume').addEventListener('change', (e) => {
-  const v = +e.target.value;
-  if (!(v >= 0) || !Number.isFinite(v)) return;
+  const v = +e.target.value, min = +e.target.min || 0;
+  if (!Number.isFinite(v) || v < min) { toast('Giá trị phải từ ' + min + ' trở lên'); renderAssume(); return; }
   if (e.target.dataset.a) st.assume[e.target.dataset.a] = v;
   if (e.target.dataset.s) st.assume.steel[e.target.dataset.s] = v;
   persist();
@@ -124,9 +131,9 @@ $('resetP').addEventListener('click', () => { st.prices = { ...DEFAULT_PRICES };
 /* ---------- sự kiện bảng ---------- */
 $('qt').addEventListener('change', (e) => {
   const t = e.target;
-  if (t.classList.contains('price')) { const v = +t.value; if (v >= 0) { st.prices[t.dataset.code] = v; persist(); compute(); } }
-  if (t.id === 'cont') { const v = +t.value; if (v >= 0 && v <= 50) { st.contingency = v; persist(); compute(); } }
-  if (t.id === 'vat') { const v = +t.value; if (v >= 0 && v <= 20) { st.vat = v; persist(); compute(); } }
+  if (t.classList.contains('price')) { const v = +t.value; if (Number.isFinite(v) && v >= 0) { st.prices[t.dataset.code] = v; persist(); compute(); } else { toast('Đơn giá không được âm'); render(); } }
+  if (t.id === 'cont') { const v = +t.value; if (v >= 0 && v <= 50) { st.contingency = v; persist(); compute(); } else { toast('Dự phòng từ 0 đến 50 %'); render(); } }
+  if (t.id === 'vat') { const v = +t.value; if (v >= 0 && v <= 20) { st.vat = v; persist(); compute(); } else { toast('Thuế từ 0 đến 20 %'); render(); } }
 });
 $('qt').addEventListener('click', (e) => {
   const b = e.target.closest('.nm');

@@ -3,7 +3,7 @@ import * as V from './view3d.js';
 import { planToDxf } from './dxfOut.js';
 import { emptyPlan, samplePlan, sanitize, FORMAT } from './model.js';
 import { dxfToPlan } from '../dxf.js';
-import { esc } from '../util.js';
+import { esc, installErrorReporter } from '../util.js';
 
 const $ = (id) => document.getElementById(id);
 const KEY = 'skyline.matbang', LAST = 'skyline.matbang.last', HANDOFF = 'skyline.handoff';
@@ -16,6 +16,7 @@ function toast(msg) {
   clearTimeout(toast.h);
   toast.h = setTimeout(() => (t.style.opacity = 0), 2600);
 }
+installErrorReporter(toast);
 const store = {
   all() { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { return {}; } },
   put(p) { try { const a = store.all(); a[p.name] = { ...p, savedAt: new Date().toISOString() }; localStorage.setItem(KEY, JSON.stringify(a)); localStorage.setItem(LAST, p.name); return true; } catch { return false; } },
@@ -128,17 +129,20 @@ $('importBtn').addEventListener('click', () => $('importFile').click());
 $('importFile').addEventListener('change', async (e) => {
   const f = e.target.files[0];
   if (!f) return;
-  try { loadPlan(sanitize(JSON.parse(await f.text())), 'Đã nhập, bấm Lưu để giữ lại'); } catch (err) { toast(err.message || 'File không đọc được'); }
+  let d = null;
+  try { d = JSON.parse(await f.text()); } catch { toast('File không phải mặt bằng Skyline 4D. Hãy chọn file .matbang.json đã xuất từ ứng dụng này.'); }
+  if (d) { try { loadPlan(sanitize(d), 'Đã nhập, bấm Lưu để giữ lại'); } catch (err) { toast(err.message || 'File không đọc được'); } }
   e.target.value = '';
 });
 $('toSchedule').addEventListener('click', () => {
   const p = ed.getPlan();
+  if (!p.walls.length && p.cols.length < 4) { toast('Chưa đủ để lập tiến độ: hãy vẽ tường và đặt cột ở các góc lưới.'); return; }
   try {
     const r = dxfToPlan(planToDxf(p));
     localStorage.setItem(HANDOFF, JSON.stringify({ from: 'mat-bang', name: p.name, floors: Math.max(3, p.floors), fh: p.wallH + 0.2, sx: r.sx, sy: r.sy, mask: r.mask, at: Date.now() }));
     location.href = '/tien-do-4d/#nhap-mat-bang';
   } catch (err) {
-    toast('Chưa đủ để lập tiến độ: hãy đặt cột ở các góc lưới. ' + (err.message || ''));
+    toast('Chưa nhận ra lưới cột. Hãy đặt cột ở các giao điểm lưới (tối thiểu 2 × 2 cột) rồi thử lại.');
   }
 });
 

@@ -90,3 +90,4 @@ input[type=date]{font:inherit;font-size:16px;height:40px;padding:0 8px;border:1p
 .pe-dxf{border-color:var(--ink)}.pe-dxfmsg.bad{color:var(--red);font-weight:700}
 .appnav{display:flex;gap:16px;font-weight:600;font-size:14px;margin-right:auto;padding-left:16px;border-left:2px solid var(--line)}.appnav a{color:inherit;text-decoration:none;padding:8px 0}.appnav a:hover{color:var(--red)}
 @media(max-width:700px){.appnav{display:none}}
+.pe-svg line,.pe-svg path,.pe-svg image,.pe-svg circle,.pe-svg text{pointer-events:none}

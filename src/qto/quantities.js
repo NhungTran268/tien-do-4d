@@ -126,8 +126,8 @@ export function archQty(plan) {
   add('cua_di', 'Cửa đi (khung + cánh)', 'm²', nF * doors.reduce((s, o) => s + o.w * o.h, 0), `${nF} tầng × ${doors.length} cửa`);
   add('cua_so', 'Cửa sổ (khung + kính)', 'm²', nF * wins.reduce((s, o) => s + o.w * o.h, 0), `${nF} tầng × ${wins.length} cửa sổ`);
   const b = bounds(plan);
-  add('lat', 'Lát nền gạch (theo khung bao)', 'm²', nF * b.w * b.d, `${nF} × ${fmt(b.w)} × ${fmt(b.d)} m (gần đúng, chưa trừ diện tích tường)`);
-  return { items, meta: { floorArea: nF * b.w * b.d, floors: nF } };
+  if (!b.empty) add('lat', 'Lát nền gạch (theo khung bao)', 'm²', nF * b.w * b.d, `${nF} × ${fmt(b.w)} × ${fmt(b.d)} m (gần đúng, chưa trừ diện tích tường)`);
+  return { items, meta: { floorArea: b.empty ? 0 : nF * b.w * b.d, floors: nF } };
 }
 
 export function estimate(items, prices, { contingency = 5, vat = 10 } = {}) {

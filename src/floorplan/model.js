@@ -1,6 +1,8 @@
 // Mô hình mặt bằng kiến trúc: tường, cửa đi, cửa sổ, cột, tên phòng.
 // Toạ độ mét trên mặt bằng: x sang phải, z xuống dưới (phía mặt tiền).
 
+import { arrMax, arrMin } from '../util.js';
+
 export const FORMAT = 'skyline4d-matbang';
 
 export function emptyPlan() {
@@ -64,8 +66,8 @@ export function bounds(plan) {
   for (const w of plan.walls) xs.push(w.x1, w.x2), zs.push(w.z1, w.z2);
   for (const c of plan.cols) xs.push(c.x), zs.push(c.z);
   for (const l of plan.labels) xs.push(l.x), zs.push(l.z);
-  if (!xs.length) return { x0: 0, x1: 10, z0: 0, z1: 10, w: 10, d: 10 };
-  const x0 = Math.min(...xs), x1 = Math.max(...xs), z0 = Math.min(...zs), z1 = Math.max(...zs);
+  if (!xs.length) return { x0: 0, x1: 10, z0: 0, z1: 10, w: 10, d: 10, empty: true };
+  const x0 = arrMin(xs), x1 = arrMax(xs), z0 = arrMin(zs), z1 = arrMax(zs);
   return { x0, x1, z0, z1, w: x1 - x0, d: z1 - z0 };
 }
 

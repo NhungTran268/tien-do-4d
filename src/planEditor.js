@@ -1,6 +1,6 @@
 // Trình vẽ mặt bằng: lưới trục, ô sàn, lõi thang, kéo thả cẩu tháp & vận thăng, ảnh nền để đồ.
 import { layout, presetMask, resizeMask, LIM } from './layout.js';
-import { esc } from './util.js';
+import { esc, arrMax } from './util.js';
 import { dxfToPlan } from './dxf.js';
 
 const AX = (j) => String.fromCharCode(65 + j);
@@ -62,7 +62,7 @@ export function createPlanEditor(root, { getParams, onChange }) {
     $('.pe-cover').textContent = L.uncovered.length ? `${L.uncovered.length}/${L.cells} ô sàn ngoài tầm với cẩu (tô đỏ). Kéo cẩu lại gần hoặc tăng tầm với.` : `Hai cẩu phủ hết ${L.cells}/${L.cells} ô sàn.`;
     $('.pe-cover').classList.toggle('bad', L.uncovered.length > 0);
 
-    const m = 9, ex = Math.max(...[e.tc1, e.tc2, e.hoist].map((p) => Math.abs(p.x))) + 4, ez = Math.max(...[e.tc1, e.tc2, e.hoist].map((p) => Math.abs(p.z))) + 4;
+    const m = 9, ex = arrMax([e.tc1, e.tc2, e.hoist].map((p) => Math.abs(p.x))) + 4, ez = arrMax([e.tc1, e.tc2, e.hoist].map((p) => Math.abs(p.z))) + 4;
     const hw = Math.max(W / 2 + m, ex), hd = Math.max(D / 2 + m, ez);
     svg.setAttribute('viewBox', `${-hw} ${-hd} ${2 * hw} ${2 * hd + 3}`);
     const unc = new Set(L.uncovered.map(([i, j]) => i + ',' + j));
@@ -195,7 +195,10 @@ export function createPlanEditor(root, { getParams, onChange }) {
       ev.target.value = '';
       return;
     }
+    msg.textContent = 'Đang đọc bản vẽ ' + f.name + '…';
+    await new Promise((res) => setTimeout(res, 30));
     try {
+      if (f.size > 150 * 1024 * 1024) throw new Error('File lớn hơn 150 MB. Hãy chỉ giữ các lớp trục và cột rồi lưu DXF lại.');
       const r = dxfToPlan(await f.text(), { maxX: LIM.nx[1], maxY: LIM.ny[1] });
       dxfLines = r.lines.map(([a, b, c, d]) => `M${a.toFixed(2)} ${b.toFixed(2)}L${c.toFixed(2)} ${d.toFixed(2)}`).join('');
       const P = getParams();

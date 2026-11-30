@@ -1,5 +1,5 @@
 // Biểu đồ Gantt và biểu đồ nhân lực, vẽ bằng SVG.
-import { fmt, esc } from './util.js';
+import { fmt, esc, arrMax } from './util.js';
 
 export const RH = 22;
 export const HD = 30;
@@ -48,7 +48,7 @@ export function drawHist(svg, res, end, limit, day, refSvg) {
   const h = svg.clientHeight;
   if (!w || !res.length) return;
   const nw = nameW(refSvg);
-  const mx = Math.max(limit, ...res) * 1.15;
+  const mx = arrMax(res, limit) * 1.15;
   const bw = (w - nw - 10) / end;
   const Y = (v) => h - 18 - (v / mx) * (h - 28);
   const XX = (d) => nw + (d * (w - nw - 10)) / end;
@@ -57,7 +57,7 @@ export function drawHist(svg, res, end, limit, day, refSvg) {
   res.forEach((v, d) => {
     s += `<rect x="${XX(d)}" y="${Y(v)}" width="${Math.max(1, bw - 0.5)}" height="${h - 18 - Y(v)}" fill="${v > limit ? '#e4002b' : 'var(--bar)'}"/>`;
   });
-  s += `<text x="6" y="${Y(0)}" font-size="12" fill="var(--mut)">Đỉnh ${Math.max(...res)} người</text>`;
+  s += `<text x="6" y="${Y(0)}" font-size="12" fill="var(--mut)">Đỉnh ${arrMax(res, 0)} người</text>`;
   const xd = XX(day);
   const today = res[Math.min(end - 1, Math.floor(day))] || 0;
   s += `<line x1="${xd}" x2="${xd}" y1="0" y2="${h - 18}" stroke="var(--ink)"/>`;

@@ -45,7 +45,8 @@ export function lastProject() {
 // Kiểm tra file nhập vào, chỉ nhận các thông số đã biết và trong giới hạn.
 const LIMITS = { floors: [3, 30], base: [0, 2], bx: [1, 16], by: [1, 12], cyc: [4, 14], limit: [20, 200] };
 export function parseProject(text) {
-  const d = JSON.parse(text);
+  let d;
+  try { d = JSON.parse(text); } catch { throw new Error('File không phải dự án Skyline 4D. Hãy chọn file .skyline4d.json đã xuất từ ứng dụng; bản vẽ DXF thì nhập ở mục Mặt bằng công trình.'); }
   if (!d || !(d.format === FORMAT || OLD_FORMATS.includes(d.format)) || !d.params) throw new Error('File không phải dự án Skyline 4D');
   const p = { ...DEFAULT_PARAMS };
   for (const [k, [lo, hi]] of Object.entries(LIMITS)) {

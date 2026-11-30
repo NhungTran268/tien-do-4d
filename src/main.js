@@ -2,7 +2,7 @@ import { buildTasks } from './wbs.js';
 import { cpm } from './cpm.js';
 import * as V from './scene3d.js';
 import { drawGantt, drawHist, hitGantt } from './gantt.js';
-import { fmt, esc } from './util.js';
+import { fmt, esc, arrMax, installErrorReporter } from './util.js';
 import * as PR from './project.js';
 import { normalizeParams, layout } from './layout.js';
 import { createPlanEditor } from './planEditor.js';
@@ -18,6 +18,7 @@ function toast(msg) {
   clearTimeout(toast.h);
   toast.h = setTimeout(() => (t.style.opacity = 0), 2200);
 }
+installErrorReporter(toast);
 
 /* ---------- thông số <-> giao diện ---------- */
 function paramsToUI() {
@@ -51,7 +52,7 @@ function rebuild() {
   setDay(Math.min(st.day, st.end));
 }
 function kpis() {
-  const pk = Math.max(...st.res), over = st.res.filter((v) => v > st.P.limit).length, nc = st.T.filter((t) => t.crit).length;
+  const pk = arrMax(st.res, 0), over = st.res.filter((v) => v > st.P.limit).length, nc = st.T.filter((t) => t.crit).length;
   $('kpi').innerHTML =
     `<div><b>${st.end} ngày</b><span>Tổng thời gian</span></div>` +
     `<div><b>${fmt(st.P.start, st.end)}</b><span>Dự kiến hoàn thành</span></div>` +

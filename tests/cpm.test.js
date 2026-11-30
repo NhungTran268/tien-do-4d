@@ -141,3 +141,20 @@ test('Khối lượng kiến trúc: tường trừ ô cửa, dự toán cộng �
   const e = estimate(items, DEFAULT_PRICES, { contingency: 10, vat: 0 });
   assert.ok(Math.abs(e.total - e.direct * 1.1) < 1e-6);
 });
+
+test('DXF lớn (≈ 600 nghìn nét) không tràn bộ nhớ gọi hàm', () => {
+  const out = ['0', 'SECTION', '2', 'HEADER', '9', '$INSUNITS', '70', '4', '0', 'ENDSEC', '0', 'SECTION', '2', 'ENTITIES'];
+  const line = (l, x1, y1, x2, y2) => out.push('0', 'LINE', '8', l, '10', x1, '20', y1, '11', x2, '21', y2);
+  for (const x of [0, 8000, 16000, 24000]) line('A-GRID', x, -2000, x, 18000);
+  for (const y of [0, 8000, 16000]) line('A-GRID', -2000, y, 26000, y);
+  for (let i = 0; i < 600000; i++) line('FURN', (i * 7) % 24000, (i * 13) % 16000, ((i * 7) % 24000) + 300, ((i * 13) % 16000) + 200);
+  out.push('0', 'ENDSEC', '0', 'EOF');
+  const r = dxfToPlan(out.join('\n'));
+  assert.deepEqual(r.sx, [8, 8, 8]);
+  assert.deepEqual(r.sy, [8, 8]);
+});
+
+test('File không phải DXF báo lỗi tiếng Việt, không treo', () => {
+  assert.throws(() => dxfToPlan('AutoCAD Binary DXF\r\n\x1a\x00'), /nhị phân/);
+  assert.throws(() => dxfToPlan('xin chao'), /DXF/);
+});
