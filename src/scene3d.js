@@ -116,7 +116,7 @@ function banner(txt,w,h){
 export function build(_P,_T,_K){
  P=_P;T=_T;K=_K;
  if(G){S.remove(G);G.traverse(o=>{o.geometry&&o.geometry.dispose();if(o.isSprite||(o.material&&o.material.isMeshBasicMaterial)){o.material.map&&o.material.map.dispose();o.material.dispose()}})}
- G=new THREE.Group();S.add(G);objs=[];spin=[];
+ G=new THREE.Group();S.add(G);objs=[];spin=[];fxDim=null;
  const L=layout(P),{gx,gz,on,runs,core,equip}=L,nx=L.nx,ny=L.ny;
  const archW=(P.arch&&P.arch.walls)||[];
  const B=P.base,W=L.W,D=L.D,H=P.floors*P.fh,depth=B?B*P.bh+1:1.5;
@@ -278,6 +278,8 @@ export function update(day,cut){
  for(const ob of objs){
   const u=ob.userData,k=T[u.t];
   if(u.fl>cut||!fxShow(u)){ob.visible=false;continue}
+  if(u.y0===undefined)u.y0=ob.position.y;
+  if(u.kind!=='climb'&&u.kind!=='gond')ob.position.y=u.y0+fxLift(u.fl);
   if(u.kind=='span'){ob.visible=day>=u.s&&day<u.e;continue}
   if(u.kind=='show'){ob.visible=day>=u.s&&(u.e==null||day<u.e);continue}
   if(u.kind=='dig'){const p=(day-k.es)/k.dur;ob.visible=p<1;ob.scale.y=Math.max(.001,Math.min(1,1-p));continue}
@@ -291,7 +293,7 @@ export function update(day,cut){
   if(u.grow)ob.scale.y=act?Math.max(.05,Math.min(1,(day-k.es)/k.dur)):1;
  }
  const pr=pours.find(p=>day>=p.s&&day<p.e),u=pump.userData;
- const on=!!pr&&(pr.y<=P.fh*(cut+1))&&fx.mode!=='only'&&fx.mode!=='plan';pump.visible=u.b1.visible=u.b2.visible=u.hose.visible=on;
+ const on=!!pr&&(pr.y<=P.fh*(cut+1))&&fx.mode!=='only'&&fx.mode!=='plan'&&fx.mode!=='split';pump.visible=u.b1.visible=u.b2.visible=u.hose.visible=on;
  if(on){const base=new THREE.Vector3(u.x,3,u.z-2),tgt=new THREE.Vector3(u.tx,pr.y+2.5,u.tz),el=new THREE.Vector3(u.x,Math.max(pr.y+9,10),dims.D/2+7);
   u.b1.position.copy(base);u.b1.lookAt(el);u.b1.scale.z=base.distanceTo(el);u.b2.position.copy(el);u.b2.lookAt(tgt);u.b2.scale.z=el.distanceTo(tgt);u.hose.position.copy(tgt);u.hose.scale.y=2.3}
 }
@@ -311,12 +313,38 @@ function fxShow(u) {
   if (fx.mode === 'off') return true;
   if (fx.hidden.has(u.fl)) return false;
   if (fx.mode === 'only') return u.deck ? u.fl === fx.sel - 1 : u.fl === fx.sel;
+  if (fx.mode === 'split') return !CRANES.has(u.kind) && u.fl !== -99;
   if (fx.mode === 'plan') {
     if (CRANES.has(u.kind)) return false;
     if (u.fl === -99) return true;
     return u.fl < fx.sel || (u.fl === fx.sel && !u.deck);
   }
   return true;
+}
+// Tách tầng: mỗi tầng được nâng thêm một khoảng hở để nhìn rõ từng tầng
+function fxLift(fl) {
+  if (fx.mode !== 'split' || fl === -99 || fl == null || !P) return 0;
+  return (fl + P.base) * Math.max(P.fh, 3) * 0.9;
+}
+// Đường kích thước tổng của tầng đang chọn (rộng × sâu), đặt sát mép sàn
+let fxDim = null;
+function fxDims(z) {
+  if (fxDim) { G.remove(fxDim); fxDim.traverse((o) => { o.geometry && o.geometry.dispose(); o.material && o.material.map && o.material.map.dispose(); }); fxDim = null; }
+  if (!z || fx.mode === 'off' || fx.mode === 'all' || fx.hidden.has(fx.sel)) return;
+  const { W, D } = dims, y = z.y0 + fxLift(fx.sel) + 0.05, o = 2.2, t = 0.6;
+  const pts = [
+    [-W / 2, y, D / 2 + o, W / 2, y, D / 2 + o], [-W / 2, y, D / 2 + o - t, -W / 2, y, D / 2 + o + t], [W / 2, y, D / 2 + o - t, W / 2, y, D / 2 + o + t],
+    [W / 2 + o, y, -D / 2, W / 2 + o, y, D / 2], [W / 2 + o - t, y, -D / 2, W / 2 + o + t, y, -D / 2], [W / 2 + o - t, y, D / 2, W / 2 + o + t, y, D / 2],
+  ];
+  const g = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(pts.flat(), 3));
+  fxDim = new THREE.Group();
+  const ln = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0xe4002b, depthTest: false }));
+  ln.renderOrder = 10; fxDim.add(ln);
+  const m = (v) => (Math.round(v * 100) / 100).toLocaleString('vi-VN') + ' m';
+  const a = label(m(W), 1.4), b = label(m(D), 1.4);
+  a.position.set(0, y + 0.9, D / 2 + o); b.position.set(W / 2 + o, y + 0.9, 0);
+  for (const s of [a, b]) { s.material.depthTest = false; s.renderOrder = 11; fxDim.add(s); }
+  G.add(fxDim);
 }
 // Danh sách tầng: [{ fl, name, y0, y1 }] từ hầm sâu nhất tới tầng trên cùng
 export function floors() {
@@ -330,9 +358,10 @@ function fxPlace() {
   if (!fxBox) return;
   const z = floors().find((x) => x.fl === fx.sel);
   fxBox.visible = fx.mode !== 'off' && !!z && !fx.hidden.has(fx.sel);
+  fxDims(z);
   if (!z) return;
   fxBox.scale.set(dims.W + 1.2, z.y1 - z.y0, dims.D + 1.2);
-  fxBox.position.set(0, (z.y0 + z.y1) / 2, 0);
+  fxBox.position.set(0, (z.y0 + z.y1) / 2 + fxLift(fx.sel), 0);
 }
 // Đặt trạng thái xem tầng; { mode, sel, hidden:Set, focus }
 export function setExplorer(o = {}) {
@@ -348,14 +377,15 @@ export function setExplorer(o = {}) {
 // Camera tới tầng đang chọn: giữ hướng nhìn, đặt tâm vào giữa tầng; chế độ mặt bằng thì nhìn thẳng xuống
 // padLeft: số điểm ảnh bị bảng điều khiển che bên trái, dịch công trình sang phải cho khỏi bị che
 export function focusFloor(padLeft = fx.padLeft || 0) {
-  const z = floors().find((x) => x.fl === fx.sel);
-  if (!z) return;
+  const z0 = floors().find((x) => x.fl === fx.sel);
+  if (!z0) return;
+  const lift = fxLift(fx.sel), z = { ...z0, y0: z0.y0 + lift, y1: z0.y1 + lift };
   const R0 = Math.max(dims.W, dims.D);
   const vw = R.domElement.clientWidth || 800;
   const pad = vw > 700 ? padLeft : 0;
   const shiftAt = (dist) => (pad / 2 / vw) * 2 * dist * Math.tan((cam.fov * Math.PI) / 360) * cam.aspect;
   if (fx.mode === 'plan') {
-    const h = R0 * 1.7 + 10, sx = shiftAt(h);
+    const h = R0 * 2 + 12, sx = shiftAt(h);
     cam.position.set(-sx, z.y0 + h, 0.01);
     ctl.target.set(-sx, z.y0, 0);
   } else {
@@ -363,7 +393,7 @@ export function focusFloor(padLeft = fx.padLeft || 0) {
     if (dir.length() < 1e-3) dir.set(-0.5, 0.6, 0.8);
     dir.normalize();
     if (dir.y < 0.25) { dir.y = 0.25; dir.normalize(); }
-    const dist = R0 * 1.7 + 16;
+    const dist = (R0 * 1.9 + 18) * (fx.mode === 'split' ? 1.35 : 1);
     const right = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), dir).normalize();
     const tgt = new THREE.Vector3(0, (z.y0 + z.y1) / 2, 0).addScaledVector(right, -shiftAt(dist));
     ctl.target.copy(tgt);

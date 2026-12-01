@@ -201,9 +201,9 @@ Nguồn chính là `docs/YEU-CAU.md`; phần này chỉ tóm tắt.
 1. ✅ Gộp một công trình dùng chung (v0.11). Xuất file và Khôi phục bản lưu giữ cả mặt bằng (v0.11.1).
 2. ✅ Dựng mặt bằng (v0.12, đã lên web chính): DXF thành tường theo tim (ghép 2 nét mặt tường), gõ chiều dài mm, tự nhận phòng và diện tích, vẽ riêng từng tầng. Đã gộp vào `main`. Ghi chú chi tiết ở `docs/YEU-CAU.md`, mục "Ghi chú mục 2".
 3. ✅ Dự toán (v0.13, đã lên web chính): dòng tự nhập, đơn giá riêng từng công trình, thông tin công trình, In / Lưu PDF, dòng tiền theo tiến độ; sửa dự toán nhà phố quá cao. Ghi chú ở `docs/YEU-CAU.md`, mục "Ghi chú mục 3".
-4. Đổi thẻ "Đối tượng 3D" thành "Nội thất 3D", hoặc gộp tạm cho đúng thực tế.
+4. ✅ Thẻ trang chủ đã đổi thành "Nhà 3D và nội thất từ mặt bằng" (v0.17).
 5. ✅ Quản trị (Admin).
-6. 🔄 Floor Explorer (#27): GĐ1 xong (v0.14) trong `src/scene3d.js` (`floors`, `setExplorer`, `focusFloor`; vật thể có `userData.fl` = -b cho hầm b, 0..n-1 cho tầng 1..n, `deck` cho dầm/sàn trần) và `src/main.js` (bảng `#fx`). Chỉ đổi hiển thị, không ghi dữ liệu. GĐ2–3 (tách tầng, kích thước, bảng cấu kiện, mặt cắt) theo đặc tả trong bảng Google Sheets.
+6. 🔄 Floor Explorer (#27): GĐ1 xong (v0.14) trong `src/scene3d.js` (`floors`, `setExplorer`, `focusFloor`; vật thể có `userData.fl` = -b cho hầm b, 0..n-1 cho tầng 1..n, `deck` cho dầm/sàn trần) và `src/main.js` (bảng `#fx`). Chỉ đổi hiển thị, không ghi dữ liệu. GĐ2 xong (v0.17): chế độ **Tách tầng** (`fxLift` nâng mỗi tầng một khoảng, ẩn cẩu, vận thăng, mặt bằng công trường), đường kích thước đỏ cho tầng đang chọn (`fxDims`), thẻ thông tin + bảng cấu kiện tầng (`#fxInfo` trong `src/main.js`, số liệu từ `floorQty` trong `src/qto/quantities.js`, cùng giả định với Dự toán, có test `tests/floorqty.test.js`). GĐ3 (mặt cắt) chưa làm.
 7. 🔄 Nội thất 3D (#19, #31): mức 1 xong (v0.15) trong Dựng mặt bằng: `src/floorplan/furniture.js` (thư viện, gợi ý theo tên phòng), vẽ 2D trong `editor.js`, 3D trong `view3d.js` (`cutAbove`, `eyeView`), dự toán nhóm "Nội thất" (xe máy, ô tô không tính). Mức 2–3 chưa làm.
 
 **Đang chờ chủ dự án**

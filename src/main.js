@@ -9,6 +9,7 @@ import { normalizeParams, layout } from './layout.js';
 import { createPlanEditor } from './planEditor.js';
 import { record, pickType, drawBand } from './recorder.js';
 import { mountBar, watchProject } from './projectBar.js';
+import { floorQty, defaultAssume } from './qto/quantities.js';
 
 const $ = (id) => document.getElementById(id);
 const IDS = ['floors', 'base', 'cyc', 'limit'];
@@ -293,8 +294,35 @@ function fxRender() {
     const [txt, cls] = fxStatus(z.fl), shown = !fxs.hidden.has(z.fl);
     return `<li class="${cls}"><button class="fl" data-fl="${z.fl}" aria-pressed="${z.fl === fxs.sel}"><span>${z.name} <small>${z.y0 >= 0 ? '+' : ''}${(Math.round(z.y0 * 10) / 10).toLocaleString('vi-VN')} m</small></span><small>${txt}</small></button><button class="eye" data-eye="${z.fl}" aria-pressed="${shown}" aria-label="${shown ? 'Ẩn' : 'Hiện'} ${z.name}" title="${shown ? 'Ẩn tầng' : 'Hiện tầng'}">👁</button></li>`;
   }).join('');
-  if ($('fxList').innerHTML !== html) $('fxList').innerHTML = html;
+  if ($('fxList').innerHTML !== html) {
+    $('fxList').innerHTML = html;
+    const cur = $('fxList').querySelector('.fl[aria-pressed=true]');
+    const ul = $('fxList'), li = cur && cur.parentElement;
+    if (li && (li.offsetTop < ul.scrollTop || li.offsetTop + li.offsetHeight > ul.scrollTop + ul.clientHeight)) ul.scrollTop = li.offsetTop - ul.clientHeight / 2;
+  }
+  fxInfo();
   for (const b of document.querySelectorAll('.fx-mode button')) b.setAttribute('aria-pressed', b.dataset.m === fxs.mode);
+}
+// Thông tin và bảng cấu kiện của tầng đang chọn (giả định lấy từ Dự toán của công trình nếu đã có)
+const n1 = (v, d = 2) => (Math.round(v * 10 ** d) / 10 ** d).toLocaleString('vi-VN');
+function fxInfo() {
+  const z = V.floors().find((x) => x.fl === fxs.sel);
+  if (!z) { $('fxInfo').innerHTML = ''; return; }
+  const p = curId && PR.getById(curId), A0 = defaultAssume(st.P), qa = p && p.qto && p.qto.assume;
+  const A = qa ? { ...A0, ...qa, steel: { ...A0.steel, ...(qa.steel || {}) } } : A0;
+  const q = floorQty(st.P, A, z.fl), K = st.K, T = st.T;
+  const ids = (z.fl < 0 ? [K.bas[-z.fl]] : [K.col[z.fl], K.slab[z.fl], K.env[z.fl]]).filter((i) => i != null).map((i) => T[i]);
+  const when = ids.length ? `${fmt(st.P.start, ids[0].es)} → ${fmt(st.P.start, ids[ids.length - 1].ef - 1)}` : '';
+  const [txt] = fxStatus(z.fl);
+  const rows = q.rows.map((r) => `<tr><td>${esc(r.name)}<small>${esc(r.note)}</small></td><td class="num">${n1(r.qty)} ${esc(r.unit)}</td></tr>`).join('');
+  const html = `<h3>${esc(z.name)}</h3>
+<dl><dt>Cao độ sàn</dt><dd>${z.y0 >= 0 ? '+' : ''}${n1(z.y0)} m</dd><dt>Chiều cao tầng</dt><dd>${n1(q.h)} m</dd>
+<dt>Kích thước</dt><dd>${n1(q.W)} × ${n1(q.D)} m</dd><dt>Diện tích sàn</dt><dd>${n1(q.area, 1)} m²</dd>
+${when ? `<dt>Thi công</dt><dd>${when}</dd>` : ''}${txt ? `<dt>Ngày đang xem</dt><dd>${esc(txt)}</dd>` : ''}</dl>
+<table><caption>Cấu kiện kết cấu</caption><tbody>${rows}</tbody>
+<tfoot><tr><td>Bê tông cả tầng</td><td class="num">${n1(q.conc)} m³</td></tr><tr><td>Cốt thép ước tính</td><td class="num">${n1(q.steel)} tấn</td></tr></tfoot></table>
+<p class="fx-note">Theo tiết diện và hàm lượng thép ở Dự toán${qa ? ' của công trình' : ' (mặc định)'}.</p>`;
+  if ($('fxInfo').innerHTML !== html) $('fxInfo').innerHTML = html;
 }
 function fxApply(focus) {
   const r = V.setExplorer({ mode: fxs.open ? fxs.mode : 'off', sel: fxs.sel, hidden: fxs.hidden, focus: focus && fxs.open, padLeft: $('fx').offsetWidth + 20 });

@@ -19,7 +19,7 @@
   "products": [
     { "title": "Tiến độ & biện pháp thi công 4D", "tag": "Đang có", "image": "/img/3d-tong-the.jpg", "image_alt": "Mô hình công trường đang thi công tầng trên, lưới leo bao che và hai cẩu tháp", "image_align": "left", "text": "Tự lập tiến độ CPM, Gantt, nhân lực và dựng công trường 3D theo từng ngày; nhập bản vẽ DXF, quay video 4D xuất MP4.", "link": "/tien-do-4d/" },
     { "title": "Dựng mặt bằng AutoCAD", "tag": "Mới", "image": "/img/mat-bang-3d.jpg", "image_alt": "Mặt bằng nhà phố 5 × 18 m bên trái và khối 3D ba tầng bên phải", "image_align": "left", "text": "Vẽ tường, cửa đi, cửa sổ, cột, tên phòng trên web, có bắt điểm và kích thước. Xuất file DXF mở bằng AutoCAD.", "link": "/mat-bang/" },
-    { "title": "Đối tượng 3D từ mặt bằng", "tag": "Mới", "image": "/img/mat-bang-3d.jpg", "image_alt": "Khối 3D nhà phố dựng tự động từ mặt bằng", "image_align": "right", "text": "Mặt bằng tự dựng thành nhà 3D: tường, ô cửa, kính, sàn, mái, nhiều tầng. Xoay xem, xuất GLB cho Blender, SketchUp.", "link": "/mat-bang/#3d" },
+    { "title": "Nhà 3D và nội thất từ mặt bằng", "tag": "Mới", "image": "/img/mat-bang-3d.jpg", "image_alt": "Khối 3D nhà phố và đồ nội thất dựng tự động từ mặt bằng", "image_align": "right", "text": "Mặt bằng tự dựng thành nhà 3D nhiều tầng: tường, ô cửa, kính, sàn, mái. Đặt giường, tủ, bàn ghế theo tên phòng, đứng trong phòng để xem. Xuất GLB cho Blender, SketchUp.", "link": "/mat-bang/#3d" },
     { "title": "Bóc khối lượng & dự toán", "tag": "Mới", "image": "/img/du-toan.jpg", "image_alt": "Bảng dự toán với tổng chi phí, khối lượng bê tông, cốt thép, cốp pha và cơ cấu chi phí", "image_align": "left", "text": "Lấy khối lượng bê tông, cốp pha, cốt thép, cọc, xây trát, cửa từ chính mô hình; nhân đơn giá, xuất Excel có công thức.", "link": "/du-toan/" }
   ],
   "soon_title": "Sắp ra mắt",
@@ -32,7 +32,7 @@
   "flow_title": "Các công cụ nối với nhau",
   "flow": [
     { "title": "Dựng mặt bằng", "text": "Vẽ hoặc nhập DXF. Xuất DXF cho AutoCAD.", "later": false },
-    { "title": "Đối tượng 3D", "text": "Mặt bằng tự thành khối nhà nhiều tầng.", "later": false },
+    { "title": "Nhà 3D và nội thất", "text": "Mặt bằng tự thành khối nhà nhiều tầng, có đồ nội thất.", "later": false },
     { "title": "Tiến độ 4D", "text": "Bấm “Mở bằng Tiến độ 4D”: lưới trục và cột chuyển sang, tự lập tiến độ.", "later": false },
     { "title": "Dự toán", "text": "Bấm “Bóc khối lượng”: ra bảng dự toán, xuất Excel.", "later": false }
   ],
@@ -59,8 +59,8 @@
   ],
   "roadmap_title": "Lộ trình phát triển",
   "roadmap": [
-    { "label": "Đã có", "text": "Tiến độ 4D, Dựng mặt bằng AutoCAD, Đối tượng 3D, Bóc khối lượng & dự toán", "done": true },
-    { "label": "Tiếp theo", "text": "Gộp công trình dùng chung, Nội thất 3D, dòng tiền theo tiến độ", "done": false },
+    { "label": "Đã có", "text": "Tiến độ 4D, Dựng mặt bằng AutoCAD, Nhà 3D và nội thất, Bóc khối lượng & dự toán, công trình dùng chung, dòng tiền theo tiến độ, xem từng tầng", "done": true },
+    { "label": "Tiếp theo", "text": "Xem chi tiết từng tầng (tách tầng, kích thước, bảng cấu kiện), nội thất với mẫu đồ thật và vật liệu", "done": false },
     { "label": "Sau đó", "text": "Phối cảnh nội thất AI, Chọn cẩu tháp, Tổng mặt bằng thi công, Nhật ký công trường", "done": false },
     { "label": "Lâu dài", "text": "Tài khoản, lưu dự án trên máy chủ, nhiều người cùng xem và góp ý, nhập IFC", "done": false }
   ],
