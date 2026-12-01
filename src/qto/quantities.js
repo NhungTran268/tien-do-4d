@@ -2,8 +2,9 @@
 // Mỗi dòng có diễn giải cách tính để kỹ sư kiểm tra. Đơn vị: m, m², m³, tấn.
 import { layout } from '../layout.js';
 import { wallLen, bounds, levelOf, findRooms } from '../floorplan/model.js';
+import { FURN } from '../floorplan/furniture.js';
 
-export const GROUPS = ['Phần ngầm', 'Phần thân', 'Bao che & hoàn thiện', 'Biện pháp thi công'];
+export const GROUPS = ['Phần ngầm', 'Phần thân', 'Bao che & hoàn thiện', 'Nội thất', 'Biện pháp thi công'];
 
 export const DEFAULT_ASSUME = {
   col: 0.55, beamB: 0.3, beamH: 0.6, slabT: 0.2, coreT: 0.3,
@@ -26,7 +27,14 @@ export const DEFAULT_PRICES = {
   cp_mong: 180000, cp_cot: 230000, cp_vach: 230000, cp_dam: 250000, cp_san: 220000,
   thep: 22000000, xay: 1850000, trat: 120000, son: 75000, kinh: 2600000, cua_di: 3200000, cua_so: 2200000, lat: 380000,
   gian_giao: 65000, luoi: 28000, chong: 9000,
+  // Nội thất: giá một bộ/cái, mức phổ thông, minh hoạ
+  nt_giuong_doi: 8000000, nt_giuong_don: 5000000, nt_tu_ao: 9000000, nt_ban_trang_diem: 3500000, nt_sofa: 15000000, nt_ban_tra: 3000000,
+  nt_ke_tivi: 5000000, nt_ban_an: 6000000, nt_ghe: 1200000, nt_tu_bep: 30000000, nt_tu_lanh: 15000000, nt_bon_cau: 4500000, nt_lavabo: 4000000,
+  nt_khay_tam: 6000000, nt_bon_tam: 12000000, nt_may_giat: 9000000, nt_ban_lam_viec: 3500000, nt_ke_sach: 3000000, nt_ban_tho: 12000000,
+  nt_cay_canh: 800000, nt_tham: 2000000,
 };
+// Đồ chỉ để minh hoạ bố trí, không đưa vào dự toán
+const NOT_COSTED = new Set(['xe_may', 'o_to']);
 
 const r = (v, d = 2) => Math.round(v * 10 ** d) / 10 ** d;
 const fmt = (v) => r(v, 2).toLocaleString('vi-VN');
@@ -162,6 +170,14 @@ export function archQty(plan) {
   add('cua_so', 'Cửa sổ (khung + kính)', 'm²', winA, `${nWin} cửa sổ, ${per}`);
   const how = bboxFloors ? (roomFloors ? `${roomFloors} tầng theo phòng (tim tường), ${bboxFloors} tầng theo khung bao` : 'theo khung bao (chưa có phòng khép kín)') : 'theo diện tích phòng, tim tường';
   add('lat', 'Lát nền gạch', 'm²', floorA, `${fmt(floorA)} m², ${per}, ${how}`);
+  // Nội thất: đếm theo loại, ghi rõ từng tầng
+  const cnt = {};
+  for (let f = 1; f <= nF; f++) for (const it of levelOf(plan, f).furn || []) {
+    if (NOT_COSTED.has(it.type) || !FURN[it.type]) continue;
+    const c = (cnt[it.type] = cnt[it.type] || { n: 0, by: {} });
+    c.n++; c.by[f] = (c.by[f] || 0) + 1;
+  }
+  for (const [k, c] of Object.entries(cnt)) items.push({ group: 'Nội thất', code: 'nt_' + k, name: FURN[k].name, unit: 'bộ', qty: c.n, note: Object.entries(c.by).map(([f, n]) => `tầng ${f}: ${n}`).join(', ') + ' (đặt ở Mặt bằng & 3D)' });
   return { items, meta: { floorArea: floorA, floors: nF } };
 }
 

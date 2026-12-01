@@ -316,3 +316,22 @@ test('Dự toán nhà phố: cấu kiện nhỏ, không vách lõi, không kính
   const big = np({ ...PR.DEFAULT_PARAMS });
   assert.equal(Q.defaultAssume(big).col, 0.55);
 });
+
+test('Nội thất: lưu theo tầng, gợi ý theo tên phòng, dự toán đếm theo loại (bỏ xe)', async () => {
+  const M = await import('../src/floorplan/model.js');
+  const { suggestFor, footprint } = await import('../src/floorplan/furniture.js');
+  const { archQty } = await import('../src/qto/quantities.js');
+  let p = M.samplePlan(); // 3 tầng, tầng 2–3 giống tầng 1
+  const rooms = M.findRooms(p);
+  const bep = rooms.find((r) => r.name === 'Bếp + ăn');
+  const add = suggestFor(bep, M.uid, 0.1);
+  assert.deepEqual(add.map((x) => x.type), ['tu_bep', 'tu_lanh', 'ban_an']);
+  for (const f of add) { const q = footprint(f); assert.ok(q.x0 >= 0 && q.x1 <= 5 && q.z0 >= 0 && q.z1 <= 6, 'nằm trong phòng'); }
+  p.furn = add.concat([{ id: 'x', type: 'xe_may', x: 2, z: 16, w: 0.7, d: 1.9, rot: 0 }]);
+  const back = M.sanitize(JSON.parse(JSON.stringify(p)));
+  assert.equal(back.furn.length, 4);
+  assert.equal(M.levelOf(back, 3).furn.length, 4, 'tầng 3 giống tầng 1 thì có cùng đồ');
+  const q = archQty(back).items.filter((x) => x.group === 'Nội thất');
+  assert.equal(q.find((x) => x.code === 'nt_tu_bep').qty, 3, '3 tầng × 1 tủ bếp');
+  assert.ok(!q.some((x) => x.code === 'nt_xe_may'), 'xe máy không vào dự toán');
+});

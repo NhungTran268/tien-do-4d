@@ -33,6 +33,7 @@
   <button data-tool="door" title="Đặt cửa đi lên tường (D)"><svg viewBox="0 0 20 20"><path d="M4 17V3h2v14zM6 3a11 11 0 0 1 11 11" fill="none" stroke="currentColor" stroke-width="2"/></svg>Cửa đi</button>
   <button data-tool="window" title="Đặt cửa sổ lên tường (S)"><svg viewBox="0 0 20 20"><path d="M2 7h16v6H2z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2 10h16" stroke="currentColor" stroke-width="2"/></svg>Cửa sổ</button>
   <button data-tool="col" title="Đặt cột (C)"><svg viewBox="0 0 20 20"><path d="M6 6h8v8H6z"/></svg>Cột</button>
+  <button data-tool="furn" title="Đặt nội thất (N)"><svg viewBox="0 0 20 20"><path d="M3 9h14v5H3zM4 14h2v3H4zm10 0h2v3h-2zM5 5h10v4H5z"/></svg>Nội thất</button>
   <button data-tool="label" title="Ghi tên phòng (T)"><svg viewBox="0 0 20 20"><path d="M4 4h12v3h-2V6h-3v9h2v2H7v-2h2V6H6v1H4z"/></svg>Tên phòng</button>
  </div>
  <div class="grp">
@@ -56,7 +57,7 @@
  </section>
  <section class="pane p3d" aria-label="Mô hình 3D">
   <div id="view3d" class="v3d"></div>
-  <div class="v3d-tools"><label class="chk"><input type="checkbox" id="spin"> Tự xoay</label></div>
+  <div class="v3d-tools"><label class="chk"><input type="checkbox" id="spin"> Tự xoay</label><label class="chk"><input type="checkbox" id="inside"> Nhìn vào trong (bỏ mái, tầng trên)</label><button id="eye">Đứng trong phòng</button></div>
  </section>
 </main>
 <p class="status" id="status" aria-live="polite"></p>
@@ -78,6 +79,12 @@
  <div class="card">
   <h2>Phòng & diện tích</h2>
   <div id="rooms"></div>
+ </div>
+ <div class="card">
+  <h2>Nội thất</h2>
+  <p class="muted">Chọn món rồi bấm vào bản vẽ để đặt. Mỗi tầng có đồ riêng. Đồ dạng khối đơn giản để xem bố trí và bóc số lượng.</p>
+  <div class="btns"><button id="furnSuggest" class="pri">Gợi ý theo tên phòng</button><button id="furnClear">Xoá hết nội thất tầng này</button></div>
+  <div class="furn-grid" id="furnGrid"></div>
  </div>
  <div class="card" id="propsCard">
   <h2>Thuộc tính</h2>

@@ -1,7 +1,8 @@
 import { createEditor } from './editor.js';
 import * as V from './view3d.js';
 import { planToDxf } from './dxfOut.js';
-import { emptyPlan, samplePlan, sanitize, FORMAT, levelPlan, levelOf, levelSource, setLevel, clearLevel, findRooms } from './model.js';
+import { emptyPlan, samplePlan, sanitize, FORMAT, levelPlan, levelOf, levelSource, setLevel, clearLevel, findRooms, uid, pointInPoly } from './model.js';
+import { FURN, FURN_KEYS, suggestFor } from './furniture.js';
 import { dxfToPlan, dxfToLines, dxfToEditableWalls } from '../dxf.js';
 import { esc, installErrorReporter, vnFileInputs } from '../util.js';
 import * as PR from '../project.js';
@@ -34,7 +35,8 @@ const fileName = (s) => (s || 'mat-bang').normalize('NFD').replace(/[̀-ͯ]/g, '
 
 /* ---------- 3D ---------- */
 V.init($('view3d'));
-function rebuild3d(keepView = true) { clearTimeout(t3d); t3d = setTimeout(() => full && V.build(full, { keepView }), 120); }
+const opts3d = (keepView) => ({ keepView, cutAbove: $('inside').checked ? lv : null });
+function rebuild3d(keepView = true) { clearTimeout(t3d); t3d = setTimeout(() => full && V.build(full, opts3d(keepView)), 120); }
 
 /* ---------- trình vẽ ---------- */
 const ed = createEditor($('plan'), {
@@ -51,9 +53,11 @@ const HINT = {
   window: 'Bấm lên tường để đặt cửa sổ, sau đó sửa bề rộng, cao, độ cao bậu ở mục Thuộc tính.',
   col: 'Bấm để đặt cột. Cột tự bắt vào đầu tường và lưới 10 cm.',
   label: 'Gõ chữ ở ô "Chữ cho công cụ Tên phòng" rồi bấm vào vị trí trên bản vẽ.',
+  furn: 'Chọn món đồ ở thẻ Nội thất rồi bấm vào bản vẽ để đặt. Kéo để dời, phím R để xoay 90°, Delete để xoá.',
 };
 function setTool(t) {
   ed.setTool(t);
+  if (typeof renderFurn === 'function' && $('furnGrid')) setTimeout(renderFurn);
   for (const b of $('toolBtns').children) b.setAttribute('aria-pressed', b.dataset.tool === t);
   $('hint').textContent = HINT[t];
 }
@@ -69,6 +73,7 @@ function showProps(s) {
   if (s.kind === 'wall') box.innerHTML = '<p><b>Tường</b></p>' + num('Chiều dài (mm)', 'lengthMm', Math.round(Math.hypot(it.x2 - it.x1, it.z2 - it.z1) * 1000), 50, 1000000, 10) + num('Dày (m)', 't', it.t, 0.05, 1, 0.05);
   if (s.kind === 'op') box.innerHTML = `<p><b>${it.type === 'door' ? 'Cửa đi' : 'Cửa sổ'}</b></p><div class="row3">` + num('Rộng (m)', 'w', it.w, 0.4, 6, 0.1) + num('Cao (m)', 'h', it.h, 0.4, 4, 0.1) + num('Bậu (m)', 'sill', it.sill, 0, 3, 0.1) + '</div>';
   if (s.kind === 'col') box.innerHTML = '<p><b>Cột</b></p>' + num('Cạnh (m)', 's', it.s, 0.15, 2, 0.05);
+  if (s.kind === 'furn') box.innerHTML = `<p><b>${esc((FURN[it.type] || {}).name || 'Nội thất')}</b></p><div class="row3">` + num('Rộng (m)', 'w', it.w, 0.1, 10, 0.05) + num('Sâu (m)', 'd', it.d, 0.1, 10, 0.05) + '</div><button id="rotSel">Xoay 90° (R)</button>';
   if (s.kind === 'label') box.innerHTML = `<p><b>Tên phòng</b></p><label>Chữ<input type="text" data-key="text" value="${esc(it.text)}" maxlength="40"></label>`;
   box.innerHTML += '<button id="delSel">Xoá đối tượng này</button>';
 }
@@ -79,12 +84,12 @@ $('props').addEventListener('change', (e) => {
   if (e.target.type === 'number' && !(v >= +e.target.min && v <= +e.target.max)) { toast('Giá trị ngoài khoảng cho phép'); return; }
   ed.updateSel({ [k]: v });
 });
-$('props').addEventListener('click', (e) => { if (e.target.id === 'delSel') ed.deleteSel(); });
+$('props').addEventListener('click', (e) => { if (e.target.id === 'delSel') ed.deleteSel(); if (e.target.id === 'rotSel') ed.rotateSel(); });
 
 /* ---------- tầng: mỗi tầng vẽ riêng hoặc giống tầng dưới ---------- */
 // full: mặt bằng đầy đủ (tầng 1 ở các trường gốc, tầng khác trong levels). Trình vẽ chỉ giữ tầng đang xem.
 let full = null, lv = 1;
-const PARTS = ['walls', 'openings', 'cols', 'labels'];
+const PARTS = ['walls', 'openings', 'cols', 'labels', 'furn'];
 function showLevel(n, { keepHistory = false } = {}) {
   lv = Math.max(1, Math.min(full.floors, n));
   ed.setPlan(JSON.parse(JSON.stringify(levelPlan(full, lv))), { keepHistory }); // bản sao: trình vẽ không được sửa thẳng vào tầng gốc
@@ -119,7 +124,7 @@ function refreshLevels() {
   b.textContent = levelSource(full, lv) === lv ? 'Bỏ vẽ riêng (giống tầng dưới)' : 'Vẽ riêng tầng này';
   $('levelBar').hidden = full.floors < 2;
 }
-$('level').addEventListener('change', (e) => { showLevel(+e.target.value); ed.fit(); });
+$('level').addEventListener('change', (e) => { showLevel(+e.target.value); ed.fit(); eyeIdx = -1; $('eye').textContent = 'Đứng trong phòng'; if ($('inside').checked) V.build(full, opts3d(true)); });
 $('levelOwn').addEventListener('click', () => {
   if (lv === 1) return;
   if (levelSource(full, lv) === lv) {
@@ -339,6 +344,41 @@ $('zin').addEventListener('click', () => ed.zoom(0.8));
 $('zout').addEventListener('click', () => ed.zoom(1.25));
 $('fit').addEventListener('click', () => ed.fit());
 $('spin').addEventListener('change', (e) => V.setAuto(e.target.checked));
+$('inside').addEventListener('change', () => { V.build(full, opts3d(false)); });
+// Đứng trong phòng: mỗi lần bấm chuyển sang phòng tiếp theo của tầng đang vẽ
+let eyeIdx = -1;
+$('eye').addEventListener('click', () => {
+  const rs = ed.rooms();
+  if (!rs.length) { toast('Chưa có phòng khép kín ở tầng này'); return; }
+  if (!$('inside').checked) { $('inside').checked = true; V.build(full, opts3d(true)); }
+  eyeIdx = (eyeIdx + 1) % rs.length;
+  V.eyeView(rs[eyeIdx], lv);
+  $('eye').textContent = 'Đứng trong: ' + rs[eyeIdx].name + ' (bấm để sang phòng khác)';
+});
+
+/* ---------- nội thất ---------- */
+let furnType = 'giuong_doi';
+ed.furnType = () => furnType;
+function renderFurn() {
+  const groups = {};
+  for (const k of FURN_KEYS) (groups[FURN[k].room] = groups[FURN[k].room] || []).push(k);
+  $('furnGrid').innerHTML = Object.entries(groups).map(([g, ks]) => `<h3>${esc(g)}</h3>` + ks.map((k) => `<button data-furn="${k}" aria-pressed="${ed.getTool && ed.getTool() === 'furn' && k === furnType}">${esc(FURN[k].name)}<br><small class="muted">${FURN[k].w} × ${FURN[k].d} m</small></button>`).join('')).join('');
+}
+$('furnGrid').addEventListener('click', (e) => { const b = e.target.closest('[data-furn]'); if (!b) return; furnType = b.dataset.furn; setTool('furn'); renderFurn(); });
+$('furnSuggest').addEventListener('click', () => {
+  const rs = ed.rooms();
+  if (!rs.length) { toast('Chưa có phòng khép kín. Vẽ tường kín và đặt Tên phòng trước'); return; }
+  const v = ed.getPlan(), add = [];
+  for (const r of rs) {
+    const has = (v.furn || []).some((f) => pointInPoly(f.x, f.z, r.poly));
+    if (!has) add.push(...suggestFor(r, uid, (v.wallT || 0.2) / 2, (v.furn || []).concat(add)));
+  }
+  if (!add.length) { toast('Không có gợi ý: đặt Tên phòng như "Phòng ngủ", "Phòng khách", "Bếp", "WC" để được gợi ý (phòng đã có đồ thì bỏ qua)'); return; }
+  ed.commitPlan((p) => { p.furn = (p.furn || []).concat(add); });
+  rebuild3d(); toast(`Đã đặt ${add.length} món theo tên phòng ở tầng ${lv}. Kéo để chỉnh, bấm Hoàn tác để bỏ`);
+});
+$('furnClear').addEventListener('click', () => { if (!(ed.getPlan().furn || []).length) return; ed.commitPlan((p) => { p.furn = []; }); toast(`Đã xoá nội thất tầng ${lv}, bấm Hoàn tác để quay lại`); });
+renderFurn();
 addEventListener('keydown', (e) => {
   if (e.target.matches('input, textarea, select')) return;
   const k = e.key.toLowerCase();
@@ -347,7 +387,8 @@ addEventListener('keydown', (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   if (k === 'delete' || k === 'backspace') { e.preventDefault(); ed.deleteSel(); return; }
   if (k === 'escape') { ed.escape(); return; }
-  const t = { v: 'select', w: 'wall', d: 'door', s: 'window', c: 'col', t: 'label' }[k];
+  if (k === 'r' && ed.rotateSel()) return;
+  const t = { v: 'select', w: 'wall', d: 'door', s: 'window', c: 'col', t: 'label', n: 'furn' }[k];
   if (t) setTool(t);
 });
 addEventListener('beforeunload', () => { if (dirty) saveNow(); });
