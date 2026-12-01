@@ -4,7 +4,8 @@ import * as V from './view3d.js';
 import { planToDxf } from './dxfOut.js';
 import { emptyPlan, samplePlan, sanitize, FORMAT, levelPlan, levelOf, levelSource, setLevel, clearLevel, findRooms, uid, pointInPoly } from './model.js';
 import { mountAI } from './aiRender.js';
-import { FURN, FURN_KEYS, suggestFor, WOODS, FABRICS, DEFAULT_WOOD, DEFAULT_FABRIC, usesWood, usesFabric, STYLES, STYLE_PHOTOS } from './furniture.js';
+import { FURN, FURN_KEYS, WOODS, FABRICS, DEFAULT_WOOD, DEFAULT_FABRIC, usesWood, usesFabric, STYLES } from './furniture.js';
+import { arrangeRoom, openingZones, roomKind } from './arrange.js';
 import { dxfToPlan, dxfToLines, dxfToEditableWalls } from '../dxf.js';
 import { esc, installErrorReporter, vnFileInputs } from '../util.js';
 import * as PR from '../project.js';
@@ -166,7 +167,7 @@ function renderRooms() {
   let all = 0;
   for (let n = 1; n <= full.floors; n++) all += n === lv ? A : findRooms(levelOf(full, n)).reduce((t, r) => t + r.area, 0);
   $('rooms').innerHTML = rs.length
-    ? `<table class="rooms-list"><tbody>${rs.map((r) => `<tr><td>${esc(r.name)}</td><td>${f1(r.area)} m²</td></tr>`).join('')}<tr class="tot"><td>Cộng tầng ${lv}</td><td>${f1(A)} m²</td></tr>${full.floors > 1 ? `<tr class="tot"><td>Cộng ${full.floors} tầng</td><td>${f1(all)} m²</td></tr>` : ''}</tbody></table><p class="muted">Diện tích tính theo tim tường. Phòng chỉ được nhận khi tường khép kín; đặt Tên phòng bên trong để đặt tên.</p>`
+    ? `<table class="rooms-list"><tbody>${rs.map((r, i) => `<tr><td>${esc(r.name)}</td><td>${f1(r.area)} m²</td><td>${roomKind(r.name) ? `<button class="mini" data-bay="${i}" title="Bày lại đồ theo bộ cho phòng này">Bày đồ</button>` : ''}</td></tr>`).join('')}<tr class="tot"><td>Cộng tầng ${lv}</td><td>${f1(A)} m²</td><td></td></tr>${full.floors > 1 ? `<tr class="tot"><td>Cộng ${full.floors} tầng</td><td>${f1(all)} m²</td><td></td></tr>` : ''}</tbody></table><p class="muted">Diện tích tính theo tim tường. Phòng chỉ được nhận khi tường khép kín; đặt Tên phòng bên trong để đặt tên.</p>`
     : '<p class="muted">Chưa có phòng khép kín. Vẽ tường bao quanh thành vòng kín thì phòng và diện tích tự hiện.</p>';
 }
 
@@ -281,7 +282,13 @@ setting('floors', 'floors', 1, 10);
 setting('wallH', 'wallH', 2.2, 8);
 setting('wallT', 'wallT', 0.05, 1);
 $('name').addEventListener('change', (e) => ed.commitPlan((p) => { p.name = e.target.value.trim().slice(0, 80) || 'Công trình'; }));
-$('sample').addEventListener('click', () => { const s = samplePlan(); ed.commitPlan((p) => { for (const k of PARTS) p[k] = s[k]; if (lv === 1 && p.floors < 3) p.floors = 3; }); V.build(full, { keepView: false }); ed.fit(); toast(`Đã thay tầng ${lv} bằng mẫu nhà phố, bấm Hoàn tác để quay lại`); });
+$('sample').addEventListener('click', () => {
+  // nhà mẫu có sẵn đồ bày theo bộ, để mở 3D là thấy ngay
+  const s = samplePlan(), rs = findRooms(s);
+  for (const r of rs) s.furn = s.furn.concat(arrangeRoom(r, { halfT: (s.wallT || 0.2) / 2, ...openingZones(s), others: s.furn, uid }));
+  ed.commitPlan((p) => { for (const k of PARTS) p[k] = s[k]; if (lv === 1 && p.floors < 3) p.floors = 3; });
+  V.build(full, { keepView: false }); ed.fit(); toast(`Đã thay tầng ${lv} bằng nhà phố mẫu có sẵn nội thất, bấm Hoàn tác để quay lại`);
+});
 $('blank').addEventListener('click', () => { ed.commitPlan((p) => { for (const k of PARTS) p[k] = []; }); setTool('wall'); toast(`Đã xoá hết tầng ${lv}, bấm Hoàn tác để quay lại`); });
 
 /* ---------- xuất / nhập ---------- */
@@ -440,24 +447,39 @@ function renderFurn() {
 }
 // Phong cách: áp màu gỗ, vải cho mọi đồ của tầng đang vẽ
 $('styleBtns').innerHTML = Object.entries(STYLES).map(([k, st]) => `<button data-style="${k}"><b>${esc(st.name)}</b><br><small class="muted">${esc(st.note)}</small></button>`).join('');
-$('stylePhotos').innerHTML = STYLE_PHOTOS.map(([src, cap]) => `<a href="${src}" target="_blank" rel="noopener"><img src="${src}" alt="${esc(cap)}" loading="lazy"><span>${esc(cap)}</span></a>`).join('');
 $('styleBtns').addEventListener('click', (e) => {
   const b = e.target.closest('[data-style]');
   if (!b) return;
   const st = STYLES[b.dataset.style];
-  if (!(ed.getPlan().furn || []).length) { toast('Tầng này chưa có đồ nội thất. Bấm Gợi ý theo tên phòng hoặc đặt đồ trước'); return; }
+  if (!(ed.getPlan().furn || []).length) { toast('Tầng này chưa có đồ nội thất. Bấm Bày đồ theo bộ hoặc đặt đồ trước'); return; }
   let n = 0;
   ed.commitPlan((p) => { for (const f of p.furn || []) { if (usesWood(f.type)) f.wood = st.wood; if (usesFabric(f.type)) f.fabric = st.by[f.type] || st.fabric; n++; } });
   toast(`Đã áp phong cách ${st.name} cho ${n} món ở tầng ${lv}. Bấm Hoàn tác để quay lại`);
 });
 $('furnGrid').addEventListener('click', (e) => { const b = e.target.closest('[data-furn]'); if (!b) return; furnType = b.dataset.furn; setTool('furn'); renderFurn(); });
+// Bày đồ theo bộ cho một phòng (tránh cửa đi, đồ cao không che cửa sổ)
+function bayDo(plan, room, others) {
+  return arrangeRoom(room, { halfT: (plan.wallT || 0.2) / 2, ...openingZones(plan), others, uid });
+}
+// Bày lại một phòng: bỏ đồ cũ trong phòng rồi bày theo bộ
+function bayLaiPhong(i) {
+  const r = ed.rooms()[i];
+  if (!r) return;
+  if (!roomKind(r.name)) { toast(`Chưa biết bày gì cho “${r.name}”. Đặt tên như Phòng khách, Phòng ngủ, Bếp + ăn, WC, Phòng thờ, Làm việc, Giặt, Để xe`); return; }
+  const v = ed.getPlan(), keep = (v.furn || []).filter((f) => !pointInPoly(f.x, f.z, r.poly));
+  const add = bayDo(v, r, keep);
+  if (!add.length) { toast(`Phòng “${r.name}” chật quá, chưa bày được bộ đồ nào. Hãy đặt từng món bằng tay`); return; }
+  ed.commitPlan((p) => { p.furn = keep.concat(add); });
+  rebuild3d(); toast(`Đã bày ${add.length} món cho “${r.name}”. Kéo để chỉnh, bấm Hoàn tác để bỏ`);
+}
+$('rooms').addEventListener('click', (e) => { const b = e.target.closest('[data-bay]'); if (b) bayLaiPhong(+b.dataset.bay); });
 $('furnSuggest').addEventListener('click', () => {
   const rs = ed.rooms();
   if (!rs.length) { toast('Chưa có phòng khép kín. Vẽ tường kín và đặt Tên phòng trước'); return; }
   const v = ed.getPlan(), add = [];
   for (const r of rs) {
     const has = (v.furn || []).some((f) => pointInPoly(f.x, f.z, r.poly));
-    if (!has) add.push(...suggestFor(r, uid, (v.wallT || 0.2) / 2, (v.furn || []).concat(add)));
+    if (!has) add.push(...bayDo(v, r, (v.furn || []).concat(add)));
   }
   if (!add.length) { toast('Không có gợi ý: đặt Tên phòng như "Phòng ngủ", "Phòng khách", "Bếp", "WC" để được gợi ý (phòng đã có đồ thì bỏ qua)'); return; }
   ed.commitPlan((p) => { p.furn = (p.furn || []).concat(add); });
