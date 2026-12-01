@@ -13,7 +13,7 @@ import { floorQty, defaultAssume } from './qto/quantities.js';
 
 const $ = (id) => document.getElementById(id);
 const IDS = ['floors', 'base', 'cyc', 'limit'];
-const fxs = { open: false, mode: 'all', sel: 0, hidden: new Set() }; // xem từng tầng
+const fxs = { open: false, mode: 'all', sel: 0, hidden: new Set(), axis: 'z', pos: 0.5 }; // xem từng tầng
 const st = { P: normalizeParams(PR.DEFAULT_PARAMS), T: [], K: {}, end: 1, res: [], day: 0, cut: 99, play: false, speed: 1, dirty: false };
 
 function toast(msg) {
@@ -325,7 +325,8 @@ ${when ? `<dt>Thi công</dt><dd>${when}</dd>` : ''}${txt ? `<dt>Ngày đang xem<
   if ($('fxInfo').innerHTML !== html) $('fxInfo').innerHTML = html;
 }
 function fxApply(focus) {
-  const r = V.setExplorer({ mode: fxs.open ? fxs.mode : 'off', sel: fxs.sel, hidden: fxs.hidden, focus: focus && fxs.open, padLeft: $('fx').offsetWidth + 20 });
+  $('fxSec').hidden = !(fxs.open && fxs.mode === 'section');
+  const r = V.setExplorer({ mode: fxs.open ? fxs.mode : 'off', sel: fxs.sel, hidden: fxs.hidden, axis: fxs.axis, pos: fxs.pos, focus: focus && fxs.open, padLeft: $('fx').offsetWidth + 20 });
   fxs.sel = r.sel;
   fxRender();
 }
@@ -352,6 +353,14 @@ $('fxList').addEventListener('click', (e) => {
 });
 $('fxList').addEventListener('dblclick', (e) => { const b = e.target.closest('[data-fl]'); if (b) { fxs.sel = +b.dataset.fl; fxApply(true); } });
 const fxStep = (k) => { const fl = V.floors().map((z) => z.fl), i = fl.indexOf(fxs.sel); fxs.sel = fl[Math.max(0, Math.min(fl.length - 1, i + k))]; fxApply(true); };
+$('fxSec').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-ax]');
+  if (!b) return;
+  fxs.axis = b.dataset.ax;
+  for (const x of $('fxSec').querySelectorAll('[data-ax]')) x.setAttribute('aria-pressed', x === b);
+  fxApply(true);
+});
+$('fxPos').addEventListener('input', () => { fxs.pos = +$('fxPos').value / 100; fxApply(false); });
 $('fxUp').addEventListener('click', () => fxStep(1));
 $('fxDown').addEventListener('click', () => fxStep(-1));
 $('fxAll').addEventListener('click', () => { fxs.hidden.clear(); fxs.mode = 'all'; fxApply(false); });

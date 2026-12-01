@@ -34,12 +34,13 @@ Trạng thái: ✅ xong · 🔄 đang làm / làm một phần · ⏳ chờ ch�
 | 24 | Bảng tính lưu dự án + câu lệnh để ChatGPT (AI khác) làm tiếp | ✅ | Google Sheets "Skyline 4D – Sổ dự án và bàn giao" + docs/BAN-GIAO-AI.md |
 | 25 | Bộ tài liệu bàn giao: BAN-GIAO-AI.md mô tả kho `skyline.projects.v2` và `skyline.current`; README tổng thể; danh sách tài liệu phải đọc | ✅ | v0.11.1. Kèm sửa lỗi Xuất file và Khôi phục bản lưu làm mất mặt bằng; bỏ các khoá chuyển dữ liệu cũ |
 | 26 | Mục 2 Dựng mặt bằng: DXF thành tường sửa được, gõ kích thước (mm), tự nhận phòng và diện tích, vẽ riêng từng tầng | ✅ | v0.12 (nhánh `giai-doan-2-mat-bang`, PR #1). ChatGPT làm bước đầu (01/12), Claude sửa và hoàn thành. Đã lên web chính 01/12 |
-| 27 | Floor Explorer: xem chi tiết từng tầng trong Tiến độ 4D (chọn/ẩn tầng, tách tầng, camera, kích thước, bảng cấu kiện, mặt cắt, liên kết 4D) | 🔄 | GĐ1 xong (v0.14). GĐ2 xong (v0.17, lên web chính 17:57 01/12): Tách tầng, đường kích thước tầng, thẻ thông tin + bảng cấu kiện từng tầng (khớp số với Dự toán). GĐ3 (mặt cắt) chưa làm |
+| 27 | Floor Explorer: xem chi tiết từng tầng trong Tiến độ 4D (chọn/ẩn tầng, tách tầng, camera, kích thước, bảng cấu kiện, mặt cắt, liên kết 4D) | 🔄 | GĐ1 xong (v0.14). GĐ2 xong (v0.17, lên web chính 17:57 01/12): Tách tầng, đường kích thước tầng, thẻ thông tin + bảng cấu kiện từng tầng (khớp số với Dự toán). GĐ3 Mặt cắt xong (v0.18, PR chờ xác nhận) |
 | 28 | Thiếu nút xem mật khẩu, giao diện tiếng Anh ở bản thử | ✅ | Hộp đăng ký đó là thanh cộng tác của Netlify (không phải Skyline 4D), không sửa được; đóng bằng dấu ×, không cần tài khoản. Đã thay mọi ô chọn file tiếng Anh ("Choose File") bằng nút tiếng Việt |
 | 29 | Giao diện nhiều thứ tiếng | ✅ | Chốt cuối 16:48 01/12: chỉ Tiếng Việt + English. v0.16 lên web chính 17:20 (PR #5). Bản in và Excel giữ tiếng Việt. Bản dịch Hàn, Nhật, Trung, Pháp cất ở `tools/i18n/de-sau/`, chưa bật. Lưu ý: Netlify bỏ qua (Skipped) bản dựng tự động từ GitHub, phải bấm Deploys → Trigger deploy |
 | 30 | Mục 3 Dự toán: dòng tự nhập, bảng đơn giá riêng, thông tin công trình, in PDF, dòng tiền theo tiến độ; xem lại đơn giá cao | ✅ | v0.13, nhánh `giai-doan-3-du-toan` (PR #2). Nhà phố 5 × 18 m, 3 tầng: từ 3,87 tỷ (14,3 tr/m²) còn 1,43 tỷ (5,3 tr/m²). Đã lên web chính 01/12 |
 | 31 | Làm cả Floor Explorer giai đoạn 1 và Nội thất 3D | ✅ | Đã xác nhận 15:51. Phần A Floor Explorer GĐ1: xong (v0.14, PR #3). Phần B Nội thất 3D mức 1: xong (v0.15). Đã lên web chính 01/12 16:10 |
 | 32 | Tự chọn phần hợp lý để làm tiếp | ✅ | 17:48 01/12: chủ dự án giao Claude tự chọn. Làm: đổi thẻ trang chủ + Floor Explorer GĐ2 (v0.17, lên web chính 17:57) |
+| 33 | Cứ tiếp tục | 🔄 | 18:01 01/12. Làm: Xem từng tầng GĐ3 Mặt cắt: cắt ngang/dọc nhà, kéo vị trí cắt, vạch cao độ từng tầng (v0.18, PR chờ xác nhận) |
 
 ## Ghi chú mục 1 (19:36)
 

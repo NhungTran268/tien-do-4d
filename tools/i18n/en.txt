@@ -862,3 +862,13 @@
 @dài {} m × cao {} m	length {} m × height {} m
 @diện tích mặt tiếp xúc bê tông	concrete contact area
 @{} cột	{} columns
+@Mặt cắt	Section
+@Mái	Roof
+@Hướng cắt	Section direction
+@Vị trí cắt	Cut position
+@Cắt ngang nhà	Cross section
+@Cắt dọc nhà	Long section
+@Tầng {} +{} m	Floor {} +{} m
+@Tầng {} {} m	Floor {} {} m
+@Hầm {} -{} m	Basement {} -{} m
+@Mái +{} m	Roof +{} m
