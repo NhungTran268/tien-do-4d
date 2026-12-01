@@ -6,7 +6,7 @@ Phần 1 là quy tắc làm việc, phần 2 mô tả kho công trình, phần 3
 - Kho mã: https://github.com/NhungTran268/tien-do-4d (nhánh `main`)
 - Web: https://skyline4d.netlify.app
 - Bảng theo dõi tiến trình (Google Sheets của chủ dự án): https://docs.google.com/spreadsheets/d/1dcevKF4aKkGHSragRnzY6aXSQwiy8-cF9R1-pv_Z46s/edit
-- Cập nhật lần cuối: v0.15 (nhánh `noi-that-3d`, PR #4, gồm PR #3; chưa lên web chính). Web chính đang là v0.13. 01/12/2026
+- Cập nhật lần cuối: v0.15, đã lên web chính (gộp PR #3 và #4 vào `main`), 01/12/2026
 
 ## Phải đọc trước khi làm
 
