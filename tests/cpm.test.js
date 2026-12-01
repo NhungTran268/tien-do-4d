@@ -233,7 +233,7 @@ test('DXF chuyển tường bỏ nét trùng, kể cả hướng ngược', () =
     '0','LINE','8','WALL','10','0','20','0','11','5','21','0',
     '0','LINE','8','WALL','10','5','20','0','11','0','21','0',
     '0','LINE','8','WALL','10','5','20','0','11','5','21','4',
-    '0','ENDSEC','0','EOF'].join('\\n');
+    '0','ENDSEC','0','EOF'].join('\n');
   const r = dxfToEditableWalls(dxf);
   assert.equal(r.count, 2);
 });
