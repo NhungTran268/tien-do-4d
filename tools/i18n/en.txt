@@ -275,7 +275,7 @@
 276	Restore default assumptions
 277	No suggestions: name rooms like {}, {}, {}, {} to get suggestions (rooms that already have furniture are skipped)
 278	The file contains no lines.
-279	No installation · Available in 6 languages · Data stays on your computer
+279	No installation · Vietnamese and English · Data stays on your computer
 280	Could not record the video
 281	No wall layer (TUONG / WALL) or door blocks found, so masonry, plaster and doors could not be taken off from this drawing.
 282	Project not found

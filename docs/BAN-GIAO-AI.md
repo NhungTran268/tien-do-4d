@@ -38,7 +38,7 @@ Phần 1 là quy tắc làm việc, phần 2 mô tả kho công trình, phần 3
 
 ### Đa ngôn ngữ (từ v0.16)
 
-- Giao diện có 6 thứ tiếng: vi (gốc, mặc định), en, ko, ja, zh-CN, fr. Mã ở `src/i18n.js`, được `import` đầu tiên ở mọi trang.
+- Giao diện có 2 thứ tiếng: vi (gốc, mặc định) và en (chốt 01/12/2026). Bản dịch ko, ja, zh-CN, fr đã làm xong nhưng cất ở `tools/i18n/de-sau/` (chưa bật; cách bật xem README trong đó). Mã ở `src/i18n.js`, được `import` đầu tiên ở mọi trang.
 - Mã nguồn và HTML **vẫn viết tiếng Việt**. `src/i18n.js` tự dịch mọi chữ hiện trên trang (kể cả thông báo, ô gợi ý, tiêu đề) bằng từ điển `src/i18n/<mã>.json`, khoá là câu tiếng Việt. Con số và đoạn trong “…” được thay bằng `{}` khi tra; câu có " · " được dịch từng đoạn; `@prefix` cho tiền tố như "Đơn giá ".
 - Không dịch: phần tử có `data-no-i18n` (bản in dự toán), giá trị ô nhập (chữ người dùng gõ). Ô có giá trị mặc định cần dịch thì thêm `data-i18n-value`. Chữ vẽ lên canvas 3D dùng `t()`.
 - Bản in PDF và file Excel dự toán giữ tiếng Việt (đã thống nhất với chủ dự án).

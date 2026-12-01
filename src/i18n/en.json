@@ -288,7 +288,7 @@
 "Khôi phục giả thiết mặc định": "Restore default assumptions",
 "Không có gợi ý: đặt Tên phòng như {}, {}, {}, {} để được gợi ý (phòng đã có đồ thì bỏ qua)": "No suggestions: name rooms like {}, {}, {}, {} to get suggestions (rooms that already have furniture are skipped)",
 "Không có nét vẽ nào trong file.": "The file contains no lines.",
-"Không cần cài đặt · Giao diện tiếng Việt · Dữ liệu lưu trên máy bạn": "No installation · Available in 6 languages · Data stays on your computer",
+"Không cần cài đặt · Giao diện tiếng Việt · Dữ liệu lưu trên máy bạn": "No installation · Vietnamese and English · Data stays on your computer",
 "Không nhận ra cột ở giao điểm trục nào, tạm coi tất cả các ô đều có sàn. Bản vẽ nội thất thường không vẽ cột rõ; nên dùng bản vẽ mặt bằng kết cấu hoặc định vị.": "No columns found at any grid intersection, so all bays are assumed to have slabs. Interior drawings rarely show columns clearly; use a structural or setting-out plan instead.",
 "Không quay được video": "Could not record the video",
 "Không thấy lớp tường (TUONG / WALL) hay block cửa nên chưa bóc được phần xây, trát, cửa từ bản vẽ này.": "No wall layer (TUONG / WALL) or door blocks found, so masonry, plaster and doors could not be taken off from this drawing.",

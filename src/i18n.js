@@ -7,7 +7,7 @@
 //     Trong bản dịch có thể viết {0}, {1}… để đổi thứ tự.
 // Chữ người dùng tự gõ (tên công trình, tên phòng) không dịch: phần tử có data-no-i18n được bỏ qua.
 
-export const LANGS = [['vi', 'Tiếng Việt'], ['en', 'English'], ['ko', '한국어'], ['ja', '日本語'], ['zh-CN', '简体中文'], ['fr', 'Français']];
+export const LANGS = [['vi', 'Tiếng Việt'], ['en', 'English']];
 const KEY = 'skyline.lang';
 const loaders = import.meta.glob('./i18n/*.json', { import: 'default' });
 
