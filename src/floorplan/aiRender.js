@@ -1,5 +1,4 @@
 // Hộp "AI vẽ phối cảnh": chụp góc nhìn 3D đang xem, chọn phong cách và ảnh mẫu, gửi lên hàm Netlify /api/phoi-canh.
-import { STYLE_PHOTOS } from './furniture.js';
 import { t } from '../i18n.js';
 
 const STYLE_NAMES = [
@@ -21,11 +20,10 @@ function toJpeg(src, max = 1280, q = 0.85) {
 const loadImg = (src) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('Không mở được ảnh mẫu')); i.src = src; });
 
 export function mountAI({ snapshot, roomName, toast }) {
-  let shot = null, ref = { kind: 'photo', src: STYLE_PHOTOS[0][0] }, own = null, busy = false;
+  let shot = null, ref = { kind: 'none' }, own = null, busy = false; // mặc định AI tự thiết kế, không theo ảnh
   $('aiStyle').innerHTML = STYLE_NAMES.map(([k, n]) => `<option value="${k}">${esc(t(n))}</option>`).join('');
   const refs = () => {
     $('aiRefs').innerHTML = `<button data-ref="" aria-pressed="${ref.kind === 'none'}"><span class="none">${esc(t('Không dùng'))}</span></button>` +
-      STYLE_PHOTOS.map(([src, cap]) => `<button data-ref="${src}" aria-pressed="${ref.kind === 'photo' && ref.src === src}" title="${esc(t(cap))}"><img src="${src}" alt="${esc(t(cap))}"></button>`).join('') +
       (own ? `<button data-ref="own" aria-pressed="${ref.kind === 'own'}" title="${esc(t('Ảnh mẫu của bạn'))}"><img src="${own.url}" alt="${esc(t('Ảnh mẫu của bạn'))}"></button>` : '');
   };
   $('aiRefs').addEventListener('click', (e) => {

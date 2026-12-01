@@ -958,3 +958,12 @@
 @Không nhận ra nét tường trong PDF (tường cần vẽ nét đậm hơn hoặc tô đặc). Hãy dùng công cụ Tường đồ theo nền.	No wall lines found in the PDF (walls must be drawn with thicker pens or solid fill). Use the Wall tool to trace over the background.
 @Không ghép được tường từ PDF. Hãy dùng công cụ Tường đồ theo nền.	Could not build walls from the PDF. Use the Wall tool to trace over the background.
 @Không đọc được trang PDF	Could not read the PDF page
+@Bày đồ theo bộ	Furnish by room set
+@Bày đồ	Furnish
+@Bày lại đồ theo bộ cho phòng này	Re-furnish this room as a set
+@Mô hình 3D thể hiện bố trí và tông màu. Muốn ảnh giống ảnh chụp, đứng trong phòng rồi bấm AI vẽ phối cảnh.	The 3D model shows layout and colour tones. For a photo-like image, stand in a room and click AI render.
+@Bấm Bày đồ theo bộ để web tự bày đồ cho các phòng chưa có đồ (theo tên phòng, tránh cửa đi). Muốn bày lại một phòng, bấm Bày đồ ở bảng Phòng & diện tích. Cũng có thể chọn từng món rồi bấm vào bản vẽ để đặt.	Click Furnish by room set to furnish every empty room automatically (by room name, keeping doorways clear). To redo one room, click Furnish in the Rooms & areas table. You can also pick single items and click the drawing to place them.
+@Đã thay tầng {} bằng nhà phố mẫu có sẵn nội thất, bấm Hoàn tác để quay lại	Floor {} replaced with the furnished sample townhouse. Click Undo to go back
+@Đã bày {} món cho “{}”. Kéo để chỉnh, bấm Hoàn tác để bỏ	Placed {} items in “{}”. Drag to adjust, click Undo to remove
+@Tầng này chưa có đồ nội thất. Bấm Bày đồ theo bộ hoặc đặt đồ trước	This floor has no furniture yet. Click Furnish by room set or place items first
+@Mặt bằng tự dựng thành nhà 3D nhiều tầng: tường, ô cửa, kính, sàn, mái. Tự bày đồ theo bộ cho từng phòng, chọn màu gỗ, vải và phong cách cho cả tầng, đứng trong phòng để xem. Xuất GLB cho Blender, SketchUp.	The floor plan becomes a multi-storey 3D building: walls, openings, glazing, slabs, roof. Furniture is arranged as sets for each room; choose wood, fabric and a style per floor, and stand inside a room to look around. Export GLB for Blender, SketchUp.

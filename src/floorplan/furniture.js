@@ -35,14 +35,6 @@ export const STYLES = {
   toi_gian: { name: 'Tối giản sáng', note: 'Gỗ sồi sáng, vải xám', wood: 'soi', fabric: 'xam', by: {} },
   am_cung: { name: 'Ấm cúng', note: 'Gỗ xoan đào, vải be, ghế bành xanh rêu', wood: 'xoan', fabric: 'be', by: { ghe_banh: 'reu' } },
 };
-// Ảnh phối cảnh mẫu cho phong cách Hiện đại sang trọng (concept nội thất tầng 1)
-export const STYLE_PHOTOS = [
-  ['/img/noi-that/phong-khach.jpg', 'Phòng khách: sofa góc vải kem, bàn trà đá đen, ghế bành da bò'],
-  ['/img/noi-that/vach-tivi.jpg', 'Vách tivi ốp đá và gỗ óc chó'],
-  ['/img/noi-that/ban-an.jpg', 'Bàn ăn đá dài, ghế bọc nệm, đèn chùm'],
-  ['/img/noi-that/bep.jpg', 'Bếp chữ L, đảo bếp đá và ghế bar'],
-  ['/img/noi-that/phong-ngu.jpg', 'Phòng ngủ: giường bọc nệm đầu cao, tab đầu giường'],
-];
 
 const legs = (y1, c = 'go2', i = 0.05) => [[0, 0, i, i, 0, y1, c], [1 - i, 0, 1, i, 0, y1, c], [0, 1 - i, i, 1, 0, y1, c], [1 - i, 1 - i, 1, 1, 0, y1, c]];
 
