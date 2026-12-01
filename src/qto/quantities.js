@@ -1,7 +1,7 @@
 // Bóc khối lượng từ dự án Tiến độ 4D (kết cấu, phần ngầm, biện pháp) và từ Mặt bằng (xây, trát, cửa).
 // Mỗi dòng có diễn giải cách tính để kỹ sư kiểm tra. Đơn vị: m, m², m³, tấn.
 import { layout } from '../layout.js';
-import { wallLen, bounds } from '../floorplan/model.js';
+import { wallLen, bounds, levelOf, findRooms } from '../floorplan/model.js';
 
 export const GROUPS = ['Phần ngầm', 'Phần thân', 'Bao che & hoàn thiện', 'Biện pháp thi công'];
 
@@ -121,27 +121,37 @@ export function structQty(P, A = DEFAULT_ASSUME) {
   return { items, meta: { W, D, area: L.area, floorArea: L.area * nF + (B ? W * D * B : 0), floors: nF, base: B, concrete: Object.values(by).reduce((a, b) => a + b, 0), pileSteel } };
 }
 
+// Xây, trát, sơn, cửa, lát nền từ mặt bằng vẽ tay. Cộng từng tầng (tầng vẽ riêng hoặc giống tầng dưới).
 export function archQty(plan) {
   const items = [], H = plan.wallH, nF = plan.floors;
   const add = (code, name, unit, qty, note) => { if (qty > 0) items.push({ group: 'Bao che & hoàn thiện', code, name, unit, qty: r(qty, 3), note }); };
   const byT = {};
-  let wallA = 0;
-  for (const w of plan.walls) {
-    const ops = plan.openings.filter((o) => o.wall === w.id).reduce((s, o) => s + o.w * Math.min(o.h, H - o.sill), 0);
-    const a = Math.max(0, wallLen(w) * H - ops);
-    const k = Math.round(w.t * 1000);
-    byT[k] = (byT[k] || 0) + a;
-    wallA += a;
+  let wallA = 0, doorA = 0, winA = 0, nDoor = 0, nWin = 0, floorA = 0, roomFloors = 0, bboxFloors = 0;
+  for (let f = 1; f <= nF; f++) {
+    const q = levelOf(plan, f);
+    for (const w of q.walls) {
+      const ops = q.openings.filter((o) => o.wall === w.id).reduce((s, o) => s + o.w * Math.min(o.h, H - o.sill), 0);
+      const a = Math.max(0, wallLen(w) * H - ops);
+      const k = Math.round(w.t * 1000);
+      byT[k] = (byT[k] || 0) + a;
+      wallA += a;
+    }
+    for (const o of q.openings) {
+      if (o.type === 'door') { doorA += o.w * o.h; nDoor++; } else { winA += o.w * o.h; nWin++; }
+    }
+    const rooms = findRooms(q);
+    if (rooms.length) { floorA += rooms.reduce((s, x) => s + x.area, 0); roomFloors++; }
+    else { const b = bounds(q); if (!b.empty) { floorA += b.w * b.d; bboxFloors++; } }
   }
-  for (const [k, a] of Object.entries(byT).sort((p, q) => q[0] - p[0])) add('xay', `Xây tường gạch dày ${k} mm`, 'm³', nF * a * (k / 1000), `${nF} tầng × ${fmt(a)} m² (đã trừ ô cửa) × ${k / 1000} m`);
-  add('trat', 'Trát tường 2 mặt', 'm²', nF * wallA * 2, `${nF} × ${fmt(wallA)} × 2 mặt`);
-  add('son', 'Sơn tường 2 mặt', 'm²', nF * wallA * 2, `${nF} × ${fmt(wallA)} × 2 mặt`);
-  const doors = plan.openings.filter((o) => o.type === 'door'), wins = plan.openings.filter((o) => o.type === 'window');
-  add('cua_di', 'Cửa đi (khung + cánh)', 'm²', nF * doors.reduce((s, o) => s + o.w * o.h, 0), `${nF} tầng × ${doors.length} cửa`);
-  add('cua_so', 'Cửa sổ (khung + kính)', 'm²', nF * wins.reduce((s, o) => s + o.w * o.h, 0), `${nF} tầng × ${wins.length} cửa sổ`);
-  const b = bounds(plan);
-  if (!b.empty) add('lat', 'Lát nền gạch (theo khung bao)', 'm²', nF * b.w * b.d, `${nF} × ${fmt(b.w)} × ${fmt(b.d)} m (gần đúng, chưa trừ diện tích tường)`);
-  return { items, meta: { floorArea: b.empty ? 0 : nF * b.w * b.d, floors: nF } };
+  const per = nF > 1 ? `cộng ${nF} tầng` : '1 tầng';
+  for (const [k, a] of Object.entries(byT).sort((p, q) => q[0] - p[0])) add('xay', `Xây tường gạch dày ${k} mm`, 'm³', a * (k / 1000), `${fmt(a)} m² tường (đã trừ ô cửa, ${per}) × ${k / 1000} m`);
+  add('trat', 'Trát tường 2 mặt', 'm²', wallA * 2, `${fmt(wallA)} m² × 2 mặt, ${per}`);
+  add('son', 'Sơn tường 2 mặt', 'm²', wallA * 2, `${fmt(wallA)} m² × 2 mặt, ${per}`);
+  add('cua_di', 'Cửa đi (khung + cánh)', 'm²', doorA, `${nDoor} cửa, ${per}`);
+  add('cua_so', 'Cửa sổ (khung + kính)', 'm²', winA, `${nWin} cửa sổ, ${per}`);
+  const how = bboxFloors ? (roomFloors ? `${roomFloors} tầng theo phòng (tim tường), ${bboxFloors} tầng theo khung bao` : 'theo khung bao (chưa có phòng khép kín)') : 'theo diện tích phòng, tim tường';
+  add('lat', 'Lát nền gạch', 'm²', floorA, `${fmt(floorA)} m², ${per}, ${how}`);
+  return { items, meta: { floorArea: floorA, floors: nF } };
 }
 
 export function estimate(items, prices, { contingency = 5, vat = 10 } = {}) {

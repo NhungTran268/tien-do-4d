@@ -237,3 +237,62 @@ test('DXF chuyển tường bỏ nét trùng, kể cả hướng ngược', () =
   const r = dxfToEditableWalls(dxf);
   assert.equal(r.count, 2);
 });
+
+test('DXF tường vẽ 2 nét được ghép thành 1 tường theo tim, chỗ ngắt thành cửa', async () => {
+  const { dxfToEditableWalls: conv } = await import('../src/dxf.js');
+  const { findRooms } = await import('../src/floorplan/model.js');
+  const L = (a, b, c, d) => ['0', 'LINE', '8', 'TUONG', '10', a, '20', b, '11', c, '21', d];
+  // phòng 4 × 5 m, tường 200, cửa 900 ở cạnh dưới
+  const e = [
+    ...L(0, 0, 1500, 0), ...L(2400, 0, 4000, 0), ...L(200, 200, 1500, 200), ...L(2400, 200, 3800, 200),
+    ...L(4000, 0, 4000, 5000), ...L(3800, 200, 3800, 4800), ...L(4000, 5000, 0, 5000), ...L(3800, 4800, 200, 4800),
+    ...L(0, 5000, 0, 0), ...L(200, 4800, 200, 200),
+  ];
+  const dxf = ['0', 'SECTION', '2', 'HEADER', '9', '$INSUNITS', '70', '4', '0', 'ENDSEC', '0', 'SECTION', '2', 'ENTITIES', ...e, '0', 'ENDSEC', '0', 'EOF'].join('\n');
+  const r = conv(dxf);
+  assert.equal(r.count, 4, 'không bị nhân đôi tường');
+  assert.ok(r.walls.every((w) => Math.abs(w.t - 0.2) < 0.011));
+  assert.equal(r.doors, 1);
+  assert.ok(Math.abs(r.openings[0].w - 0.9) < 0.011);
+  const rooms = findRooms({ walls: r.walls, labels: [] });
+  assert.equal(rooms.length, 1);
+  assert.ok(Math.abs(rooms[0].area - 3.8 * 4.8) < 0.05);
+});
+
+test('Nhận phòng và diện tích từ tường, đặt tên theo Tên phòng', async () => {
+  const { samplePlan, findRooms } = await import('../src/floorplan/model.js');
+  const rooms = findRooms(samplePlan());
+  const by = Object.fromEntries(rooms.map((r) => [r.name, r.area]));
+  assert.equal(by['Bếp + ăn'], 30);
+  assert.equal(by['WC'], 11.2);
+  assert.equal(rooms.reduce((s, r) => s + r.area, 0), 90);
+});
+
+test('Chỉnh chiều dài tường kéo theo tường nối, chính xác tới mm', async () => {
+  const { resizeWallLength } = await import('../src/floorplan/model.js');
+  const a = { id: 'a', x1: 0, z1: 0, x2: 4, z2: 0, t: 0.2 }, b = { id: 'b', x1: 4, z1: 0, x2: 4, z2: 3, t: 0.2 };
+  resizeWallLength(a, 4.125, [a, b]);
+  assert.equal(a.x2, 4.125);
+  assert.equal(b.x1, 4.125);
+  assert.equal(b.x2, 4);
+});
+
+test('Tầng vẽ riêng: tầng không vẽ thì giống tầng dưới; dự toán cộng từng tầng', async () => {
+  const M = await import('../src/floorplan/model.js');
+  const { archQty } = await import('../src/qto/quantities.js');
+  let p = M.samplePlan(); // 3 tầng
+  assert.equal(M.levelSource(p, 3), 1);
+  const base = archQty(p).items.find((x) => x.code === 'trat').qty;
+  // tầng 2 bỏ bớt 1 tường ngăn
+  const t2 = JSON.parse(JSON.stringify(M.levelOf(p, 2)));
+  const drop = t2.walls.find((w) => w.t === 0.1);
+  t2.walls = t2.walls.filter((w) => w !== drop);
+  t2.openings = t2.openings.filter((o) => o.wall !== drop.id);
+  p = M.setLevel(p, 2, t2);
+  assert.equal(M.levelSource(p, 3), 2, 'tầng 3 giống tầng 2');
+  const back = M.sanitize(JSON.parse(JSON.stringify(p)));
+  assert.equal(back.levels[2].walls.length, t2.walls.length);
+  const after = archQty(back).items.find((x) => x.code === 'trat').qty;
+  assert.ok(after < base, 'bớt tường ở tầng 2, 3 thì trát giảm');
+  assert.equal(M.levelSource(M.clearLevel(back, 2), 3), 1);
+});

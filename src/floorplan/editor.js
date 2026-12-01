@@ -1,5 +1,5 @@
 // Trình vẽ mặt bằng 2D bằng SVG: tường, cửa, cửa sổ, cột, tên phòng; bắt điểm, thẳng góc, hoàn tác.
-import { uid, wallLen, wallDir, wallPieces, nearestWall, clampOpening, OPENING, bounds, projectOnWall, resizeWallLength } from './model.js';
+import { uid, wallLen, wallDir, wallPieces, nearestWall, clampOpening, OPENING, bounds, projectOnWall, resizeWallLength, findRooms } from './model.js';
 import { esc } from '../util.js';
 
 const r2 = (v) => Math.round(v * 100) / 100;
@@ -9,6 +9,15 @@ export function createEditor(svg, { onChange, onSelect, onStatus }) {
   let plan = null, tool = 'wall', sel = null, view = { x: -2, y: -2, w: 20, h: 14 };
   let chain = null, hover = null, pan = null, ortho = true, snapGrid = 0.1, under = null, underPath = '';
   const undo = [], redo = [];
+  // Phòng tự nhận từ tường, tính lại khi tường hoặc tên phòng đổi
+  let rooms = [], roomKey = '';
+  function getRooms() {
+    let key = plan.walls.length + ':' + plan.labels.length;
+    for (const w of plan.walls) key += ',' + w.x1 + ',' + w.z1 + ',' + w.x2 + ',' + w.z2;
+    for (const l of plan.labels) key += ';' + l.x + ',' + l.z + l.text;
+    if (key !== roomKey) { roomKey = key; try { rooms = findRooms(plan); } catch { rooms = []; } }
+    return rooms;
+  }
 
   const snapshot = () => JSON.stringify(plan);
   function commit(fn) {
@@ -70,6 +79,14 @@ export function createEditor(svg, { onChange, onSelect, onStatus }) {
     // bản vẽ nền để đồ
     if (under && under.image) s += `<image href="${under.image.url}" x="0" y="0" width="${under.image.w}" height="${under.image.h}" opacity="${under.image.op}" preserveAspectRatio="none" pointer-events="none"/>`;
     if (underPath) s += `<path class="under" d="${underPath}" stroke-width="${r2(1.2 * k)}"/>`;
+    // phòng: tô nhạt, ghi diện tích theo tim tường
+    const fs = r2(Math.max(0.3, 12 * k));
+    for (const r of getRooms()) {
+      s += `<polygon class="room" points="${r.poly.map((q) => q.join(',')).join(' ')}"/>`;
+      const l = r.labelId && plan.labels.find((x) => x.id === r.labelId);
+      if (l) s += `<text class="area" x="${l.x}" y="${r2(l.z + Math.max(0.45, 17 * k))}" font-size="${fs}">${String(r.area).replace('.', ',')} m²</text>`;
+      else s += `<text class="area" x="${r2(r.cx)}" y="${r2(r.cz)}" font-size="${fs}">${esc(r.name)} · ${String(r.area).replace('.', ',')} m²</text>`;
+    }
     // tường
     for (const w of plan.walls) {
       const [dx, dz] = wallDir(w), nx = -dz, nz = dx, h = w.t / 2, L = wallLen(w);
@@ -116,7 +133,8 @@ export function createEditor(svg, { onChange, onSelect, onStatus }) {
 
   function status() {
     const b = bounds(plan);
-    onStatus(`${plan.walls.length} tường · ${plan.openings.filter((o) => o.type === 'door').length} cửa đi · ${plan.openings.filter((o) => o.type === 'window').length} cửa sổ · ${plan.cols.length} cột · khung ${r2(b.w)} × ${r2(b.d)} m`);
+    const rs = getRooms(), A = rs.reduce((t, r) => t + r.area, 0);
+    onStatus(`${plan.walls.length} tường · ${plan.openings.filter((o) => o.type === 'door').length} cửa đi · ${plan.openings.filter((o) => o.type === 'window').length} cửa sổ · ${plan.cols.length} cột · ${rs.length} phòng, ${String(Math.round(A * 10) / 10).replace('.', ',')} m² · khung ${r2(b.w)} × ${r2(b.d)} m`);
   }
 
   function endChain() { chain = null; draw(); }
@@ -211,6 +229,7 @@ export function createEditor(svg, { onChange, onSelect, onStatus }) {
     setUnderlay(u) { under = u; underPath = u && u.lines ? u.lines.map(([a, b, c, d]) => `M${a.toFixed(2)} ${b.toFixed(2)}L${c.toFixed(2)} ${d.toFixed(2)}`).join('') : ''; draw(); },
     setPlan(p, { keepHistory = false } = {}) { plan = p; chain = null; sel = null; if (!keepHistory) { undo.length = 0; redo.length = 0; } onSelect(null); fit(); status(); },
     getPlan: () => plan,
+    rooms: () => (plan ? getRooms() : []),
     setTool(t) { tool = t; chain = null; hover = null; svg.dataset.tool = t; draw(); },
     getTool: () => tool,
     setOrtho(v) { ortho = v; },
@@ -237,7 +256,7 @@ export function createEditor(svg, { onChange, onSelect, onStatus }) {
       if (!f) return;
       commit(() => {
         if (f.kind === 'wall' && Number.isFinite(props.lengthMm)) {
-          resizeWallLength(f.item, props.lengthMm / 1000);
+          resizeWallLength(f.item, props.lengthMm / 1000, plan.walls);
           delete props.lengthMm;
           const attached = plan.openings.filter((x) => x.wall === f.item.id);
           for (const o of attached) {

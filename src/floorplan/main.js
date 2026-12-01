@@ -1,7 +1,7 @@
 import { createEditor } from './editor.js';
 import * as V from './view3d.js';
 import { planToDxf } from './dxfOut.js';
-import { emptyPlan, samplePlan, sanitize, FORMAT } from './model.js';
+import { emptyPlan, samplePlan, sanitize, FORMAT, levelPlan, levelOf, levelSource, setLevel, clearLevel, findRooms } from './model.js';
 import { dxfToPlan, dxfToLines, dxfToEditableWalls } from '../dxf.js';
 import { esc, installErrorReporter } from '../util.js';
 import * as PR from '../project.js';
@@ -33,13 +33,13 @@ const fileName = (s) => (s || 'mat-bang').normalize('NFD').replace(/[̀-ͯ]/g, '
 
 /* ---------- 3D ---------- */
 V.init($('view3d'));
-function rebuild3d(keepView = true) { clearTimeout(t3d); t3d = setTimeout(() => V.build(ed.getPlan(), { keepView }), 120); }
+function rebuild3d(keepView = true) { clearTimeout(t3d); t3d = setTimeout(() => full && V.build(full, { keepView }), 120); }
 
 /* ---------- trình vẽ ---------- */
 const ed = createEditor($('plan'), {
-  onChange: () => { dirty = true; $('saved').textContent = 'Đang lưu…'; rebuild3d(); scheduleSave(); },
+  onChange: () => { mergeView(); dirty = true; $('saved').textContent = 'Đang lưu…'; rebuild3d(); scheduleSave(); },
   onSelect: showProps,
-  onStatus: (s) => ($('status').textContent = s),
+  onStatus: (s) => { $('status').textContent = (full && full.floors > 1 ? `Tầng ${lv} · ` : '') + s; renderRooms(); },
 });
 ed.labelText = () => $('labelText').value.trim();
 
@@ -80,6 +80,69 @@ $('props').addEventListener('change', (e) => {
 });
 $('props').addEventListener('click', (e) => { if (e.target.id === 'delSel') ed.deleteSel(); });
 
+/* ---------- tầng: mỗi tầng vẽ riêng hoặc giống tầng dưới ---------- */
+// full: mặt bằng đầy đủ (tầng 1 ở các trường gốc, tầng khác trong levels). Trình vẽ chỉ giữ tầng đang xem.
+let full = null, lv = 1;
+const PARTS = ['walls', 'openings', 'cols', 'labels'];
+function showLevel(n, { keepHistory = false } = {}) {
+  lv = Math.max(1, Math.min(full.floors, n));
+  ed.setPlan(JSON.parse(JSON.stringify(levelPlan(full, lv))), { keepHistory }); // bản sao: trình vẽ không được sửa thẳng vào tầng gốc
+  refreshLevels();
+}
+// Gộp tầng đang vẽ vào mặt bằng đầy đủ. Sửa ở tầng đang "giống tầng dưới" thì tầng đó thành vẽ riêng.
+function mergeView() {
+  const v = ed.getPlan();
+  if (!full || !v) return;
+  let f = { ...full, name: v.name, floors: v.floors, wallH: v.wallH, wallT: v.wallT };
+  const own = lv === 1 || levelSource(full, lv) === lv;
+  const cur = levelOf(full, lv);
+  const changed = PARTS.some((k) => JSON.stringify(cur[k]) !== JSON.stringify(v[k]));
+  if (own || changed) f = setLevel(f, lv, v);
+  if (!own && changed) toast(`Tầng ${lv} giờ được vẽ riêng. Muốn quay lại giống tầng dưới, bấm "Bỏ vẽ riêng".`);
+  full = f;
+  if (lv > full.floors) showLevel(full.floors, { keepHistory: true });
+  refreshLevels();
+}
+function refreshLevels() {
+  if (!full) return;
+  const sel = $('level');
+  let h = '';
+  for (let n = 1; n <= full.floors; n++) {
+    const src = levelSource(full, n);
+    h += `<option value="${n}">Tầng ${n}${n === 1 ? '' : src === n ? ' · vẽ riêng' : ' · giống tầng ' + src}</option>`;
+  }
+  if (sel.innerHTML !== h) sel.innerHTML = h;
+  sel.value = String(lv);
+  const b = $('levelOwn');
+  b.hidden = lv === 1;
+  b.textContent = levelSource(full, lv) === lv ? 'Bỏ vẽ riêng (giống tầng dưới)' : 'Vẽ riêng tầng này';
+  $('levelBar').hidden = full.floors < 2;
+}
+$('level').addEventListener('change', (e) => { showLevel(+e.target.value); ed.fit(); });
+$('levelOwn').addEventListener('click', () => {
+  if (lv === 1) return;
+  if (levelSource(full, lv) === lv) {
+    full = clearLevel(full, lv);
+    toast(`Tầng ${lv} quay lại giống tầng ${levelSource(full, lv)}`);
+  } else {
+    full = setLevel(full, lv, JSON.parse(JSON.stringify(levelOf(full, lv))));
+    toast(`Đã chép sang tầng ${lv}. Giờ sửa tầng này không ảnh hưởng tầng khác`);
+  }
+  showLevel(lv);
+  dirty = true; rebuild3d(); scheduleSave();
+});
+// Danh sách phòng và diện tích (theo tim tường)
+function renderRooms() {
+  if (!full) return;
+  const rs = ed.rooms(), A = rs.reduce((t, r) => t + r.area, 0);
+  const f1 = (v) => String(Math.round(v * 10) / 10).replace('.', ',');
+  let all = 0;
+  for (let n = 1; n <= full.floors; n++) all += n === lv ? A : findRooms(levelOf(full, n)).reduce((t, r) => t + r.area, 0);
+  $('rooms').innerHTML = rs.length
+    ? `<table class="rooms-list"><tbody>${rs.map((r) => `<tr><td>${esc(r.name)}</td><td>${f1(r.area)} m²</td></tr>`).join('')}<tr class="tot"><td>Cộng tầng ${lv}</td><td>${f1(A)} m²</td></tr>${full.floors > 1 ? `<tr class="tot"><td>Cộng ${full.floors} tầng</td><td>${f1(all)} m²</td></tr>` : ''}</tbody></table><p class="muted">Diện tích tính theo tim tường. Phòng chỉ được nhận khi tường khép kín; đặt Tên phòng bên trong để đặt tên.</p>`
+    : '<p class="muted">Chưa có phòng khép kín. Vẽ tường bao quanh thành vòng kín thì phòng và diện tích tự hiện.</p>';
+}
+
 /* ---------- công trình dùng chung ---------- */
 let curId = '', stamp = '', saveT = null;
 const setName = mountBar($('pbar'), 'matbang', { onSwitch: (id) => { saveNow(); openId(id); } });
@@ -88,8 +151,9 @@ function syncParams(plan, prev) {
   const patch = { floors: Math.max(1, plan.floors), fh: Math.round((plan.wallH + 0.2) * 100) / 100 };
   let note = '';
   try {
-    if (!plan.walls.length && plan.cols.length < 4) throw new Error('trống');
-    const r = dxfToPlan(planToDxf(plan));
+    const p1 = levelPlan(plan, 1);
+    if (!p1.walls.length && p1.cols.length < 4) throw new Error('trống');
+    const r = dxfToPlan(planToDxf(p1));
     const same = prev && JSON.stringify([prev.sx, prev.sy]) === JSON.stringify([r.sx, r.sy]);
     Object.assign(patch, { sx: r.sx, sy: r.sy, mask: r.mask, arch: { ...r.arch, file: 'mặt bằng ' + plan.name } }, same ? {} : { core: null, equip: null });
     note = `Tiến độ 4D dùng lưới ${r.sx.length} × ${r.sy.length} nhịp, ${r.report.matched} cột`;
@@ -101,7 +165,8 @@ function saveNow() {
   if (!curId) return;
   const p = PR.getById(curId);
   if (!p) return;
-  const plan = ed.getPlan(), { patch, note } = syncParams(plan, p.params);
+  if (!full) return;
+  const plan = full, { patch, note } = syncParams(plan, p.params);
   const params = normalizeParams({ ...PR.DEFAULT_PARAMS, ...p.params, ...patch });
   const L = layout(params);
   const ok = PR.updateProject(curId, { name: plan.name, plan, params, stats: { ...(p.stats || {}), floors: params.floors, base: params.base, W: Math.round(L.W * 10) / 10, D: Math.round(L.D * 10) / 10, area: Math.round(L.area) }, ...(p.thumb ? {} : { thumb: thumb() }) });
@@ -120,13 +185,14 @@ function thumb() {
     return c.toDataURL('image/jpeg', 0.7);
   } catch { return ''; }
 }
-function loadPlan(p, msg) {
-  ed.setPlan(p);
+function loadPlan(p, msg, keepLevel = false) {
+  full = p;
+  showLevel(keepLevel ? lv : 1);
   $('name').value = p.name;
   $('floors').value = p.floors;
   $('wallH').value = p.wallH;
   $('wallT').value = p.wallT;
-  V.build(p, { keepView: false });
+  V.build(full, { keepView: false });
   dirty = false;
   $('saved').textContent = msg || '';
 }
@@ -176,7 +242,7 @@ function pick() { chooseProject({ title: 'Chọn công trình để vẽ mặt b
 watchProject(() => curId, () => stamp, (p) => {
   if (dirty || !p.plan) { stamp = p.savedAt; return; }
   stamp = p.savedAt;
-  try { loadPlan(sanitize({ ...p.plan, name: p.name }), 'Đã cập nhật theo thay đổi ở tab khác'); setName(p.name); } catch {}
+  try { loadPlan(sanitize({ ...p.plan, name: p.name }), 'Đã cập nhật theo thay đổi ở tab khác', true); setName(p.name); } catch {}
 });
 const setting = (id, key, min, max) => $(id).addEventListener('change', (e) => {
   const v = +e.target.value;
@@ -187,27 +253,27 @@ setting('floors', 'floors', 1, 10);
 setting('wallH', 'wallH', 2.2, 8);
 setting('wallT', 'wallT', 0.05, 1);
 $('name').addEventListener('change', (e) => ed.commitPlan((p) => { p.name = e.target.value.trim().slice(0, 80) || 'Công trình'; }));
-$('sample').addEventListener('click', () => { const s = samplePlan(); s.name = ed.getPlan().name; ed.commitPlan((p) => Object.assign(p, s)); V.build(ed.getPlan(), { keepView: false }); ed.fit(); toast('Đã thay bằng mẫu nhà phố, bấm Hoàn tác để quay lại'); });
-$('blank').addEventListener('click', () => { const n = ed.getPlan().name; ed.commitPlan((p) => Object.assign(p, { ...emptyPlan(), name: n, floors: p.floors, wallH: p.wallH })); setTool('wall'); toast('Đã xoá hết, bấm Hoàn tác để quay lại'); });
+$('sample').addEventListener('click', () => { const s = samplePlan(); ed.commitPlan((p) => { for (const k of PARTS) p[k] = s[k]; if (lv === 1 && p.floors < 3) p.floors = 3; }); V.build(full, { keepView: false }); ed.fit(); toast(`Đã thay tầng ${lv} bằng mẫu nhà phố, bấm Hoàn tác để quay lại`); });
+$('blank').addEventListener('click', () => { ed.commitPlan((p) => { for (const k of PARTS) p[k] = []; }); setTool('wall'); toast(`Đã xoá hết tầng ${lv}, bấm Hoàn tác để quay lại`); });
 
 /* ---------- xuất / nhập ---------- */
 $('dxf').addEventListener('click', () => {
   const p = ed.getPlan();
   if (!p.walls.length) { toast('Chưa có tường nào để xuất'); return; }
-  download(new Blob([planToDxf(p)], { type: 'application/dxf' }), fileName(p.name) + '.dxf');
+  download(new Blob([planToDxf(p)], { type: 'application/dxf' }), fileName(p.name) + (full.floors > 1 ? '-tang-' + lv : '') + '.dxf');
 });
 $('glb').addEventListener('click', async () => {
   try { download(await V.exportGLB(), fileName(ed.getPlan().name) + '.glb'); } catch { toast('Không xuất được GLB'); }
 });
 $('png').addEventListener('click', () => { const a = document.createElement('a'); a.href = V.snapshot(); a.download = fileName(ed.getPlan().name) + '-3d.png'; a.click(); });
-$('json').addEventListener('click', () => download(new Blob([JSON.stringify({ ...ed.getPlan(), format: FORMAT }, null, 2)], { type: 'application/json' }), fileName(ed.getPlan().name) + '.matbang.json'));
+$('json').addEventListener('click', () => download(new Blob([JSON.stringify({ ...full, format: FORMAT }, null, 2)], { type: 'application/json' }), fileName(full.name) + '.matbang.json'));
 $('importBtn').addEventListener('click', () => $('importFile').click());
 $('importFile').addEventListener('change', async (e) => {
   const f = e.target.files[0];
   if (!f) return;
   let d = null;
   try { d = JSON.parse(await f.text()); } catch { toast('File không phải mặt bằng Skyline 4D. Hãy chọn file .matbang.json đã xuất từ ứng dụng này.'); }
-  if (d) { try { const p = sanitize(d); ed.commitPlan((q) => Object.assign(q, p, { name: ed.getPlan().name })); V.build(ed.getPlan(), { keepView: false }); ed.fit(); toast('Đã nhập mặt bằng vào công trình này'); } catch (err) { toast(err.message || 'File không đọc được'); } }
+  if (d) { try { const p = sanitize(d); loadPlan({ ...p, name: full.name }, ''); ed.fit(); dirty = true; scheduleSave(); toast('Đã nhập mặt bằng (mọi tầng) vào công trình này'); } catch (err) { toast(err.message || 'File không đọc được'); } }
   e.target.value = '';
 });
 $('toSchedule').addEventListener('click', () => { saveNow(); location.href = '/tien-do-4d/#cong-trinh'; });
@@ -215,7 +281,7 @@ $('toQto').addEventListener('click', () => { saveNow(); location.href = '/du-toa
 
 /* ---------- bản vẽ nền ---------- */
 let under = null;
-function applyUnder(u) { under = u; ed.setUnderlay(u); V.setUnderlay(u); V.build(ed.getPlan(), { keepView: false }); if (!ed.getPlan().walls.length) ed.fit(); }
+function applyUnder(u) { under = u; ed.setUnderlay(u); V.setUnderlay(u); V.build(full, { keepView: false }); if (!ed.getPlan().walls.length) ed.fit(); }
 let convertDxfWalls = false;
 async function loadUnder() {
   const f = $('underFile').files[0];
@@ -227,9 +293,11 @@ async function loadUnder() {
     if (/\.dxf$/i.test(f.name)) {
       if (convertDxfWalls) {
         const r = dxfToEditableWalls(await f.text());
-        ed.commitPlan(p => { p.walls = r.walls; p.openings = []; p.cols = []; p.labels = []; });
-        V.build(ed.getPlan(), { keepView: false }); ed.fit();
-        msg.textContent = 'Đã chuyển '+r.count+' nét trên layer tường thành đối tượng tường. Kiểm tra và chỉnh lại trước khi dựng 3D.'; toast(msg.textContent);
+        const had = ed.getPlan().walls.length;
+        ed.commitPlan((p) => { p.walls = r.walls; p.openings = r.openings; p.cols = []; p.labels = []; });
+        V.build(full, { keepView: false }); ed.fit();
+        msg.textContent = `Đã ghép ${r.faces} nét trên layer tường thành ${r.count} tường theo tim (${r.paired} tường ghép từ 2 mặt` + (r.single ? `, ${r.single} nét lẻ giữ dày 100 mm, nên kiểm tra lại` : '') + `). Tự đặt ${r.doors} cửa đi, ${r.windows} cửa sổ ở chỗ tường bị ngắt.` + (had ? ` Đã thay mặt bằng cũ của tầng ${lv} (${had} tường), bấm Hoàn tác để quay lại.` : '') + ' Đặt cột và tên phòng để Tiến độ 4D dựng kết cấu, dự toán gọi đúng tên phòng.';
+        toast(msg.textContent);
         convertDxfWalls = false; $('underFile').value = ''; return;
       }
       const r = dxfToLines(await f.text());

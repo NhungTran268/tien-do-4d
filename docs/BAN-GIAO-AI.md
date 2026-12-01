@@ -6,7 +6,7 @@ Phần 1 là quy tắc làm việc, phần 2 mô tả kho công trình, phần 3
 - Kho mã: https://github.com/NhungTran268/tien-do-4d (nhánh `main`)
 - Web: https://skyline4d.netlify.app
 - Bảng theo dõi tiến trình (Google Sheets của chủ dự án): https://docs.google.com/spreadsheets/d/1dcevKF4aKkGHSragRnzY6aXSQwiy8-cF9R1-pv_Z46s/edit
-- Cập nhật lần cuối: v0.11.2 (đang triển khai trên nhánh giai-doan-2-mat-bang), 30/11/2026
+- Cập nhật lần cuối: v0.12 (nhánh `giai-doan-2-mat-bang`, PR #1, chưa đưa lên web chính), 01/12/2026
 
 ## Phải đọc trước khi làm
 
@@ -46,7 +46,8 @@ Phần 1 là quy tắc làm việc, phần 2 mô tả kho công trình, phần 3
   - `npm run build` không lỗi.
   - Mở thử cả ba ứng dụng (`/mat-bang/`, `/tien-do-4d/`, `/du-toan/`) và trang chủ, console không có lỗi.
   - Thử chuyển qua lại giữa ba ứng dụng bằng thanh công trình.
-- Commit message viết tiếng Việt, mở đầu bằng số phiên bản (`v0.12: ...`); tăng `version` trong `package.json`.
+- Commit message viết tiếng Việt, mở đầu bằng số phiên bản (`v0.13: ...`); tăng `version` trong `package.json`.
+- Việc lớn làm trên nhánh riêng và mở PR để Netlify tạo bản thử (Deploy Preview). Chỉ gộp vào `main` (đưa lên web chính) khi chủ dự án đồng ý.
 - Thêm kiểm thử vào `tests/` cho phần logic mới (tính toán, đọc file, định dạng dữ liệu).
 
 ---
@@ -113,6 +114,11 @@ Toạ độ trong `params` (thiết bị, `arch.walls`) tính bằng mét, **g�
 | `openings` | `[{ id, wall, type: 'door' \| 'window', u, w, h, sill }]`: `u` là khoảng cách từ đầu tường (m) |
 | `cols` | `[{ id, x, z, s }]`: `s` là cạnh cột (m) |
 | `labels` | `[{ id, x, z, text }]`: tên phòng |
+| `levels` | Có thể thiếu. `{ "2": { walls, openings, cols, labels }, ... }`: tầng vẽ riêng. Các trường gốc ở trên là **tầng 1** |
+
+**Tầng** (từ v0.12): tầng n không có trong `levels` thì giống tầng ngay dưới nó. Luôn đọc một tầng qua `levelOf(plan, n)` hoặc `levelPlan(plan, n)` trong `src/floorplan/model.js`, ghi qua `setLevel`, bỏ vẽ riêng qua `clearLevel`. Đừng đọc thẳng `plan.walls` khi cần tầng khác tầng 1. Trình vẽ chỉ giữ một bản sao của tầng đang xem; `src/floorplan/main.js` gộp lại vào mặt bằng đầy đủ sau mỗi thay đổi.
+
+**Phòng**: không lưu, luôn tính lại từ tường bằng `findRooms(tầng)` (đồ thị phẳng từ tim tường, diện tích theo tim tường; tên lấy từ `labels` nằm trong phòng).
 
 Toạ độ trong `plan` tính bằng mét, **gốc ở góc trên bên trái**, x sang phải, z xuống dưới (phía mặt tiền). Khác với `params`, đừng trộn hai hệ toạ độ.
 
@@ -181,12 +187,15 @@ Nguồn chính là `docs/YEU-CAU.md`; phần này chỉ tóm tắt.
 **Thứ tự đã chốt**
 
 1. ✅ Gộp một công trình dùng chung (v0.11). Xuất file và Khôi phục bản lưu giữ cả mặt bằng (v0.11.1).
-2. 🔄 Dựng mặt bằng: DXF thành tường sửa được; gõ kích thước; tự nhận phòng và diện tích; vẽ riêng từng tầng. Phạm vi đã chốt; đang triển khai trên nhánh `giai-doan-2-mat-bang`. Bản đầu bổ sung nhập chiều dài tường (mm) và chuyển nét DXF trên layer tường thành tường editable.
+2. ✅ Dựng mặt bằng (v0.12, nhánh `giai-doan-2-mat-bang`, PR #1): DXF thành tường theo tim (ghép 2 nét mặt tường), gõ chiều dài mm, tự nhận phòng và diện tích, vẽ riêng từng tầng. Chờ chủ dự án xác nhận mới gộp vào `main`. Ghi chú chi tiết ở `docs/YEU-CAU.md`, mục "Ghi chú mục 2".
 3. Dự toán: dòng tự nhập, bảng đơn giá riêng, thông tin công trình, in PDF, dòng tiền theo tiến độ. Cần xem lại đơn giá: nhà phố 5 × 18 m, 3 tầng ra phần bao che & hoàn thiện khoảng 2,9 tỷ, có vẻ cao.
 4. Đổi thẻ "Đối tượng 3D" thành "Nội thất 3D", hoặc gộp tạm cho đúng thực tế.
 5. ✅ Quản trị (Admin).
+6. 💡 Floor Explorer (#27): xem chi tiết từng tầng trong Tiến độ 4D. Đặc tả ở tab "Chi tiết Floor Explorer" của bảng Google Sheets. Chưa có code, chờ chốt phạm vi giai đoạn 1.
 
 **Đang chờ chủ dự án**
+
+- Xác nhận gộp PR #1 (v0.12) vào `main`.
 
 - File DXF thật "Concept Nội thất Tầng 1 nhà ông Phong.dxf" (đang đọc ra sai lưới) và 2–3 file thật khác để làm bộ kiểm thử.
 - Chọn khách hàng chính: nhà phố hay cao tầng.

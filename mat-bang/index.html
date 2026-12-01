@@ -23,6 +23,10 @@
 <div id="pbar"></div>
 
 <div class="tools" role="toolbar" aria-label="Công cụ vẽ">
+ <div class="grp lvbar" id="levelBar" hidden>
+  <label>Tầng <select id="level" aria-label="Tầng đang vẽ"></select></label>
+  <button id="levelOwn" hidden></button>
+ </div>
  <div class="grp" id="toolBtns">
   <button data-tool="select" title="Chọn, kéo, xoá (V)"><svg viewBox="0 0 20 20"><path d="M4 2l11 9-5 1 3 6-2 1-3-6-4 3z"/></svg>Chọn</button>
   <button data-tool="wall" title="Vẽ tường: bấm từng điểm, bấm đúp hoặc Esc để dừng (W)"><svg viewBox="0 0 20 20"><path d="M2 8h16v4H2z"/></svg>Tường</button>
@@ -70,6 +74,10 @@
    <button id="sample">Thay bằng mẫu nhà phố</button><button id="blank">Xoá hết, vẽ lại</button>
   </div>
   <p class="saved" id="saved"></p>
+ </div>
+ <div class="card">
+  <h2>Phòng & diện tích</h2>
+  <div id="rooms"></div>
  </div>
  <div class="card" id="propsCard">
   <h2>Thuộc tính</h2>

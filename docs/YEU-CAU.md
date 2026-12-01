@@ -33,8 +33,8 @@ Trạng thái: ✅ xong · 🔄 đang làm / làm một phần · ⏳ chờ ch�
 | 23 | Thêm Admin như WordPress: sửa web, tải ảnh, sửa mã code | ✅ | /quan-tri/ + /admin (Decap CMS). **Chờ chủ dự án bật đăng nhập GitHub OAuth** |
 | 24 | Bảng tính lưu dự án + câu lệnh để ChatGPT (AI khác) làm tiếp | ✅ | Google Sheets "Skyline 4D – Sổ dự án và bàn giao" + docs/BAN-GIAO-AI.md |
 | 25 | Bộ tài liệu bàn giao: BAN-GIAO-AI.md mô tả kho `skyline.projects.v2` và `skyline.current`; README tổng thể; danh sách tài liệu phải đọc | ✅ | v0.11.1. Kèm sửa lỗi Xuất file và Khôi phục bản lưu làm mất mặt bằng; bỏ các khoá chuyển dữ liệu cũ |
-
-| 26 | Giai đoạn 2 mặt bằng: nhập chiều dài tường chính xác, nền hình học cho DXF/phòng/tầng | 🔄 | Đang triển khai trên nhánh `giai-doan-2-mat-bang`; nhập chiều dài và chuyển nét layer tường DXF thành tường editable bước đầu |
+| 26 | Mục 2 Dựng mặt bằng: DXF thành tường sửa được, gõ kích thước (mm), tự nhận phòng và diện tích, vẽ riêng từng tầng | ✅ | v0.12 (nhánh `giai-doan-2-mat-bang`, PR #1). ChatGPT làm bước đầu (01/12), Claude sửa và hoàn thành. **Chờ chủ dự án xác nhận để đưa lên web chính** |
+| 27 | Floor Explorer: xem chi tiết từng tầng trong Tiến độ 4D (chọn/ẩn tầng, tách tầng, camera, kích thước, bảng cấu kiện, mặt cắt, liên kết 4D) | 💡 | ChatGPT đã viết đặc tả 01/12 (tab "Chi tiết Floor Explorer" trong bảng Google Sheets). Chưa có code. Chờ chốt phạm vi giai đoạn 1 |
 
 ## Ghi chú mục 1 (19:36)
 
@@ -43,15 +43,33 @@ Trạng thái: ✅ xong · 🔄 đang làm / làm một phần · ⏳ chờ ch�
 - Công trình tạo ở Tiến độ 4D mở sang Mặt bằng thì có sẵn cột theo lưới và tường (lấy từ DXF nếu có, không thì tường bao).
 - Cần xem lại ở mục 3: nhà phố 5 × 18 m, 3 tầng ra phần Bao che & hoàn thiện ~2,9 tỷ, có vẻ cao.
 
+## Ghi chú mục 2 (01/12/2026)
+
+- ChatGPT (PR #1) làm bước đầu: ô Chiều dài (mm) cho tường, nút chuyển nét DXF layer tường thành tường.
+- Claude rà và sửa:
+  - Bản vẽ DXF vẽ mỗi bức tường bằng 2 nét. Bản PR biến mỗi nét thành 1 tường dày 200 → tường nhân đôi, 3D sai, xây/trát trong dự toán gấp đôi. Nay ghép 2 nét thành 1 tường theo tim, dày bằng khoảng cách 2 nét; xử lý cả chỗ tường chữ T.
+  - Chỗ tường bị ngắt ngắn (≤ 1,6 m) được nối lại và tự đặt ô cửa (cửa sổ nếu ở đó có nét layer cửa sổ).
+  - Đầu tường được kéo vào tim tường vuông góc cho kín góc.
+  - Chỉnh chiều dài chính xác tới mm (bản PR làm tròn 10 mm) và kéo theo tường nối ở đầu cuối.
+  - Chuyển DXF thay mặt bằng tầng đang vẽ, có thông báo và Hoàn tác được.
+- Làm thêm:
+  - Tự nhận phòng khép kín, ghi diện tích ngay trên bản vẽ, thẻ "Phòng & diện tích" có cộng từng tầng và cả nhà. Diện tích theo tim tường.
+  - Vẽ riêng từng tầng: tầng không vẽ riêng thì giống tầng ngay dưới. Sửa ở tầng đang "giống tầng dưới" thì tầng đó tự thành vẽ riêng; có nút "Bỏ vẽ riêng".
+  - 3D dựng đúng từng tầng. Dự toán cộng xây/trát/cửa theo từng tầng; lát nền theo diện tích phòng thay cho khung bao.
+- Còn giới hạn: diện tích theo tim tường (chưa trừ nửa bề dày tường để ra thông thủy); chuyển DXF chưa nhận cột và tên phòng từ bản vẽ; Tiến độ 4D vẫn dựng kết cấu theo tầng 1.
+
 ## Thứ tự làm đã chốt (19:20)
 
 1. ✅ Gộp thành một Công trình dùng chung cho Tiến độ 4D, Dựng mặt bằng, Dự toán (v0.11): thanh công trình chung, tự lưu, sửa ở tab này thì tab kia tự cập nhật
-2. 🔄 Dựng mặt bằng: DXF thành tường sửa được, gõ kích thước, phòng và diện tích, vẽ riêng từng tầng
+2. ✅ Dựng mặt bằng: DXF thành tường sửa được, gõ kích thước, phòng và diện tích, vẽ riêng từng tầng (v0.12, chờ đưa lên web chính)
 3. ⏳ Dự toán: dòng tự nhập, bảng đơn giá riêng, thông tin công trình, in PDF, dòng tiền theo tiến độ
 4. ⏳ Thẻ Đối tượng 3D → Nội thất 3D (hoặc gộp tạm)
 5. ✅ Quản trị (Admin)
 
 ## Việc đang chờ chủ dự án quyết
+
+- Xác nhận đưa v0.12 (PR #1) lên web chính, sau khi xem bản thử.
+- Chốt phạm vi Floor Explorer giai đoạn 1 (#27).
 
 - Gửi file DXF nhà ông Phong (và 2–3 file thật khác) để làm bộ kiểm thử.
 - Chọn khách hàng chính: nhà phố hay cao tầng (đã có chế độ nhà phố tự nhận).
