@@ -66,7 +66,8 @@
   <div class="ov views" id="views"><button data-v="all" aria-pressed="true">Tổng thể</button><button data-v="front">Mặt đứng</button><button data-v="top">Mặt bằng</button><button data-v="pit">Soi hầm</button><button data-v="close">Bám tầng</button><button id="fxBtn" aria-expanded="false" aria-controls="fx">Xem từng tầng</button></div>
   <section class="ov fx" id="fx" hidden aria-label="Xem từng tầng">
    <div class="fx-h"><b>Xem từng tầng</b><button id="fxClose" aria-label="Đóng xem từng tầng">×</button></div>
-   <div class="fx-mode" role="group" aria-label="Chế độ xem tầng"><button data-m="all">Tổng thể</button><button data-m="only">Chỉ tầng này</button><button data-m="plan">Mặt bằng tầng</button><button data-m="split">Tách tầng</button></div>
+   <div class="fx-mode" role="group" aria-label="Chế độ xem tầng"><button data-m="all">Tổng thể</button><button data-m="only">Chỉ tầng này</button><button data-m="plan">Mặt bằng tầng</button><button data-m="split">Tách tầng</button><button data-m="section">Mặt cắt</button></div>
+   <div id="fxSec" class="fx-sec" hidden><div role="group" aria-label="Hướng cắt"><button data-ax="z" aria-pressed="true">Cắt ngang nhà</button><button data-ax="x" aria-pressed="false">Cắt dọc nhà</button></div><label>Vị trí cắt <input type="range" id="fxPos" min="2" max="98" value="50"></label></div>
    <ul id="fxList"></ul>
    <div id="fxInfo" class="fx-info" aria-live="polite"></div>
    <div class="fx-f"><button id="fxUp">▲ Tầng trên</button><button id="fxDown">▼ Tầng dưới</button><button id="fxAll">Hiện tất cả</button><button id="fxHome">Về toàn cảnh</button></div>

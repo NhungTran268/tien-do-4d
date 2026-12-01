@@ -87,6 +87,6 @@ Hệ quả cho người dùng: dữ liệu chỉ có trên đúng trình duyệt
 
 Thứ tự chi tiết và trạng thái nằm trong `docs/YEU-CAU.md`. Tóm tắt các bước tiếp theo:
 
-1. Floor Explorer giai đoạn 3 (mặt cắt); Nội thất mức 2 (mẫu đồ thật, vật liệu).
+1. Nội thất mức 2 (mẫu đồ thật, vật liệu).
 2. Giao diện nhiều thứ tiếng.
 3. Về sau: tài khoản và lưu công trình trên máy chủ; nhập IFC từ Revit; sửa tiến độ trên bảng, baseline, % thực tế.

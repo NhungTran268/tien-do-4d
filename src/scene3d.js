@@ -116,7 +116,7 @@ function banner(txt,w,h){
 export function build(_P,_T,_K){
  P=_P;T=_T;K=_K;
  if(G){S.remove(G);G.traverse(o=>{o.geometry&&o.geometry.dispose();if(o.isSprite||(o.material&&o.material.isMeshBasicMaterial)){o.material.map&&o.material.map.dispose();o.material.dispose()}})}
- G=new THREE.Group();S.add(G);objs=[];spin=[];fxDim=null;
+ G=new THREE.Group();S.add(G);objs=[];spin=[];fxDim=null;if(secMats){for(const [m,sd] of secMats)m.side=sd;secMats=null}
  const L=layout(P),{gx,gz,on,runs,core,equip}=L,nx=L.nx,ny=L.ny;
  const archW=(P.arch&&P.arch.walls)||[];
  const B=P.base,W=L.W,D=L.D,H=P.floors*P.fh,depth=B?B*P.bh+1:1.5;
@@ -268,7 +268,7 @@ export function build(_P,_T,_K){
  /* mốc khu vực */
  [['1',0,SD/2-3],['2',shx+5,shz],['3',-SW/2+13,-SD/2+7],['4',equip.tc2.x+3.5,equip.tc2.z+3.5],['5',hx-2.5,hz+3]].forEach(([nn,x,z])=>add(label(nn,1.6,1),x,1.1,z));
  fxBox=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1,1,1)),new THREE.LineBasicMaterial({color:0xe4002b,depthTest:false,transparent:true}));fxBox.renderOrder=9;fxBox.visible=false;G.add(fxBox);
- fx.sel=Math.max(-P.base,Math.min(P.floors-1,fx.sel));fxPlace();
+ fx.sel=Math.max(-P.base,Math.min(P.floors-1,fx.sel));fxSection();fxPlace();
  setView(view);
  return pours;
 }
@@ -293,7 +293,7 @@ export function update(day,cut){
   if(u.grow)ob.scale.y=act?Math.max(.05,Math.min(1,(day-k.es)/k.dur)):1;
  }
  const pr=pours.find(p=>day>=p.s&&day<p.e),u=pump.userData;
- const on=!!pr&&(pr.y<=P.fh*(cut+1))&&fx.mode!=='only'&&fx.mode!=='plan'&&fx.mode!=='split';pump.visible=u.b1.visible=u.b2.visible=u.hose.visible=on;
+ const on=!!pr&&(pr.y<=P.fh*(cut+1))&&fx.mode!=='only'&&fx.mode!=='plan'&&fx.mode!=='split'&&fx.mode!=='section';pump.visible=u.b1.visible=u.b2.visible=u.hose.visible=on;
  if(on){const base=new THREE.Vector3(u.x,3,u.z-2),tgt=new THREE.Vector3(u.tx,pr.y+2.5,u.tz),el=new THREE.Vector3(u.x,Math.max(pr.y+9,10),dims.D/2+7);
   u.b1.position.copy(base);u.b1.lookAt(el);u.b1.scale.z=base.distanceTo(el);u.b2.position.copy(el);u.b2.lookAt(tgt);u.b2.scale.z=el.distanceTo(tgt);u.hose.position.copy(tgt);u.hose.scale.y=2.3}
 }
@@ -306,7 +306,7 @@ export function setView(v){
 
 /* ===== Xem từng tầng (Floor Explorer): chỉ đổi cách hiển thị, không đổi dữ liệu công trình ===== */
 // fl: -b là tầng hầm b, 0..n-1 là tầng 1..n. deck: dầm, sàn, cốp pha ở trần của tầng đó.
-const fx = { mode: 'off', sel: 0, hidden: new Set() };
+const fx = { mode: 'off', sel: 0, hidden: new Set(), axis: 'z', pos: 0.5 };
 let fxBox = null;
 const CRANES = new Set(['crane', 'hoist', 'climb', 'gond']);
 function fxShow(u) {
@@ -314,6 +314,7 @@ function fxShow(u) {
   if (fx.hidden.has(u.fl)) return false;
   if (fx.mode === 'only') return u.deck ? u.fl === fx.sel - 1 : u.fl === fx.sel;
   if (fx.mode === 'split') return !CRANES.has(u.kind) && u.fl !== -99;
+  if (fx.mode === 'section') return !CRANES.has(u.kind);
   if (fx.mode === 'plan') {
     if (CRANES.has(u.kind)) return false;
     if (u.fl === -99) return true;
@@ -330,6 +331,7 @@ function fxLift(fl) {
 let fxDim = null;
 function fxDims(z) {
   if (fxDim) { G.remove(fxDim); fxDim.traverse((o) => { o.geometry && o.geometry.dispose(); o.material && o.material.map && o.material.map.dispose(); }); fxDim = null; }
+  if (fx.mode === 'section') { fxLevels(); return; }
   if (!z || fx.mode === 'off' || fx.mode === 'all' || fx.hidden.has(fx.sel)) return;
   const { W, D } = dims, y = z.y0 + fxLift(fx.sel) + 0.05, o = 2.2, t = 0.6;
   const pts = [
@@ -345,6 +347,51 @@ function fxDims(z) {
   a.position.set(0, y + 0.9, D / 2 + o); b.position.set(W / 2 + o, y + 0.9, 0);
   for (const s of [a, b]) { s.material.depthTest = false; s.renderOrder = 11; fxDim.add(s); }
   G.add(fxDim);
+}
+// Mặt cắt: vạch cao độ từng tầng ngay trên mặt cắt, tầng đang chọn tô đỏ
+function fxLevels() {
+  const { W, D } = dims, ax = fx.axis === 'x', c = (fx.pos - 0.5) * (ax ? W : D) - 0.05, span = ax ? D : W;
+  const k = ax ? -1 : 1, P2 = (u, y) => (ax ? [c, y, k * u] : [k * u, y, c]); // nhãn luôn ở bên phải màn hình
+  fxDim = new THREE.Group();
+  const all = floors(), top = all.length ? all[all.length - 1].y1 : 0, lv = all.map((z) => ({ y: z.y0, name: z.name, fl: z.fl })).concat([{ y: top, name: 'Mái', fl: 999 }]);
+  const pts = [], red = [];
+  for (const z of lv) (z.fl === fx.sel ? red : pts).push(...P2(-span / 2 - 1, z.y), ...P2(span / 2 + 3.5, z.y));
+  for (const [arr, col] of [[pts, 0x333333], [red, 0xe4002b]]) {
+    if (!arr.length) continue;
+    const g = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(arr, 3));
+    const l = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: col, depthTest: false }));
+    l.renderOrder = 10; fxDim.add(l);
+  }
+  const m = (v) => (v > 0 ? '+' : '') + (Math.round(v * 100) / 100).toLocaleString('vi-VN') + ' m';
+  for (const z of lv) {
+    const sp = label(`${z.name} ${m(z.y)}`, 1.5);
+    const w = sp.scale.x;
+    sp.position.set(...P2(span / 2 + 4 + w / 2, z.y + 0.7));
+    sp.material.depthTest = false; sp.renderOrder = 11; fxDim.add(sp);
+  }
+  G.add(fxDim);
+}
+// Mặt cắt: một mặt phẳng cắt đứng toàn bộ công trình. axis 'z' = cắt ngang nhà (nhìn từ mặt tiền),
+// 'x' = cắt dọc nhà (nhìn từ bên phải). pos 0..1 là vị trí cắt dọc theo chiều sâu / chiều rộng.
+const secPlane = new THREE.Plane();
+let secMats = null;
+function fxSection() {
+  const on = fx.mode === 'section' && !!G;
+  if (!on) {
+    R.clippingPlanes = [];
+    if (secMats) { for (const [m, side] of secMats) { m.side = side; m.needsUpdate = true; } secMats = null; }
+    return;
+  }
+  const { W, D } = dims;
+  if (fx.axis === 'x') secPlane.set(new THREE.Vector3(-1, 0, 0), (fx.pos - 0.5) * W);
+  else secPlane.set(new THREE.Vector3(0, 0, -1), (fx.pos - 0.5) * D);
+  R.clippingPlanes = [secPlane];
+  // Thấy được mặt trong của cấu kiện bị cắt
+  if (!secMats) {
+    secMats = new Map();
+    G.traverse((o) => { if (o.isMesh && o.material && !o.material.isSpriteMaterial && !secMats.has(o.material)) secMats.set(o.material, o.material.side); });
+    for (const m of secMats.keys()) { m.side = THREE.DoubleSide; m.needsUpdate = true; }
+  }
 }
 // Danh sách tầng: [{ fl, name, y0, y1 }] từ hầm sâu nhất tới tầng trên cùng
 export function floors() {
@@ -369,10 +416,13 @@ export function setExplorer(o = {}) {
   if (o.sel != null && P) fx.sel = Math.max(-P.base, Math.min(P.floors - 1, o.sel));
   if (o.hidden) fx.hidden = new Set(o.hidden);
   if (o.padLeft != null) fx.padLeft = o.padLeft;
+  if (o.axis) fx.axis = o.axis;
+  if (o.pos != null) fx.pos = Math.max(0.02, Math.min(0.98, o.pos));
+  fxSection();
   fxPlace();
   if (P) update(lastDay, lastCut);
   if (o.focus) focusFloor();
-  return { mode: fx.mode, sel: fx.sel, hidden: [...fx.hidden] };
+  return { mode: fx.mode, sel: fx.sel, hidden: [...fx.hidden], axis: fx.axis, pos: fx.pos };
 }
 // Camera tới tầng đang chọn: giữ hướng nhìn, đặt tâm vào giữa tầng; chế độ mặt bằng thì nhìn thẳng xuống
 // padLeft: số điểm ảnh bị bảng điều khiển che bên trái, dịch công trình sang phải cho khỏi bị che
@@ -384,7 +434,18 @@ export function focusFloor(padLeft = fx.padLeft || 0) {
   const vw = R.domElement.clientWidth || 800;
   const pad = vw > 700 ? padLeft : 0;
   const shiftAt = (dist) => (pad / 2 / vw) * 2 * dist * Math.tan((cam.fov * Math.PI) / 360) * cam.aspect;
-  if (fx.mode === 'plan') {
+  if (fx.mode === 'section') {
+    // Đủ rộng để thấy hết bề ngang mặt cắt và cột nhãn cao độ bên phải, chừa phần bị bảng che
+    const span = (fx.axis === 'x' ? dims.D : dims.W) + 16, t = Math.tan((cam.fov * Math.PI) / 360);
+    const use = vw > 700 ? Math.max(0.4, 1 - pad / vw) : 1;
+    const dist = Math.max(span / (2 * t * cam.aspect * use), ((z.y1 - z.y0) * 7) / (2 * t)) * 1.05;
+    const dir = fx.axis === 'x' ? new THREE.Vector3(1, 0.12, 0) : new THREE.Vector3(0, 0.12, 1);
+    dir.normalize();
+    const right = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), dir).normalize();
+    const tgt = new THREE.Vector3(0, (z.y0 + z.y1) / 2, 0).addScaledVector(right, 6 - shiftAt(dist));
+    ctl.target.copy(tgt);
+    cam.position.copy(tgt).add(dir.multiplyScalar(dist));
+  } else if (fx.mode === 'plan') {
     const h = R0 * 2 + 12, sx = shiftAt(h);
     cam.position.set(-sx, z.y0 + h, 0.01);
     ctl.target.set(-sx, z.y0, 0);

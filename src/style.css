@@ -166,6 +166,11 @@ input[type=date]{font:inherit;font-size:16px;height:40px;padding:0 8px;border:1p
 .fx{width:290px;overflow:auto}
 #fxList{flex:none;max-height:190px;position:relative}
 .fx-mode{flex-wrap:wrap}.fx-mode button{flex:1 1 45%}
+.fx-sec[hidden]{display:none}
+.fx-sec{display:flex;flex-direction:column;gap:4px;font-size:12px}
+.fx-sec div{display:flex;gap:3px}.fx-sec button{flex:1;min-height:30px;font-size:12px;padding:0 4px;border-color:var(--line)}
+.fx-sec button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.fx-sec label{display:flex;align-items:center;gap:6px}.fx-sec input{flex:1}
 .fx-info h3{margin:2px 0 4px;font-size:14px}
 .fx-info dl{display:grid;grid-template-columns:auto 1fr;gap:1px 8px;margin:0 0 6px;font-size:12px}
 .fx-info dt{color:var(--mut)}.fx-info dd{margin:0;text-align:right}
