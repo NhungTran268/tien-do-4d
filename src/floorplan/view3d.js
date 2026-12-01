@@ -3,9 +3,66 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { GLTFExporter } from 'three/examples/jsm/exporters/GLTFExporter.js';
 import { wallLen, wallDir, wallPieces, bounds, boundsAll, levelOf } from './model.js';
-import { FURN, COLORS } from './furniture.js';
+import { FURN, COLORS, WOODS, FABRICS, DEFAULT_WOOD, DEFAULT_FABRIC } from './furniture.js';
+// Vân vật liệu vẽ bằng canvas (ảnh xám, nhân với màu đã chọn), dùng chung cho mọi món
+const texCache = {};
+function texOf(kind) {
+  if (texCache[kind]) return texCache[kind];
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const x = c.getContext('2d');
+  x.fillStyle = '#fff'; x.fillRect(0, 0, 128, 128);
+  let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  if (kind === 'van_go') {
+    for (let i = 0; i < 46; i++) {
+      const y = rnd() * 128, a = 0.05 + rnd() * 0.12, amp = 1 + rnd() * 3;
+      x.strokeStyle = `rgba(60,35,15,${a})`; x.lineWidth = 0.6 + rnd() * 1.6; x.beginPath();
+      for (let px = 0; px <= 128; px += 8) x.lineTo(px, y + Math.sin(px / 18 + i) * amp);
+      x.stroke();
+    }
+  } else if (kind === 'vai') {
+    for (let i = 0; i < 128; i += 2) { x.fillStyle = `rgba(0,0,0,${0.04 + (i % 4 ? 0.03 : 0)})`; x.fillRect(i, 0, 1, 128); x.fillRect(0, i, 128, 1); }
+    for (let i = 0; i < 900; i++) { x.fillStyle = `rgba(0,0,0,${rnd() * 0.06})`; x.fillRect(rnd() * 128, rnd() * 128, 1, 1); }
+  } else if (kind === 'marble') {
+    // đá marble đen vân vàng (ảnh màu, không nhân màu)
+    c.width = c.height = 256; x.fillStyle = '#1b1b1d'; x.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 14; i++) {
+      let px = rnd() * 256, py = rnd() * 256; const gold = rnd() < 0.55;
+      x.strokeStyle = gold ? `rgba(214,170,90,${0.35 + rnd() * 0.4})` : `rgba(235,235,235,${0.2 + rnd() * 0.3})`;
+      x.lineWidth = 0.5 + rnd() * 2.2; x.beginPath(); x.moveTo(px, py);
+      for (let k = 0; k < 9; k++) { px += (rnd() - 0.3) * 50; py += (rnd() - 0.5) * 34; x.lineTo(px, py); }
+      x.stroke();
+    }
+  } else if (kind === 'da') {
+    for (let i = 0; i < 260; i++) { x.strokeStyle = `rgba(0,0,0,${0.03 + rnd() * 0.05})`; x.beginPath(); const cx = rnd() * 128, cy = rnd() * 128; x.arc(cx, cy, 2 + rnd() * 5, 0, 6.3); x.stroke(); }
+  }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  return (texCache[kind] = t);
+}
 const fMat = {};
-const furnMat = (k) => fMat[k] || (fMat[k] = k === 'kinh' ? M(COLORS[k], { transparent: true, opacity: 0.5, roughness: 0.1 }) : M(COLORS[k] ?? 0x999999));
+// Vật liệu theo khoá màu của khối và lựa chọn gỗ / vải của món đồ
+function furnMat(k, it) {
+  let col = COLORS[k] ?? 0x999999, tex = null, rough = 0.85, key = k;
+  if (k === 'go' || k === 'go2') {
+    const w = WOODS[it.wood] || WOODS[DEFAULT_WOOD];
+    col = k === 'go2' ? new THREE.Color(w.c).multiplyScalar(0.72).getHex() : w.c; tex = w.tex; rough = w.tex ? 0.7 : 0.5;
+    key = k + ':' + (it.wood || DEFAULT_WOOD);
+  } else if (k === 'vai') {
+    const f = FABRICS[it.fabric] || FABRICS[DEFAULT_FABRIC];
+    col = f.c; tex = f.tex; rough = f.tex === 'da' ? 0.55 : 0.95; key = 'vai:' + (it.fabric || DEFAULT_FABRIC);
+  }
+  if (k === 'da_vang') { col = 0xffffff; tex = 'marble'; }
+  if (fMat[key]) return fMat[key];
+  const o = k === 'kinh' ? { transparent: true, opacity: 0.5, roughness: 0.1 } : k === 'inox' || k === 'bac' || k === 'dong' ? { metalness: 0.6, roughness: 0.35 } : k === 'da_vang' ? { roughness: 0.15 } : k === 'vang' ? { emissive: 0x7a6a30, roughness: 0.4 } : k === 'man' ? { roughness: 0.2 } : k === 'su' ? { roughness: 0.25 } : { roughness: rough };
+  if (tex) o.map = texOf(tex);
+  return (fMat[key] = M(col, o));
+}
+// Khối của món đồ: hộp, trụ đứng, trụ nằm (theo chiều rộng) hoặc cầu, vừa trong hộp w × h × d
+function furnGeo(shape, w, h, d) {
+  if (shape === 'cyl') { const g = new THREE.CylinderGeometry(0.5, 0.5, 1, 24); g.scale(w, h, d); return g; }
+  if (shape === 'cylx') { const g = new THREE.CylinderGeometry(0.5, 0.5, 1, 24); g.rotateZ(Math.PI / 2); g.scale(w, h, d); return g; }
+  if (shape === 'sph') { const g = new THREE.SphereGeometry(0.5, 20, 14); g.scale(w, h, d); return g; }
+  return new THREE.BoxGeometry(w, h, d);
+}
 let last = { cx: 0, cz: 0, H: 3.3, slabT: 0.2 };
 
 let R, S, cam, ctl, box, G = null, auto = false, under = null;
@@ -99,9 +156,9 @@ export function build(plan, { cutTop = false, keepView = false, cutAbove = null 
       const F = FURN[it.type];
       if (!F) continue;
       const g = new THREE.Group();
-      for (const [a0, b0, a1, b1, y0p, y1p, ck] of F.parts) {
+      for (const [a0, b0, a1, b1, y0p, y1p, ck, shape] of F.parts) {
         const w = (a1 - a0) * it.w, d = (b1 - b0) * it.d, h = Math.max(0.01, y1p - y0p);
-        const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), furnMat(ck));
+        const m = new THREE.Mesh(furnGeo(shape, w, h, d), furnMat(ck, it));
         m.position.set((a0 + a1) / 2 * it.w - it.w / 2, y0p + h / 2, (b0 + b1) / 2 * it.d - it.d / 2);
         m.castShadow = m.receiveShadow = true;
         g.add(m);

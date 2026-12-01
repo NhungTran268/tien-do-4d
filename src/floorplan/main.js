@@ -3,7 +3,7 @@ import { createEditor } from './editor.js';
 import * as V from './view3d.js';
 import { planToDxf } from './dxfOut.js';
 import { emptyPlan, samplePlan, sanitize, FORMAT, levelPlan, levelOf, levelSource, setLevel, clearLevel, findRooms, uid, pointInPoly } from './model.js';
-import { FURN, FURN_KEYS, suggestFor } from './furniture.js';
+import { FURN, FURN_KEYS, suggestFor, WOODS, FABRICS, DEFAULT_WOOD, DEFAULT_FABRIC, usesWood, usesFabric, STYLES, STYLE_PHOTOS } from './furniture.js';
 import { dxfToPlan, dxfToLines, dxfToEditableWalls } from '../dxf.js';
 import { esc, installErrorReporter, vnFileInputs } from '../util.js';
 import * as PR from '../project.js';
@@ -74,18 +74,37 @@ function showProps(s) {
   if (s.kind === 'wall') box.innerHTML = '<p><b>Tường</b></p>' + num('Chiều dài (mm)', 'lengthMm', Math.round(Math.hypot(it.x2 - it.x1, it.z2 - it.z1) * 1000), 50, 1000000, 10) + num('Dày (m)', 't', it.t, 0.05, 1, 0.05);
   if (s.kind === 'op') box.innerHTML = `<p><b>${it.type === 'door' ? 'Cửa đi' : 'Cửa sổ'}</b></p><div class="row3">` + num('Rộng (m)', 'w', it.w, 0.4, 6, 0.1) + num('Cao (m)', 'h', it.h, 0.4, 4, 0.1) + num('Bậu (m)', 'sill', it.sill, 0, 3, 0.1) + '</div>';
   if (s.kind === 'col') box.innerHTML = '<p><b>Cột</b></p>' + num('Cạnh (m)', 's', it.s, 0.15, 2, 0.05);
-  if (s.kind === 'furn') box.innerHTML = `<p><b>${esc((FURN[it.type] || {}).name || 'Nội thất')}</b></p><div class="row3">` + num('Rộng (m)', 'w', it.w, 0.1, 10, 0.05) + num('Sâu (m)', 'd', it.d, 0.1, 10, 0.05) + '</div><button id="rotSel">Xoay 90° (R)</button>';
+  if (s.kind === 'furn') {
+    const pick = (label, key, opts, cur) => `<label>${label}<select data-key="${key}">` + Object.entries(opts).map(([k, o]) => `<option value="${k}"${k === cur ? ' selected' : ''}>${esc(o.name)}</option>`).join('') + '</select></label>';
+    box.innerHTML = `<p><b>${esc((FURN[it.type] || {}).name || 'Nội thất')}</b></p><div class="row3">` + num('Rộng (m)', 'w', it.w, 0.1, 10, 0.05) + num('Sâu (m)', 'd', it.d, 0.1, 10, 0.05) + '</div>' +
+      (usesWood(it.type) ? pick('Màu gỗ', 'wood', WOODS, it.wood || DEFAULT_WOOD) : '') +
+      (usesFabric(it.type) ? pick('Vải bọc', 'fabric', FABRICS, it.fabric || DEFAULT_FABRIC) : '') +
+      (usesWood(it.type) || usesFabric(it.type) ? '<button id="finAll">Dùng màu này cho mọi đồ trong tầng</button>' : '') +
+      '<button id="rotSel">Xoay 90° (R)</button>';
+  }
   if (s.kind === 'label') box.innerHTML = `<p><b>Tên phòng</b></p><label>Chữ<input type="text" data-key="text" value="${esc(it.text)}" maxlength="40"></label>`;
   box.innerHTML += '<button id="delSel">Xoá đối tượng này</button>';
 }
 $('props').addEventListener('change', (e) => {
   const k = e.target.dataset.key;
   if (!k) return;
+  if (k === 'wood' || k === 'fabric') { ed.updateSel({ [k]: e.target.value }); return; }
   const v = e.target.type === 'number' ? +e.target.value : e.target.value.slice(0, 40);
   if (e.target.type === 'number' && !(v >= +e.target.min && v <= +e.target.max)) { toast('Giá trị ngoài khoảng cho phép'); return; }
   ed.updateSel({ [k]: v });
 });
-$('props').addEventListener('click', (e) => { if (e.target.id === 'delSel') ed.deleteSel(); if (e.target.id === 'rotSel') ed.rotateSel(); });
+$('props').addEventListener('click', (e) => {
+  if (e.target.id === 'delSel') ed.deleteSel();
+  if (e.target.id === 'rotSel') ed.rotateSel();
+  if (e.target.id === 'finAll') {
+    const s = ed.selected(), cur = s && (ed.getPlan().furn || []).find((f) => f.id === s.id);
+    if (!cur) return;
+    const wood = cur.wood || DEFAULT_WOOD, fabric = cur.fabric || DEFAULT_FABRIC;
+    let n = 0;
+    ed.commitPlan((p) => { for (const f of p.furn || []) { if (usesWood(f.type)) f.wood = wood; if (usesFabric(f.type)) f.fabric = fabric; n++; } });
+    toast(`Đã đổi màu ${n} món đồ ở tầng ${lv}: ${WOODS[wood].name}, ${FABRICS[fabric].name}`);
+  }
+});
 
 /* ---------- tầng: mỗi tầng vẽ riêng hoặc giống tầng dưới ---------- */
 // full: mặt bằng đầy đủ (tầng 1 ở các trường gốc, tầng khác trong levels). Trình vẽ chỉ giữ tầng đang xem.
@@ -365,6 +384,18 @@ function renderFurn() {
   for (const k of FURN_KEYS) (groups[FURN[k].room] = groups[FURN[k].room] || []).push(k);
   $('furnGrid').innerHTML = Object.entries(groups).map(([g, ks]) => `<h3>${esc(g)}</h3>` + ks.map((k) => `<button data-furn="${k}" aria-pressed="${ed.getTool && ed.getTool() === 'furn' && k === furnType}">${esc(FURN[k].name)}<br><small class="muted">${FURN[k].w} × ${FURN[k].d} m</small></button>`).join('')).join('');
 }
+// Phong cách: áp màu gỗ, vải cho mọi đồ của tầng đang vẽ
+$('styleBtns').innerHTML = Object.entries(STYLES).map(([k, st]) => `<button data-style="${k}"><b>${esc(st.name)}</b><br><small class="muted">${esc(st.note)}</small></button>`).join('');
+$('stylePhotos').innerHTML = STYLE_PHOTOS.map(([src, cap]) => `<a href="${src}" target="_blank" rel="noopener"><img src="${src}" alt="${esc(cap)}" loading="lazy"><span>${esc(cap)}</span></a>`).join('');
+$('styleBtns').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-style]');
+  if (!b) return;
+  const st = STYLES[b.dataset.style];
+  if (!(ed.getPlan().furn || []).length) { toast('Tầng này chưa có đồ nội thất. Bấm Gợi ý theo tên phòng hoặc đặt đồ trước'); return; }
+  let n = 0;
+  ed.commitPlan((p) => { for (const f of p.furn || []) { if (usesWood(f.type)) f.wood = st.wood; if (usesFabric(f.type)) f.fabric = st.by[f.type] || st.fabric; n++; } });
+  toast(`Đã áp phong cách ${st.name} cho ${n} món ở tầng ${lv}. Bấm Hoàn tác để quay lại`);
+});
 $('furnGrid').addEventListener('click', (e) => { const b = e.target.closest('[data-furn]'); if (!b) return; furnType = b.dataset.furn; setTool('furn'); renderFurn(); });
 $('furnSuggest').addEventListener('click', () => {
   const rs = ed.rooms();

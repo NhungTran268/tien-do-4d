@@ -41,6 +41,8 @@ Trạng thái: ✅ xong · 🔄 đang làm / làm một phần · ⏳ chờ ch�
 | 31 | Làm cả Floor Explorer giai đoạn 1 và Nội thất 3D | ✅ | Đã xác nhận 15:51. Phần A Floor Explorer GĐ1: xong (v0.14, PR #3). Phần B Nội thất 3D mức 1: xong (v0.15). Đã lên web chính 01/12 16:10 |
 | 32 | Tự chọn phần hợp lý để làm tiếp | ✅ | 17:48 01/12: chủ dự án giao Claude tự chọn. Làm: đổi thẻ trang chủ + Floor Explorer GĐ2 (v0.17, lên web chính 17:57) |
 | 33 | Cứ tiếp tục | ✅ | 18:01 01/12. Làm: Xem từng tầng GĐ3 Mặt cắt: cắt ngang/dọc nhà, kéo vị trí cắt, vạch cao độ từng tầng (v0.18, lên web chính 18:15) |
+| 34 | Nội thất mức 2 theo concept nhà ông Phong (PDF 13 trang), cho ảnh minh hoạ vào | 🔄 | 18:27 01/12. Làm: ảnh mẫu phong cách trong thẻ Nội thất; đồ theo concept (sofa góc, ghế bành da, bàn trà đá tròn, bàn ăn đá dài, ghế ăn bọc nệm, đảo bếp + ghế bar, đèn chùm, giường bọc nệm, tab đầu giường, tranh); vật liệu đá marble đen vân vàng; nút phong cách hiện đại sang trọng (v0.19, PR chờ xác nhận) |
+| 35 | Thêm AI tạo phối cảnh nội thất như các ứng dụng đang dùng | 💬 | 20:11 01/12. Đã đề xuất: ảnh 3D trong Dựng mặt bằng (hoặc ảnh chụp phòng) + chọn phong cách → AI vẽ phối cảnh như ảnh render; cần dịch vụ AI trả phí theo ảnh, khoá API giấu trong Netlify Function, giới hạn số ảnh. Chờ chủ dự án chọn dịch vụ, người trả phí, giới hạn |
 
 ## Ghi chú mục 1 (19:36)
 

@@ -31,7 +31,9 @@ export const DEFAULT_PRICES = {
   nt_giuong_doi: 8000000, nt_giuong_don: 5000000, nt_tu_ao: 9000000, nt_ban_trang_diem: 3500000, nt_sofa: 15000000, nt_ban_tra: 3000000,
   nt_ke_tivi: 5000000, nt_ban_an: 6000000, nt_ghe: 1200000, nt_tu_bep: 30000000, nt_tu_lanh: 15000000, nt_bon_cau: 4500000, nt_lavabo: 4000000,
   nt_khay_tam: 6000000, nt_bon_tam: 12000000, nt_may_giat: 9000000, nt_ban_lam_viec: 3500000, nt_ke_sach: 3000000, nt_ban_tho: 12000000,
-  nt_cay_canh: 800000, nt_tham: 2000000,
+  nt_cay_canh: 800000, nt_tham: 2000000, nt_ghe_banh: 4500000, nt_den_cay: 1500000, nt_tu_giay: 3000000,
+  nt_sofa_goc: 35000000, nt_don: 4000000, nt_ban_tra_tron: 9000000, nt_tranh: 3000000, nt_ban_an_da: 25000000, nt_ghe_an_boc: 3500000,
+  nt_dao_bep: 30000000, nt_ghe_bar: 2500000, nt_den_chum: 8000000, nt_giuong_boc: 18000000, nt_tab_dau_giuong: 3000000,
 };
 // Đồ chỉ để minh hoạ bố trí, không đưa vào dự toán
 const NOT_COSTED = new Set(['xe_may', 'o_to']);
