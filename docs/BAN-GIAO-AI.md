@@ -6,7 +6,7 @@ Phần 1 là quy tắc làm việc, phần 2 mô tả kho công trình, phần 3
 - Kho mã: https://github.com/NhungTran268/tien-do-4d (nhánh `main`)
 - Web: https://skyline4d.netlify.app
 - Bảng theo dõi tiến trình (Google Sheets của chủ dự án): https://docs.google.com/spreadsheets/d/1dcevKF4aKkGHSragRnzY6aXSQwiy8-cF9R1-pv_Z46s/edit
-- Cập nhật lần cuối: v0.13, đã lên web chính (gộp PR #1 và #2 vào `main`), 01/12/2026
+- Cập nhật lần cuối: v0.15 (nhánh `noi-that-3d`, PR #4, gồm PR #3; chưa lên web chính). Web chính đang là v0.13. 01/12/2026
 
 ## Phải đọc trước khi làm
 
@@ -115,7 +115,8 @@ Toạ độ trong `params` (thiết bị, `arch.walls`) tính bằng mét, **g�
 | `openings` | `[{ id, wall, type: 'door' \| 'window', u, w, h, sill }]`: `u` là khoảng cách từ đầu tường (m) |
 | `cols` | `[{ id, x, z, s }]`: `s` là cạnh cột (m) |
 | `labels` | `[{ id, x, z, text }]`: tên phòng |
-| `levels` | Có thể thiếu. `{ "2": { walls, openings, cols, labels }, ... }`: tầng vẽ riêng. Các trường gốc ở trên là **tầng 1** |
+| `furn` | `[{ id, type, x, z, w, d, rot }]`: nội thất (từ v0.15). `type` là khoá trong `FURN` (`src/floorplan/furniture.js`), `x, z` là tâm, `rot` 0/90/180/270 |
+| `levels` | Có thể thiếu. `{ "2": { walls, openings, cols, labels, furn }, ... }`: tầng vẽ riêng. Các trường gốc ở trên là **tầng 1** |
 
 **Tầng** (từ v0.12): tầng n không có trong `levels` thì giống tầng ngay dưới nó. Luôn đọc một tầng qua `levelOf(plan, n)` hoặc `levelPlan(plan, n)` trong `src/floorplan/model.js`, ghi qua `setLevel`, bỏ vẽ riêng qua `clearLevel`. Đừng đọc thẳng `plan.walls` khi cần tầng khác tầng 1. Trình vẽ chỉ giữ một bản sao của tầng đang xem; `src/floorplan/main.js` gộp lại vào mặt bằng đầy đủ sau mỗi thay đổi.
 
@@ -192,7 +193,8 @@ Nguồn chính là `docs/YEU-CAU.md`; phần này chỉ tóm tắt.
 3. ✅ Dự toán (v0.13, đã lên web chính): dòng tự nhập, đơn giá riêng từng công trình, thông tin công trình, In / Lưu PDF, dòng tiền theo tiến độ; sửa dự toán nhà phố quá cao. Ghi chú ở `docs/YEU-CAU.md`, mục "Ghi chú mục 3".
 4. Đổi thẻ "Đối tượng 3D" thành "Nội thất 3D", hoặc gộp tạm cho đúng thực tế.
 5. ✅ Quản trị (Admin).
-6. 💡 Floor Explorer (#27): xem chi tiết từng tầng trong Tiến độ 4D. Đặc tả ở tab "Chi tiết Floor Explorer" của bảng Google Sheets. Chưa có code, chờ chốt phạm vi giai đoạn 1.
+6. 🔄 Floor Explorer (#27): GĐ1 xong (v0.14) trong `src/scene3d.js` (`floors`, `setExplorer`, `focusFloor`; vật thể có `userData.fl` = -b cho hầm b, 0..n-1 cho tầng 1..n, `deck` cho dầm/sàn trần) và `src/main.js` (bảng `#fx`). Chỉ đổi hiển thị, không ghi dữ liệu. GĐ2–3 (tách tầng, kích thước, bảng cấu kiện, mặt cắt) theo đặc tả trong bảng Google Sheets.
+7. 🔄 Nội thất 3D (#19, #31): mức 1 xong (v0.15) trong Dựng mặt bằng: `src/floorplan/furniture.js` (thư viện, gợi ý theo tên phòng), vẽ 2D trong `editor.js`, 3D trong `view3d.js` (`cutAbove`, `eyeView`), dự toán nhóm "Nội thất" (xe máy, ô tô không tính). Mức 2–3 chưa làm.
 
 **Đang chờ chủ dự án**
 

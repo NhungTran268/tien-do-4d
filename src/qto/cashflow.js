@@ -8,6 +8,7 @@ export const GROUP_TASKS = {
   'Phần ngầm': ['Phần ngầm'],
   'Phần thân': ['Phần thân'],
   'Bao che & hoàn thiện': ['Bao che', 'Hoàn thiện'],
+  'Nội thất': ['Hoàn thiện'],
   'Biện pháp thi công': null,
 };
 

@@ -2,11 +2,12 @@
 // Toạ độ mét trên mặt bằng: x sang phải, z xuống dưới (phía mặt tiền).
 
 import { arrMax, arrMin } from '../util.js';
+import { sanitizeFurn } from './furniture.js';
 
 export const FORMAT = 'skyline4d-matbang';
 
 export function emptyPlan() {
-  return { format: FORMAT, version: 1, name: 'Mặt bằng mới', wallT: 0.2, wallH: 3.3, floors: 1, walls: [], openings: [], cols: [], labels: [] };
+  return { format: FORMAT, version: 1, name: 'Mặt bằng mới', wallT: 0.2, wallH: 3.3, floors: 1, walls: [], openings: [], cols: [], labels: [], furn: [] };
 }
 
 let seq = 1;
@@ -102,6 +103,7 @@ export function sanitize(d) {
   p.openings = (d.openings || []).slice(0, 2000).filter((o) => ids.has(String(o.wall))).map((o) => ({ id: String(o.id), wall: String(o.wall), type: o.type === 'window' ? 'window' : 'door', u: n(o.u, 0, 1000, 0), w: n(o.w, 0.4, 6, 0.9), h: n(o.h, 0.4, 4, 2.2), sill: n(o.sill, 0, 3, 0) }));
   p.cols = (d.cols || []).slice(0, 2000).map((c) => ({ id: String(c.id), x: pt(c.x), z: pt(c.z), s: n(c.s, 0.15, 2, 0.3) }));
   p.labels = (d.labels || []).slice(0, 500).map((l) => ({ id: String(l.id), x: pt(l.x), z: pt(l.z), text: String(l.text || '').slice(0, 40) }));
+  p.furn = sanitizeFurn(d.furn);
   // Tầng vẽ riêng: levels["2".."10"] = { walls, openings, cols, labels }. Tầng không có thì giống tầng ngay dưới.
   if (d.levels && typeof d.levels === 'object') {
     const lv = {};
@@ -109,7 +111,7 @@ export function sanitize(d) {
       const n = +k;
       if (!(n >= 2 && n <= MAX_FLOORS && Number.isInteger(n)) || !v) continue;
       const q = sanitize({ ...v, format: FORMAT, levels: null });
-      lv[n] = { walls: q.walls, openings: q.openings, cols: q.cols, labels: q.labels };
+      lv[n] = { walls: q.walls, openings: q.openings, cols: q.cols, labels: q.labels, furn: q.furn };
     }
     if (Object.keys(lv).length) p.levels = lv;
   }
@@ -118,7 +120,7 @@ export function sanitize(d) {
 
 /* ---------- Tầng ---------- */
 export const MAX_FLOORS = 10;
-const PARTS = ['walls', 'openings', 'cols', 'labels'];
+const PARTS = ['walls', 'openings', 'cols', 'labels', 'furn'];
 // Tầng n (1 là tầng trệt) tự vẽ riêng hay lấy theo tầng nào
 export function levelSource(plan, n) {
   for (let k = n; k >= 2; k--) if (plan.levels && plan.levels[k]) return k;
@@ -251,7 +253,7 @@ export function findRooms(lv, { tol = 0.25, minArea = 1 } = {}) {
   let n = 0;
   for (const r of rooms) {
     const l = (lv.labels || []).find((x) => pointInPoly(x.x, x.z, r.poly));
-    if (l) { r.name = l.text; r.labelId = l.id; } else r.name = 'Phòng ' + ++n;
+    if (l) { r.name = l.text; r.labelId = l.id; r.labelX = l.x; r.labelZ = l.z; } else r.name = 'Phòng ' + ++n;
   }
   return rooms;
 }

@@ -118,7 +118,7 @@ function render() {
   $('kConc').textContent = n2(sumU(['be_'])) + ' m³';
   $('kSteel').textContent = n2(sumU(['thep'])) + ' tấn';
   $('kForm').textContent = n2(sumU(['cp_'])) + ' m²';
-  const colors = { 'Phần ngầm': '#5b616b', 'Phần thân': '#e4002b', 'Bao che & hoàn thiện': '#1f6fd1', 'Biện pháp thi công': '#f2c200' };
+  const colors = { 'Phần ngầm': '#5b616b', 'Phần thân': '#e4002b', 'Bao che & hoàn thiện': '#1f6fd1', 'Nội thất': '#b07a4a', 'Biện pháp thi công': '#f2c200' };
   $('mix').innerHTML = e.direct ? '<div class="bar100">' + e.groups.map((g) => `<i style="width:${(g.sum / e.direct) * 100}%;background:${colors[g.name]}" title="${esc(g.name)}"></i>`).join('') + '</div>' +
     '<ul>' + e.groups.map((g) => `<li><i style="background:${colors[g.name]}"></i>${esc(g.name)} <b>${Math.round((g.sum / e.direct) * 100)}%</b></li>`).join('') + '</ul>' : '';
 }

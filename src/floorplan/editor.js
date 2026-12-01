@@ -1,6 +1,7 @@
 // Trình vẽ mặt bằng 2D bằng SVG: tường, cửa, cửa sổ, cột, tên phòng; bắt điểm, thẳng góc, hoàn tác.
 import { uid, wallLen, wallDir, wallPieces, nearestWall, clampOpening, OPENING, bounds, projectOnWall, resizeWallLength, findRooms } from './model.js';
 import { esc } from '../util.js';
+import { FURN, footprint } from './furniture.js';
 
 const r2 = (v) => Math.round(v * 100) / 100;
 const mm = (v) => String(Math.round(v * 1000));
@@ -113,6 +114,12 @@ export function createEditor(svg, { onChange, onSelect, onStatus }) {
       }
     }
     for (const c of plan.cols) s += `<rect data-k="col" data-id="${c.id}" class="col${sel && sel.id === c.id ? ' sel' : ''}" x="${r2(c.x - c.s / 2)}" y="${r2(c.z - c.s / 2)}" width="${c.s}" height="${c.s}"/>`;
+    // nội thất
+    for (const f of plan.furn || []) {
+      const F = FURN[f.type], isSel = sel && sel.kind === 'furn' && sel.id === f.id;
+      s += `<g data-k="furn" data-id="${f.id}" class="furn${isSel ? ' sel' : ''}" transform="translate(${f.x} ${f.z}) rotate(${f.rot || 0})"><rect x="${r2(-f.w / 2)}" y="${r2(-f.d / 2)}" width="${f.w}" height="${f.d}"/><line x1="${r2(-f.w / 2)}" y1="${r2(-f.d / 2)}" x2="${r2(f.w / 2)}" y2="${r2(-f.d / 2)}" class="back"/>` +
+        `<text x="0" y="0" font-size="${r2(Math.min(Math.max(0.16, 9 * k), f.d * 0.35, f.w * 0.22))}">${esc(F ? F.name : '')}</text></g>`;
+    }
     for (const l of plan.labels) s += `<text data-k="label" data-id="${l.id}" class="lbl${sel && sel.id === l.id ? ' sel' : ''}" x="${l.x}" y="${l.z}" font-size="${r2(Math.max(0.35, 14 * k))}">${esc(l.text)}</text>`;
     // xem trước
     if (chain && hover) {
@@ -127,6 +134,10 @@ export function createEditor(svg, { onChange, onSelect, onStatus }) {
         if (u != null) { const [dx, dz] = wallDir(nw.w); s += `<line class="ghost" x1="${nw.w.x1 + dx * (u - ow / 2)}" y1="${nw.w.z1 + dz * (u - ow / 2)}" x2="${nw.w.x1 + dx * (u + ow / 2)}" y2="${nw.w.z1 + dz * (u + ow / 2)}" stroke-width="${nw.w.t + 0.1}"/>`; }
       }
     }
+    if (hover && tool === 'furn') {
+      const F = FURN[api.furnType()];
+      if (F) s += `<rect class="ghost-furn" x="${r2(hover.x - F.w / 2)}" y="${r2(hover.z - F.d / 2)}" width="${F.w}" height="${F.d}"/>`;
+    }
     if (hover && tool !== 'select') s += `<circle class="cursor${hover.kind !== 'grid' ? ' hot' : ''}" cx="${hover.x}" cy="${hover.z}" r="${r2(5 * k)}"/>`;
     svg.innerHTML = s;
   }
@@ -134,13 +145,13 @@ export function createEditor(svg, { onChange, onSelect, onStatus }) {
   function status() {
     const b = bounds(plan);
     const rs = getRooms(), A = rs.reduce((t, r) => t + r.area, 0);
-    onStatus(`${plan.walls.length} tường · ${plan.openings.filter((o) => o.type === 'door').length} cửa đi · ${plan.openings.filter((o) => o.type === 'window').length} cửa sổ · ${plan.cols.length} cột · ${rs.length} phòng, ${String(Math.round(A * 10) / 10).replace('.', ',')} m² · khung ${r2(b.w)} × ${r2(b.d)} m`);
+    onStatus(`${plan.walls.length} tường · ${plan.openings.filter((o) => o.type === 'door').length} cửa đi · ${plan.openings.filter((o) => o.type === 'window').length} cửa sổ · ${plan.cols.length} cột · ${(plan.furn || []).length} đồ nội thất · ${rs.length} phòng, ${String(Math.round(A * 10) / 10).replace('.', ',')} m² · khung ${r2(b.w)} × ${r2(b.d)} m`);
   }
 
   function endChain() { chain = null; draw(); }
   function select(s) { sel = s; onSelect(sel ? find(sel) : null); draw(); }
   function find(s) {
-    const list = { wall: plan.walls, op: plan.openings, col: plan.cols, label: plan.labels }[s.kind];
+    const list = { wall: plan.walls, op: plan.openings, col: plan.cols, label: plan.labels, furn: plan.furn || [] }[s.kind];
     const item = list && list.find((x) => x.id === s.id);
     return item ? { kind: s.kind, item } : null;
   }
@@ -180,6 +191,15 @@ export function createEditor(svg, { onChange, onSelect, onStatus }) {
     if (tool === 'col') {
       const q = snap(p);
       commit(() => plan.cols.push({ id: uid('c'), x: q.x, z: q.z, s: 0.3 }));
+      status();
+      return;
+    }
+    if (tool === 'furn') {
+      const type = api.furnType(), F = FURN[type];
+      if (!F) return;
+      const q = snap(p), id = uid('f');
+      commit(() => { plan.furn = plan.furn || []; plan.furn.push({ id, type, x: q.x, z: q.z, w: F.w, d: F.d, rot: 0 }); });
+      select({ kind: 'furn', id });
       status();
       return;
     }
@@ -226,6 +246,9 @@ export function createEditor(svg, { onChange, onSelect, onStatus }) {
 
   const api = {
     labelText: () => '',
+    furnType: () => '',
+    rotateSel() { if (!sel || sel.kind !== 'furn') return false; const f = find(sel); if (!f) return false; commit(() => { f.item.rot = ((f.item.rot || 0) + 90) % 360; }); onSelect(find(sel)); return true; },
+    selected: () => sel,
     setUnderlay(u) { under = u; underPath = u && u.lines ? u.lines.map(([a, b, c, d]) => `M${a.toFixed(2)} ${b.toFixed(2)}L${c.toFixed(2)} ${d.toFixed(2)}`).join('') : ''; draw(); },
     setPlan(p, { keepHistory = false } = {}) { plan = p; chain = null; sel = null; if (!keepHistory) { undo.length = 0; redo.length = 0; } onSelect(null); fit(); status(); },
     getPlan: () => plan,
@@ -246,6 +269,7 @@ export function createEditor(svg, { onChange, onSelect, onStatus }) {
         if (s.kind === 'op') plan.openings = plan.openings.filter((o) => o.id !== s.id);
         if (s.kind === 'col') plan.cols = plan.cols.filter((c) => c.id !== s.id);
         if (s.kind === 'label') plan.labels = plan.labels.filter((l) => l.id !== s.id);
+        if (s.kind === 'furn') plan.furn = (plan.furn || []).filter((f) => f.id !== s.id);
       });
       select(null);
       status();

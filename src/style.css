@@ -143,3 +143,27 @@ input[type=date]{font:inherit;font-size:16px;height:40px;padding:0 8px;border:1p
 .type:has(input:checked){border-color:var(--red);background:#fff5f6}
 #ws[hidden]{display:none}
 .proj[hidden]{display:none}
+
+/* Xem từng tầng */
+.views #fxBtn{border-top:2px solid var(--red)}
+.fx{left:10px;top:48px;width:250px;max-height:calc(100% - 110px);display:flex;flex-direction:column;padding:8px;gap:6px;box-shadow:0 2px 12px rgba(0,0,0,.12)}
+.fx[hidden]{display:none}
+.fx-h{display:flex;justify-content:space-between;align-items:center}
+.fx-h button{min-height:30px;width:30px;padding:0;font-size:18px;border-color:transparent;background:none}
+.fx-mode{display:flex;gap:3px}
+.fx-mode button{flex:1;min-height:32px;font-size:12px;padding:0 4px;border-color:var(--line)}
+.fx-mode button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#fxList{list-style:none;margin:0;padding:0;overflow:auto;flex:1;min-height:60px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+#fxList li{display:flex;align-items:center;gap:4px;border-bottom:1px solid var(--line)}
+#fxList .fl{flex:1;display:flex;justify-content:space-between;gap:6px;min-height:34px;padding:0 6px;border:0;background:none;text-align:left;font-size:13px}
+#fxList .fl small{color:var(--mut);font-size:11px;white-space:nowrap}
+#fxList .fl[aria-pressed=true]{background:#ffe3e8;font-weight:700}
+#fxList .eye{min-height:30px;width:32px;padding:0;border:0;background:none;font-size:15px}
+#fxList .eye[aria-pressed=false]{opacity:.35}
+#fxList .st-doing small{color:#c26a00}
+#fxList .st-done small{color:#2e7d32}
+#fxList .st-wait small{color:#1f6fd1}
+.fx-f{display:grid;grid-template-columns:1fr 1fr;gap:3px}
+.fx-f button{min-height:32px;font-size:12px;padding:0 4px;border-color:var(--line)}
+.fx-note{margin:0;font-size:11px;color:var(--mut)}
+@media(max-width:560px){.fx{left:6px;right:6px;width:auto;top:6px;max-height:60%}}

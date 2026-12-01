@@ -23,8 +23,8 @@ Ba ứng dụng dùng chung một **công trình**. Sửa ở ứng dụng này 
 | Đường dẫn | Ứng dụng | Làm gì |
 |---|---|---|
 | `/` | Trang chủ | Giới thiệu sản phẩm. Nội dung lấy từ `content/home.json` |
-| `/mat-bang/` | Dựng mặt bằng & 3D | Vẽ tường (gõ chiều dài mm), cửa đi, cửa sổ, cột, tên phòng; tự nhận phòng và diện tích; vẽ riêng từng tầng; chuyển DXF thành tường; xem 3D; xuất DXF, GLB, PNG |
-| `/tien-do-4d/` | Tiến độ 4D | Danh sách công trình; lưới trục, ô sàn, cẩu, vận thăng; tự sinh WBS, tính đường găng (CPM), Gantt, nhân lực; mô hình 3D thi công theo ngày; nhập DXF; quay video |
+| `/mat-bang/` | Dựng mặt bằng & 3D | Vẽ tường (gõ chiều dài mm), cửa đi, cửa sổ, cột, tên phòng; tự nhận phòng và diện tích; vẽ riêng từng tầng; nội thất (đặt, gợi ý theo tên phòng, nhìn vào trong, đứng trong phòng); chuyển DXF thành tường; xem 3D; xuất DXF, GLB, PNG |
+| `/tien-do-4d/` | Tiến độ 4D | Danh sách công trình; lưới trục, ô sàn, cẩu, vận thăng; tự sinh WBS, tính đường găng (CPM), Gantt, nhân lực; mô hình 3D thi công theo ngày; xem từng tầng; nhập DXF; quay video |
 | `/du-toan/` | Bóc khối lượng & dự toán | Khối lượng kết cấu từ Tiến độ 4D, xây/trát/cửa/lát nền từ Mặt bằng; hạng mục tự nhập; đơn giá riêng từng công trình; dòng tiền theo tiến độ; In / Lưu PDF; xuất Excel có công thức |
 | `/quan-tri/` | Quản trị | Lối vào các công cụ quản trị (không hiện trên tìm kiếm) |
 | `/admin` | Sửa nội dung trang chủ | Decap CMS, đăng nhập bằng GitHub |
@@ -83,6 +83,6 @@ Hệ quả cho người dùng: dữ liệu chỉ có trên đúng trình duyệt
 
 Thứ tự chi tiết và trạng thái nằm trong `docs/YEU-CAU.md`. Tóm tắt các bước tiếp theo:
 
-1. Nội thất 3D; Floor Explorer (xem chi tiết từng tầng trong Tiến độ 4D).
+1. Floor Explorer giai đoạn 2–3 (tách tầng, kích thước, bảng cấu kiện, mặt cắt); Nội thất mức 2 (mẫu đồ thật, vật liệu).
 2. Giao diện nhiều thứ tiếng.
 3. Về sau: tài khoản và lưu công trình trên máy chủ; nhập IFC từ Revit; sửa tiến độ trên bảng, baseline, % thực tế.

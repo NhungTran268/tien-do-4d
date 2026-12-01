@@ -11,6 +11,7 @@ import { mountBar, watchProject } from './projectBar.js';
 
 const $ = (id) => document.getElementById(id);
 const IDS = ['floors', 'base', 'cyc', 'limit'];
+const fxs = { open: false, mode: 'all', sel: 0, hidden: new Set() }; // xem từng tầng
 const st = { P: normalizeParams(PR.DEFAULT_PARAMS), T: [], K: {}, end: 1, res: [], day: 0, cut: 99, play: false, speed: 1, dirty: false };
 
 function toast(msg) {
@@ -47,6 +48,7 @@ function rebuild() {
   ({ end: st.end, res: st.res } = cpm(st.T));
   V.build(st.P, st.T, st.K);
   V.setUnderlay({});
+  if (fxs.open) fxApply(false);
   const L = layout(st.P);
   $('planSum').textContent = `${Math.round(L.W * 10) / 10} × ${Math.round(L.D * 10) / 10} m · ${Math.round(L.area)} m²/tầng${L.uncovered.length ? ' · ' + L.uncovered.length + ' ô ngoài tầm cẩu' : ''}`;
   if (plan) plan.render();
@@ -81,6 +83,7 @@ function setDay(d) {
   V.update(st.day, st.cut);
   drawCharts();
   nowPanel();
+  fxRender();
 }
 function setCut() {
   const v = +$('cut').value;
@@ -265,10 +268,65 @@ $('speed').addEventListener('click', (e) => {
 });
 $('views').addEventListener('click', (e) => {
   const b = e.target.closest('button');
-  if (!b) return;
+  if (!b || b.id === 'fxBtn') return;
   V.setView(b.dataset.v);
   for (const x of $('views').children) x.setAttribute('aria-pressed', x === b);
 });
+/* ---------- Xem từng tầng: chỉ đổi cách hiển thị ---------- */
+// Trạng thái thi công của tầng ở ngày đang xem
+function fxStatus(fl) {
+  const d = st.day, K = st.K, T = st.T;
+  const ids = fl < 0 ? [K.bas[-fl]] : [K.col[fl], K.slab[fl], K.env[fl]];
+  const ts = ids.filter((i) => i != null).map((i) => T[i]);
+  if (!ts.length) return ['', ''];
+  if (d < ts[0].es) return ['Chưa làm', ''];
+  if (d >= ts[ts.length - 1].ef) return ['Xong', 'st-done'];
+  const now = ts.find((t) => d >= t.es && d < t.ef);
+  if (now) return [fl < 0 ? 'Đang làm' : now === ts[0] ? 'Đang làm cột, vách' : now === ts[1] ? 'Đang làm dầm, sàn' : 'Đang xây bao che', 'st-doing'];
+  return [d >= ts[1].ef ? 'Xong kết cấu' : 'Chờ đổ sàn', 'st-wait'];
+}
+function fxRender() {
+  if (!fxs.open) return;
+  const list = V.floors().slice().reverse();
+  const html = list.map((z) => {
+    const [txt, cls] = fxStatus(z.fl), shown = !fxs.hidden.has(z.fl);
+    return `<li class="${cls}"><button class="fl" data-fl="${z.fl}" aria-pressed="${z.fl === fxs.sel}"><span>${z.name} <small>${z.y0 >= 0 ? '+' : ''}${(Math.round(z.y0 * 10) / 10).toLocaleString('vi-VN')} m</small></span><small>${txt}</small></button><button class="eye" data-eye="${z.fl}" aria-pressed="${shown}" aria-label="${shown ? 'Ẩn' : 'Hiện'} ${z.name}" title="${shown ? 'Ẩn tầng' : 'Hiện tầng'}">👁</button></li>`;
+  }).join('');
+  if ($('fxList').innerHTML !== html) $('fxList').innerHTML = html;
+  for (const b of document.querySelectorAll('.fx-mode button')) b.setAttribute('aria-pressed', b.dataset.m === fxs.mode);
+}
+function fxApply(focus) {
+  const r = V.setExplorer({ mode: fxs.open ? fxs.mode : 'off', sel: fxs.sel, hidden: fxs.hidden, focus: focus && fxs.open, padLeft: $('fx').offsetWidth + 20 });
+  fxs.sel = r.sel;
+  fxRender();
+}
+function fxOpen(on) {
+  fxs.open = on;
+  $('fx').hidden = !on;
+  $('fxBtn').setAttribute('aria-expanded', on);
+  $('fxBtn').setAttribute('aria-pressed', on);
+  if (!on) { fxs.hidden.clear(); fxApply(false); V.setView('all'); for (const x of $('views').children) x.setAttribute('aria-pressed', x.dataset.v === 'all'); return; }
+  for (const x of $('views').children) if (x.id !== 'fxBtn') x.setAttribute('aria-pressed', false);
+  // mặc định chọn tầng đang thi công
+  const fl = V.floors().map((z) => z.fl).filter((f) => fxStatus(f)[1] !== '' && fxStatus(f)[0] !== 'Chưa làm' && fxStatus(f)[1] !== 'st-done');
+  if (fl.length) fxs.sel = fl[fl.length - 1];
+  fxApply(true);
+}
+$('fxBtn').addEventListener('click', () => fxOpen(!fxs.open));
+$('fxClose').addEventListener('click', () => fxOpen(false));
+document.querySelector('.fx-mode').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; fxs.mode = b.dataset.m; fxApply(true); });
+$('fxList').addEventListener('click', (e) => {
+  const eye = e.target.closest('[data-eye]');
+  if (eye) { const f = +eye.dataset.eye; fxs.hidden.has(f) ? fxs.hidden.delete(f) : fxs.hidden.add(f); fxApply(false); return; }
+  const b = e.target.closest('[data-fl]');
+  if (b) { fxs.sel = +b.dataset.fl; fxs.hidden.delete(fxs.sel); fxApply(fxs.mode !== 'all'); }
+});
+$('fxList').addEventListener('dblclick', (e) => { const b = e.target.closest('[data-fl]'); if (b) { fxs.sel = +b.dataset.fl; fxApply(true); } });
+const fxStep = (k) => { const fl = V.floors().map((z) => z.fl), i = fl.indexOf(fxs.sel); fxs.sel = fl[Math.max(0, Math.min(fl.length - 1, i + k))]; fxApply(true); };
+$('fxUp').addEventListener('click', () => fxStep(1));
+$('fxDown').addEventListener('click', () => fxStep(-1));
+$('fxAll').addEventListener('click', () => { fxs.hidden.clear(); fxs.mode = 'all'; fxApply(false); });
+$('fxHome').addEventListener('click', () => { V.setView('all'); });
 $('gantt').addEventListener('click', (e) => { const d = hitGantt($('gantt'), e, st.T, st.end); if (d != null) setDay(d); });
 $('copy').addEventListener('click', async () => {
   const rows = [['STT', 'Công việc', 'Nhóm', 'Thời gian', 'Bắt đầu', 'Kết thúc', 'Dự trữ', 'Găng', 'Nhân lực', 'Liên kết']].concat(
