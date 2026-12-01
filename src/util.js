@@ -26,3 +26,26 @@ export function installErrorReporter(show) {
   addEventListener('error', (e) => report(e.message));
   addEventListener('unhandledrejection', (e) => report(e.reason && e.reason.message ? e.reason.message : e.reason));
 }
+
+// Ô chọn file của trình duyệt hiện chữ tiếng Anh ("Choose File", "No file chosen").
+// Thay bằng nút tiếng Việt; ô gốc vẫn giữ để chọn file và nhận sự kiện change.
+export function vnFileInputs(root = document) {
+  for (const inp of root.querySelectorAll('input[type=file]:not([hidden]):not([data-vn])')) {
+    inp.dataset.vn = '1';
+    inp.classList.add('vn-file-native');
+    const box = document.createElement('span');
+    box.className = 'vn-file';
+    box.innerHTML = '<button type="button"></button><span class="vn-file-name">Chưa chọn file</span>';
+    const btn = box.firstChild;
+    btn.textContent = inp.getAttribute('aria-label') || 'Chọn file';
+    btn.addEventListener('click', () => inp.click());
+    inp.addEventListener('change', () => { box.lastChild.textContent = inp.files && inp.files[0] ? inp.files[0].name : 'Chưa chọn file'; });
+    inp.after(box);
+  }
+  if (!document.getElementById('vn-file-css')) {
+    const st = document.createElement('style');
+    st.id = 'vn-file-css';
+    st.textContent = '.vn-file-native{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none}.vn-file{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.vn-file-name{color:#5b6470;font-size:14px;overflow-wrap:anywhere}';
+    document.head.appendChild(st);
+  }
+}

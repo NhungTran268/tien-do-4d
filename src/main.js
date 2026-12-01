@@ -2,7 +2,7 @@ import { buildTasks } from './wbs.js';
 import { cpm } from './cpm.js';
 import * as V from './scene3d.js';
 import { drawGantt, drawHist, hitGantt } from './gantt.js';
-import { fmt, esc, arrMax, installErrorReporter } from './util.js';
+import { fmt, esc, arrMax, installErrorReporter, vnFileInputs } from './util.js';
 import * as PR from './project.js';
 import { normalizeParams, layout } from './layout.js';
 import { createPlanEditor } from './planEditor.js';
@@ -208,6 +208,7 @@ $('newGo').addEventListener('click', () => {
 watchProject(() => curId, () => stamp, (p) => {
   stamp = p.savedAt;
   if (st.dirty) return;
+  if (JSON.stringify(normalizeParams({ ...PR.DEFAULT_PARAMS, ...p.params })) === JSON.stringify(st.P) && p.name === $('pname').value) return; // chỉ Dự toán đổi đơn giá: không cần dựng lại
   const d = st.day;
   st.P = normalizeParams({ ...PR.DEFAULT_PARAMS, ...p.params });
   $('pname').value = p.name; $('title').textContent = p.name; setBarName(p.name);
@@ -302,6 +303,7 @@ plan = createPlanEditor($('planEditor'), {
   onUnderlay: (u) => { V.setUnderlay(u); if (u.lines || u.image) V.setView('top'); for (const x of $('views').children) x.setAttribute('aria-pressed', x.dataset.v === 'top'); },
 });
 V.bgColor();
+vnFileInputs();
 if (location.hash === '#cong-trinh' && PR.getCurrent() && PR.getById(PR.getCurrent())) openProject(PR.getCurrent());
 else showHub();
 

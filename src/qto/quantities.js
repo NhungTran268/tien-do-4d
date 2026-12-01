@@ -1,7 +1,7 @@
 // Bóc khối lượng từ dự án Tiến độ 4D (kết cấu, phần ngầm, biện pháp) và từ Mặt bằng (xây, trát, cửa).
 // Mỗi dòng có diễn giải cách tính để kỹ sư kiểm tra. Đơn vị: m, m², m³, tấn.
 import { layout } from '../layout.js';
-import { wallLen, bounds } from '../floorplan/model.js';
+import { wallLen, bounds, levelOf, findRooms } from '../floorplan/model.js';
 
 export const GROUPS = ['Phần ngầm', 'Phần thân', 'Bao che & hoàn thiện', 'Biện pháp thi công'];
 
@@ -10,6 +10,14 @@ export const DEFAULT_ASSUME = {
   capA: 2.4, capH: 1.0, pileA: 0.4, pileL: 14, pilesPerCap: 4, dwT: 0.8, raftT: 0.6, leanT: 0.1,
   steel: { col: 180, beam: 160, slab: 100, core: 150, cap: 90, raft: 110, pile: 150, dw: 120 },
 };
+// Nhà phố (≤ 6 tầng, sàn ≤ 350 m², không hầm): cột, dầm, sàn nhỏ; cọc 250; không có vách lõi BTCT (thang xây).
+export const DEFAULT_ASSUME_SMALL = {
+  ...DEFAULT_ASSUME,
+  col: 0.22, beamB: 0.22, beamH: 0.4, slabT: 0.12, coreT: 0,
+  capA: 1.2, capH: 0.6, pileA: 0.25, pileL: 12, pilesPerCap: 2,
+  steel: { ...DEFAULT_ASSUME.steel, col: 160, beam: 140, slab: 90 },
+};
+export const defaultAssume = (P) => structuredClone(layout(P).small ? DEFAULT_ASSUME_SMALL : DEFAULT_ASSUME);
 
 // Đơn giá giả định để minh hoạ (đồng, đã gồm vật liệu + nhân công + máy). Người dùng sửa theo báo giá thực tế.
 export const DEFAULT_PRICES = {
@@ -23,7 +31,8 @@ export const DEFAULT_PRICES = {
 const r = (v, d = 2) => Math.round(v * 10 ** d) / 10 ** d;
 const fmt = (v) => r(v, 2).toLocaleString('vi-VN');
 
-export function structQty(P, A = DEFAULT_ASSUME) {
+// hasWalls: công trình đã có tường (mặt bằng vẽ tay hoặc DXF) thì không tính kính mặt dựng bao quanh nữa
+export function structQty(P, A = DEFAULT_ASSUME, { hasWalls = false } = {}) {
   const A0 = A;
   const L = layout(P), items = [], B = P.base | 0, nF = P.floors, fh = P.fh || 3.6, bh = P.bh || 3.3;
   const add = (group, code, name, unit, qty, note, conc) => { if (qty > 0) items.push({ group, code, name, unit, qty: r(qty, 3), note, conc }); };
@@ -75,14 +84,14 @@ export function structQty(P, A = DEFAULT_ASSUME) {
   const hc = fh - A.slabT, np = L.points;
   const colV = nF * np * A.col * A.col * hc;
   add('Phần thân', 'be_cot', `Bê tông cột ${A.col}×${A.col}`, 'm³', colV, `${nF} tầng × ${np} cột × ${A.col}² × ${fmt(hc)} m`, ['col', colV]);
-  const coreV = nF * coreLen * A.coreT * fh;
+  const coreV = A.coreT > 0 ? nF * coreLen * A.coreT * fh : 0;
   add('Phần thân', 'be_vach', `Bê tông vách lõi thang dày ${A.coreT} m`, 'm³', coreV, `${nF} × dài ${fmt(coreLen)} m × ${A.coreT} × ${fh}`, ['core', coreV]);
   const beamV = nF * beamLen * A.beamB * netBeamH;
   add('Phần thân', 'be_dam', `Bê tông dầm ${A.beamB}×${A.beamH}`, 'm³', beamV, `${nF} × dài ${fmt(beamLen)} m × ${A.beamB} × ${fmt(netBeamH)} (trừ chiều dày sàn)`, ['beam', beamV]);
   const slabV = nF * slabA * A.slabT;
   add('Phần thân', 'be_san', `Bê tông sàn dày ${A.slabT} m`, 'm³', slabV, `${nF} × ${fmt(slabA)} m² (trừ ô lõi) × ${A.slabT}`, ['slab', slabV]);
   add('Phần thân', 'cp_cot', 'Cốp pha cột', 'm²', nF * np * 4 * A.col * hc, `${nF} × ${np} × ${fmt(4 * A.col)} × ${fmt(hc)}`);
-  add('Phần thân', 'cp_vach', 'Cốp pha vách lõi (2 mặt)', 'm²', nF * coreLen * 2 * fh, `${nF} × ${fmt(coreLen)} × 2 × ${fh}`);
+  add('Phần thân', 'cp_vach', 'Cốp pha vách lõi (2 mặt)', 'm²', coreV ? nF * coreLen * 2 * fh : 0, `${nF} × ${fmt(coreLen)} × 2 × ${fh}`);
   add('Phần thân', 'cp_dam', 'Cốp pha dầm', 'm²', nF * beamLen * (A.beamB + 2 * netBeamH), `${nF} × ${fmt(beamLen)} × (${A.beamB} + 2×${fmt(netBeamH)})`);
   add('Phần thân', 'cp_san', 'Cốp pha sàn', 'm²', nF * slabA, `${nF} × ${fmt(slabA)}`);
 
@@ -110,7 +119,9 @@ export function structQty(P, A = DEFAULT_ASSUME) {
   }
 
   /* Bao che */
-  add('Bao che & hoàn thiện', 'kinh', 'Kính mặt dựng', 'm²', nF * facade * (fh - 0.45), `${nF} tầng × chu vi ${fmt(facade)} m × cao ${fmt(fh - 0.45)} m`);
+  const wallsKnown = hasWalls || (AR && AR.wallLen > 0);
+  if (!wallsKnown && L.small) add('Bao che & hoàn thiện', 'kinh', 'Kính mặt tiền', 'm²', nF * W * (fh - 0.45) * 0.6, `${nF} tầng × mặt tiền ${fmt(W)} m × cao ${fmt(fh - 0.45)} m × 60% là kính (giả định; vẽ mặt bằng để tính tường, cửa thật)`);
+  else if (!wallsKnown) add('Bao che & hoàn thiện', 'kinh', 'Kính mặt dựng', 'm²', nF * facade * (fh - 0.45), `${nF} tầng × chu vi ${fmt(facade)} m × cao ${fmt(fh - 0.45)} m (chưa có tường từ bản vẽ)`);
 
   /* Biện pháp thi công */
   const scaffH = Math.min(3, nF) * fh, scaffP = facade + 8 * 1.5 * 2;
@@ -121,31 +132,41 @@ export function structQty(P, A = DEFAULT_ASSUME) {
   return { items, meta: { W, D, area: L.area, floorArea: L.area * nF + (B ? W * D * B : 0), floors: nF, base: B, concrete: Object.values(by).reduce((a, b) => a + b, 0), pileSteel } };
 }
 
+// Xây, trát, sơn, cửa, lát nền từ mặt bằng vẽ tay. Cộng từng tầng (tầng vẽ riêng hoặc giống tầng dưới).
 export function archQty(plan) {
   const items = [], H = plan.wallH, nF = plan.floors;
   const add = (code, name, unit, qty, note) => { if (qty > 0) items.push({ group: 'Bao che & hoàn thiện', code, name, unit, qty: r(qty, 3), note }); };
   const byT = {};
-  let wallA = 0;
-  for (const w of plan.walls) {
-    const ops = plan.openings.filter((o) => o.wall === w.id).reduce((s, o) => s + o.w * Math.min(o.h, H - o.sill), 0);
-    const a = Math.max(0, wallLen(w) * H - ops);
-    const k = Math.round(w.t * 1000);
-    byT[k] = (byT[k] || 0) + a;
-    wallA += a;
+  let wallA = 0, doorA = 0, winA = 0, nDoor = 0, nWin = 0, floorA = 0, roomFloors = 0, bboxFloors = 0;
+  for (let f = 1; f <= nF; f++) {
+    const q = levelOf(plan, f);
+    for (const w of q.walls) {
+      const ops = q.openings.filter((o) => o.wall === w.id).reduce((s, o) => s + o.w * Math.min(o.h, H - o.sill), 0);
+      const a = Math.max(0, wallLen(w) * H - ops);
+      const k = Math.round(w.t * 1000);
+      byT[k] = (byT[k] || 0) + a;
+      wallA += a;
+    }
+    for (const o of q.openings) {
+      if (o.type === 'door') { doorA += o.w * o.h; nDoor++; } else { winA += o.w * o.h; nWin++; }
+    }
+    const rooms = findRooms(q);
+    if (rooms.length) { floorA += rooms.reduce((s, x) => s + x.area, 0); roomFloors++; }
+    else { const b = bounds(q); if (!b.empty) { floorA += b.w * b.d; bboxFloors++; } }
   }
-  for (const [k, a] of Object.entries(byT).sort((p, q) => q[0] - p[0])) add('xay', `Xây tường gạch dày ${k} mm`, 'm³', nF * a * (k / 1000), `${nF} tầng × ${fmt(a)} m² (đã trừ ô cửa) × ${k / 1000} m`);
-  add('trat', 'Trát tường 2 mặt', 'm²', nF * wallA * 2, `${nF} × ${fmt(wallA)} × 2 mặt`);
-  add('son', 'Sơn tường 2 mặt', 'm²', nF * wallA * 2, `${nF} × ${fmt(wallA)} × 2 mặt`);
-  const doors = plan.openings.filter((o) => o.type === 'door'), wins = plan.openings.filter((o) => o.type === 'window');
-  add('cua_di', 'Cửa đi (khung + cánh)', 'm²', nF * doors.reduce((s, o) => s + o.w * o.h, 0), `${nF} tầng × ${doors.length} cửa`);
-  add('cua_so', 'Cửa sổ (khung + kính)', 'm²', nF * wins.reduce((s, o) => s + o.w * o.h, 0), `${nF} tầng × ${wins.length} cửa sổ`);
-  const b = bounds(plan);
-  if (!b.empty) add('lat', 'Lát nền gạch (theo khung bao)', 'm²', nF * b.w * b.d, `${nF} × ${fmt(b.w)} × ${fmt(b.d)} m (gần đúng, chưa trừ diện tích tường)`);
-  return { items, meta: { floorArea: b.empty ? 0 : nF * b.w * b.d, floors: nF } };
+  const per = nF > 1 ? `cộng ${nF} tầng` : '1 tầng';
+  for (const [k, a] of Object.entries(byT).sort((p, q) => q[0] - p[0])) add('xay', `Xây tường gạch dày ${k} mm`, 'm³', a * (k / 1000), `${fmt(a)} m² tường (đã trừ ô cửa, ${per}) × ${k / 1000} m`);
+  add('trat', 'Trát tường 2 mặt', 'm²', wallA * 2, `${fmt(wallA)} m² × 2 mặt, ${per}`);
+  add('son', 'Sơn tường 2 mặt', 'm²', wallA * 2, `${fmt(wallA)} m² × 2 mặt, ${per}`);
+  add('cua_di', 'Cửa đi (khung + cánh)', 'm²', doorA, `${nDoor} cửa, ${per}`);
+  add('cua_so', 'Cửa sổ (khung + kính)', 'm²', winA, `${nWin} cửa sổ, ${per}`);
+  const how = bboxFloors ? (roomFloors ? `${roomFloors} tầng theo phòng (tim tường), ${bboxFloors} tầng theo khung bao` : 'theo khung bao (chưa có phòng khép kín)') : 'theo diện tích phòng, tim tường';
+  add('lat', 'Lát nền gạch', 'm²', floorA, `${fmt(floorA)} m², ${per}, ${how}`);
+  return { items, meta: { floorArea: floorA, floors: nF } };
 }
 
 export function estimate(items, prices, { contingency = 5, vat = 10 } = {}) {
-  const rows = items.map((it) => ({ ...it, price: prices[it.code] ?? 0, amount: it.qty * (prices[it.code] ?? 0) }));
+  const rows = items.map((it) => { const price = it.price ?? prices[it.code] ?? 0; return { ...it, price, amount: it.qty * price }; });
   const groups = GROUPS.map((g) => ({ name: g, rows: rows.filter((x) => x.group === g) })).filter((g) => g.rows.length).map((g) => ({ ...g, sum: g.rows.reduce((s, x) => s + x.amount, 0) }));
   const direct = groups.reduce((s, g) => s + g.sum, 0);
   const cont = (direct * contingency) / 100;

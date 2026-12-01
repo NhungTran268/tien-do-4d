@@ -54,7 +54,7 @@ label.chk{flex-direction:row;align-items:center;gap:6px;font-size:14px;color:var
 .v3d-tools{position:absolute;right:10px;top:8px;background:rgba(255,255,255,.9);border-radius:4px;padding:0 10px}
 .status{margin:0;padding:6px max(2vw,12px);font-size:13px;color:var(--mut);border-bottom:1px solid var(--line)}
 
-.panels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;padding:20px max(2vw,12px) 40px}
+.panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;padding:20px max(2vw,12px) 40px}
 .card{border-top:4px solid var(--ink);padding-top:10px;display:flex;flex-direction:column;gap:10px}
 .card h2{margin:0;font-size:18px;font-weight:800;font-stretch:112%}
 .row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -75,3 +75,15 @@ label.chk{flex-direction:row;align-items:center;gap:6px;font-size:14px;color:var
  .tools button{min-height:38px;padding:0 9px}
 }
 @media(prefers-reduced-motion:reduce){#toast{transition:none}}
+
+/* phòng tự nhận */
+#plan .room { fill: #e4002b; fill-opacity: 0.045; stroke: none; pointer-events: none; }
+#plan .area { fill: #5b6470; text-anchor: middle; pointer-events: none; font-weight: 600; }
+.rooms-list { width: 100%; border-collapse: collapse; font-size: 13px; }
+.rooms-list td { padding: 3px 0; border-bottom: 1px solid #eceff3; }
+.rooms-list td:last-child { text-align: right; white-space: nowrap; }
+.rooms-list tr.tot td { font-weight: 700; border-bottom: 0; }
+.lvbar { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.lvbar select { min-width: 150px; }
+#levelBar label { display: flex !important; flex-direction: row; align-items: center; gap: 6px; margin: 0; }
+.lvbar [hidden], #levelBar[hidden] { display: none !important; }

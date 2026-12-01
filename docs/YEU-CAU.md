@@ -33,6 +33,11 @@ Trạng thái: ✅ xong · 🔄 đang làm / làm một phần · ⏳ chờ ch�
 | 23 | Thêm Admin như WordPress: sửa web, tải ảnh, sửa mã code | ✅ | /quan-tri/ + /admin (Decap CMS). **Chờ chủ dự án bật đăng nhập GitHub OAuth** |
 | 24 | Bảng tính lưu dự án + câu lệnh để ChatGPT (AI khác) làm tiếp | ✅ | Google Sheets "Skyline 4D – Sổ dự án và bàn giao" + docs/BAN-GIAO-AI.md |
 | 25 | Bộ tài liệu bàn giao: BAN-GIAO-AI.md mô tả kho `skyline.projects.v2` và `skyline.current`; README tổng thể; danh sách tài liệu phải đọc | ✅ | v0.11.1. Kèm sửa lỗi Xuất file và Khôi phục bản lưu làm mất mặt bằng; bỏ các khoá chuyển dữ liệu cũ |
+| 26 | Mục 2 Dựng mặt bằng: DXF thành tường sửa được, gõ kích thước (mm), tự nhận phòng và diện tích, vẽ riêng từng tầng | ✅ | v0.12 (nhánh `giai-doan-2-mat-bang`, PR #1). ChatGPT làm bước đầu (01/12), Claude sửa và hoàn thành. **Chờ chủ dự án xác nhận để đưa lên web chính** |
+| 27 | Floor Explorer: xem chi tiết từng tầng trong Tiến độ 4D (chọn/ẩn tầng, tách tầng, camera, kích thước, bảng cấu kiện, mặt cắt, liên kết 4D) | 💡 | ChatGPT đã viết đặc tả 01/12 (tab "Chi tiết Floor Explorer" trong bảng Google Sheets). Chưa có code. Chờ chốt phạm vi giai đoạn 1 |
+| 28 | Thiếu nút xem mật khẩu, giao diện tiếng Anh ở bản thử | ✅ | Hộp đăng ký đó là thanh cộng tác của Netlify (không phải Skyline 4D), không sửa được; đóng bằng dấu ×, không cần tài khoản. Đã thay mọi ô chọn file tiếng Anh ("Choose File") bằng nút tiếng Việt |
+| 29 | Giao diện 12 thứ tiếng | 💡 | Làm được. Đề xuất: làm xong tính năng chính rồi mới dịch; bước đầu Việt + Anh. Chờ chủ dự án chọn danh sách ngôn ngữ |
+| 30 | Mục 3 Dự toán: dòng tự nhập, bảng đơn giá riêng, thông tin công trình, in PDF, dòng tiền theo tiến độ; xem lại đơn giá cao | ✅ | v0.13, nhánh `giai-doan-3-du-toan` (PR #2). Nhà phố 5 × 18 m, 3 tầng: từ 3,87 tỷ (14,3 tr/m²) còn 1,43 tỷ (5,3 tr/m²). **Chờ xác nhận đưa lên web chính** |
 
 ## Ghi chú mục 1 (19:36)
 
@@ -41,15 +46,42 @@ Trạng thái: ✅ xong · 🔄 đang làm / làm một phần · ⏳ chờ ch�
 - Công trình tạo ở Tiến độ 4D mở sang Mặt bằng thì có sẵn cột theo lưới và tường (lấy từ DXF nếu có, không thì tường bao).
 - Cần xem lại ở mục 3: nhà phố 5 × 18 m, 3 tầng ra phần Bao che & hoàn thiện ~2,9 tỷ, có vẻ cao.
 
+## Ghi chú mục 2 (01/12/2026)
+
+- ChatGPT (PR #1) làm bước đầu: ô Chiều dài (mm) cho tường, nút chuyển nét DXF layer tường thành tường.
+- Claude rà và sửa:
+  - Bản vẽ DXF vẽ mỗi bức tường bằng 2 nét. Bản PR biến mỗi nét thành 1 tường dày 200 → tường nhân đôi, 3D sai, xây/trát trong dự toán gấp đôi. Nay ghép 2 nét thành 1 tường theo tim, dày bằng khoảng cách 2 nét; xử lý cả chỗ tường chữ T.
+  - Chỗ tường bị ngắt ngắn (≤ 1,6 m) được nối lại và tự đặt ô cửa (cửa sổ nếu ở đó có nét layer cửa sổ).
+  - Đầu tường được kéo vào tim tường vuông góc cho kín góc.
+  - Chỉnh chiều dài chính xác tới mm (bản PR làm tròn 10 mm) và kéo theo tường nối ở đầu cuối.
+  - Chuyển DXF thay mặt bằng tầng đang vẽ, có thông báo và Hoàn tác được.
+- Làm thêm:
+  - Tự nhận phòng khép kín, ghi diện tích ngay trên bản vẽ, thẻ "Phòng & diện tích" có cộng từng tầng và cả nhà. Diện tích theo tim tường.
+  - Vẽ riêng từng tầng: tầng không vẽ riêng thì giống tầng ngay dưới. Sửa ở tầng đang "giống tầng dưới" thì tầng đó tự thành vẽ riêng; có nút "Bỏ vẽ riêng".
+  - 3D dựng đúng từng tầng. Dự toán cộng xây/trát/cửa theo từng tầng; lát nền theo diện tích phòng thay cho khung bao.
+- Còn giới hạn: diện tích theo tim tường (chưa trừ nửa bề dày tường để ra thông thủy); chuyển DXF chưa nhận cột và tên phòng từ bản vẽ; Tiến độ 4D vẫn dựng kết cấu theo tầng 1.
+
+## Ghi chú mục 3 (01/12/2026)
+
+- Vì sao dự toán nhà phố cao: tính kính mặt dựng bao quanh cả nhà (1,09 tỷ) dù đã có tường xây; cọc 400 × 400 dài 14 m, cột 550, dầm 300 × 600, sàn 200 và vách lõi bê tông như nhà cao tầng.
+- Đã sửa: nhà phố tự dùng cọc 250 dài 12 m, 2 cọc/đài; cột 220; dầm 220 × 400; sàn 120; không vách lõi. Có tường (mặt bằng hoặc DXF) thì không tính kính bao quanh; nhà phố chưa có tường thì chỉ tính kính 60% mặt tiền. Người dùng vẫn sửa được mọi giả thiết.
+- Đơn giá, giả thiết, dự phòng, thuế, hạng mục tự nhập, thông tin công trình lưu riêng trong từng công trình (`project.qto`). Có nút lưu đơn giá làm mặc định cho công trình mới.
+- In / Lưu PDF: bản in A4 có thông tin công trình, bảng dự toán, dòng tiền, chỗ ký.
+- Dòng tiền: chi phí từng nhóm chia cho các công việc cùng nhóm của Tiến độ 4D theo ngày công, cộng theo tháng. Excel có thêm trang Dòng tiền.
+
 ## Thứ tự làm đã chốt (19:20)
 
 1. ✅ Gộp thành một Công trình dùng chung cho Tiến độ 4D, Dựng mặt bằng, Dự toán (v0.11): thanh công trình chung, tự lưu, sửa ở tab này thì tab kia tự cập nhật
-2. 🔄 Dựng mặt bằng: DXF thành tường sửa được, gõ kích thước, phòng và diện tích, vẽ riêng từng tầng
-3. ⏳ Dự toán: dòng tự nhập, bảng đơn giá riêng, thông tin công trình, in PDF, dòng tiền theo tiến độ
+2. ✅ Dựng mặt bằng: DXF thành tường sửa được, gõ kích thước, phòng và diện tích, vẽ riêng từng tầng (v0.12, chờ đưa lên web chính)
+3. ✅ Dự toán: dòng tự nhập, bảng đơn giá riêng, thông tin công trình, in PDF, dòng tiền theo tiến độ (v0.13, chờ đưa lên web chính)
 4. ⏳ Thẻ Đối tượng 3D → Nội thất 3D (hoặc gộp tạm)
 5. ✅ Quản trị (Admin)
 
 ## Việc đang chờ chủ dự án quyết
+
+- Xác nhận đưa v0.12 (PR #1) và v0.13 (PR #2) lên web chính, sau khi xem bản thử.
+- Chọn các ngôn ngữ cho giao diện nhiều thứ tiếng (#29).
+- Chốt phạm vi Floor Explorer giai đoạn 1 (#27).
 
 - Gửi file DXF nhà ông Phong (và 2–3 file thật khác) để làm bộ kiểm thử.
 - Chọn khách hàng chính: nhà phố hay cao tầng (đã có chế độ nhà phố tự nhận).

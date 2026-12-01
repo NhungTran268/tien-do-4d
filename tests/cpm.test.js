@@ -212,3 +212,107 @@ test('file dự án giữ cả mặt bằng vẽ tay khi xuất rồi nhập l�
   const old = PR.parseProject(JSON.stringify({ format: 'skyline4d', version: 2, name: 'Cũ', params: PR.DEFAULT_PARAMS }));
   assert.equal(old.plan, null);
 });
+
+import { resizeWallLength, wallLen } from '../src/floorplan/model.js';
+test('Chỉnh chiều dài tường bằng số giữ điểm đầu và hướng', () => {
+  const w = { id: 'w', x1: 2, z1: 3, x2: 5, z2: 3, t: 0.2 };
+  assert.equal(resizeWallLength(w, 4.25), true);
+  assert.equal(w.x1, 2); assert.equal(w.z1, 3); assert.equal(w.z2, 3);
+  assert.ok(Math.abs(wallLen(w) - 4.25) < 1e-9);
+  assert.equal(resizeWallLength(w, 0.01), false);
+});
+
+import { dxfToEditableWalls } from '../src/dxf.js';
+test('DXF layer tường chuyển thành đối tượng tường có thể chỉnh sửa', () => {
+  const dxf = ['0','SECTION','2','HEADER','9','$INSUNITS','70','6','0','ENDSEC','0','SECTION','2','ENTITIES','0','LINE','8','TUONG','10','0','20','0','11','5','21','0','0','LINE','8','TUONG','10','5','20','0','11','5','21','4','0','ENDSEC','0','EOF'].join('\n');
+  const r=dxfToEditableWalls(dxf); assert.equal(r.count,2); assert.ok(r.width>=5); assert.ok(r.depth>=4);
+});
+
+test('DXF chuyển tường bỏ nét trùng, kể cả hướng ngược', () => {
+  const dxf = ['0','SECTION','2','HEADER','9','$INSUNITS','70','6','0','ENDSEC','0','SECTION','2','ENTITIES',
+    '0','LINE','8','WALL','10','0','20','0','11','5','21','0',
+    '0','LINE','8','WALL','10','5','20','0','11','0','21','0',
+    '0','LINE','8','WALL','10','5','20','0','11','5','21','4',
+    '0','ENDSEC','0','EOF'].join('\n');
+  const r = dxfToEditableWalls(dxf);
+  assert.equal(r.count, 2);
+});
+
+test('DXF tường vẽ 2 nét được ghép thành 1 tường theo tim, chỗ ngắt thành cửa', async () => {
+  const { dxfToEditableWalls: conv } = await import('../src/dxf.js');
+  const { findRooms } = await import('../src/floorplan/model.js');
+  const L = (a, b, c, d) => ['0', 'LINE', '8', 'TUONG', '10', a, '20', b, '11', c, '21', d];
+  // phòng 4 × 5 m, tường 200, cửa 900 ở cạnh dưới
+  const e = [
+    ...L(0, 0, 1500, 0), ...L(2400, 0, 4000, 0), ...L(200, 200, 1500, 200), ...L(2400, 200, 3800, 200),
+    ...L(4000, 0, 4000, 5000), ...L(3800, 200, 3800, 4800), ...L(4000, 5000, 0, 5000), ...L(3800, 4800, 200, 4800),
+    ...L(0, 5000, 0, 0), ...L(200, 4800, 200, 200),
+  ];
+  const dxf = ['0', 'SECTION', '2', 'HEADER', '9', '$INSUNITS', '70', '4', '0', 'ENDSEC', '0', 'SECTION', '2', 'ENTITIES', ...e, '0', 'ENDSEC', '0', 'EOF'].join('\n');
+  const r = conv(dxf);
+  assert.equal(r.count, 4, 'không bị nhân đôi tường');
+  assert.ok(r.walls.every((w) => Math.abs(w.t - 0.2) < 0.011));
+  assert.equal(r.doors, 1);
+  assert.ok(Math.abs(r.openings[0].w - 0.9) < 0.011);
+  const rooms = findRooms({ walls: r.walls, labels: [] });
+  assert.equal(rooms.length, 1);
+  assert.ok(Math.abs(rooms[0].area - 3.8 * 4.8) < 0.05);
+});
+
+test('Nhận phòng và diện tích từ tường, đặt tên theo Tên phòng', async () => {
+  const { samplePlan, findRooms } = await import('../src/floorplan/model.js');
+  const rooms = findRooms(samplePlan());
+  const by = Object.fromEntries(rooms.map((r) => [r.name, r.area]));
+  assert.equal(by['Bếp + ăn'], 30);
+  assert.equal(by['WC'], 11.2);
+  assert.equal(rooms.reduce((s, r) => s + r.area, 0), 90);
+});
+
+test('Chỉnh chiều dài tường kéo theo tường nối, chính xác tới mm', async () => {
+  const { resizeWallLength } = await import('../src/floorplan/model.js');
+  const a = { id: 'a', x1: 0, z1: 0, x2: 4, z2: 0, t: 0.2 }, b = { id: 'b', x1: 4, z1: 0, x2: 4, z2: 3, t: 0.2 };
+  resizeWallLength(a, 4.125, [a, b]);
+  assert.equal(a.x2, 4.125);
+  assert.equal(b.x1, 4.125);
+  assert.equal(b.x2, 4);
+});
+
+test('Tầng vẽ riêng: tầng không vẽ thì giống tầng dưới; dự toán cộng từng tầng', async () => {
+  const M = await import('../src/floorplan/model.js');
+  const { archQty } = await import('../src/qto/quantities.js');
+  let p = M.samplePlan(); // 3 tầng
+  assert.equal(M.levelSource(p, 3), 1);
+  const base = archQty(p).items.find((x) => x.code === 'trat').qty;
+  // tầng 2 bỏ bớt 1 tường ngăn
+  const t2 = JSON.parse(JSON.stringify(M.levelOf(p, 2)));
+  const drop = t2.walls.find((w) => w.t === 0.1);
+  t2.walls = t2.walls.filter((w) => w !== drop);
+  t2.openings = t2.openings.filter((o) => o.wall !== drop.id);
+  p = M.setLevel(p, 2, t2);
+  assert.equal(M.levelSource(p, 3), 2, 'tầng 3 giống tầng 2');
+  const back = M.sanitize(JSON.parse(JSON.stringify(p)));
+  assert.equal(back.levels[2].walls.length, t2.walls.length);
+  const after = archQty(back).items.find((x) => x.code === 'trat').qty;
+  assert.ok(after < base, 'bớt tường ở tầng 2, 3 thì trát giảm');
+  assert.equal(M.levelSource(M.clearLevel(back, 2), 3), 1);
+});
+
+test('Dự toán nhà phố: cấu kiện nhỏ, không vách lõi, không kính bao quanh; dòng tiền cộng đủ tổng', async () => {
+  const Q = await import('../src/qto/quantities.js');
+  const { cashflow } = await import('../src/qto/cashflow.js');
+  const { normalizeParams: np } = await import('../src/layout.js');
+  const PR = await import('../src/project.js');
+  const P = np({ ...PR.DEFAULT_PARAMS, sx: [5], sy: [6, 5, 3.5, 3.5], mask: null, floors: 3, base: 0, fh: 3.5, arch: null, core: null, equip: null });
+  const A = Q.defaultAssume(P);
+  assert.equal(A.col, 0.22);
+  const s = Q.structQty(P, A, { hasWalls: true });
+  assert.ok(!s.items.some((x) => x.code === 'be_vach'), 'nhà phố không có vách lõi BTCT');
+  assert.ok(!s.items.some((x) => x.code === 'kinh'), 'đã có tường thì không tính kính bao quanh');
+  const extra = { group: 'Bao che & hoàn thiện', code: 'tu_nhap_0', name: 'Điện nước', unit: 'm²', qty: 270, price: 350000 };
+  const e = Q.estimate(s.items.concat([extra]), Q.DEFAULT_PRICES, {});
+  assert.ok(e.groups.find((g) => g.name === 'Bao che & hoàn thiện').rows.some((x) => x.amount === 270 * 350000), 'dòng tự nhập dùng đơn giá riêng');
+  const c = cashflow(P, e);
+  assert.ok(Math.abs(c.months.at(-1).cum - e.total) < 1, 'luỹ kế dòng tiền bằng tổng dự toán');
+  const big = np({ ...PR.DEFAULT_PARAMS });
+  assert.equal(Q.defaultAssume(big).col, 0.55);
+});

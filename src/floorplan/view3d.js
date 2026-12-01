@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { GLTFExporter } from 'three/examples/jsm/exporters/GLTFExporter.js';
-import { wallLen, wallDir, wallPieces, bounds } from './model.js';
+import { wallLen, wallDir, wallPieces, bounds, boundsAll, levelOf } from './model.js';
 
 let R, S, cam, ctl, box, G = null, auto = false, under = null;
 export function setUnderlay(u) { under = u; }
@@ -47,7 +47,7 @@ export function build(plan, { cutTop = false, keepView = false } = {}) {
   if (G) { S.remove(G); G.traverse((o) => o.geometry && o.geometry.dispose()); }
   G = new THREE.Group();
   S.add(G);
-  let b = bounds(plan);
+  let b = boundsAll(plan);
   if (b.empty && under) { const w = under.w || 10, d = under.d || 10; b = { x0: 0, x1: w, z0: 0, z1: d, w, d, empty: true }; }
   const cx = (b.x0 + b.x1) / 2, cz = (b.z0 + b.z1) / 2;
   const H = plan.wallH, nF = plan.floors, slabT = 0.2;
@@ -74,20 +74,21 @@ export function build(plan, { cutTop = false, keepView = false } = {}) {
   for (let f = 0; f < (b.empty ? 0 : levels); f++) {
     const y0 = f * (H + slabT);
     add(new THREE.BoxGeometry(b.w + pad * 2, slabT, b.d + pad * 2), mat.slab, cx, y0 + slabT / 2, cz);
-    for (const w of plan.walls) {
+    const q = levelOf(plan, f + 1); // mỗi tầng dùng mặt bằng riêng, hoặc giống tầng dưới
+    for (const w of q.walls) {
       const [dx, dz] = wallDir(w), ry = -Math.atan2(dz, dx);
-      for (const [a, c, s0, s1] of wallPieces(plan, w, H)) {
+      for (const [a, c, s0, s1] of wallPieces(q, w, H)) {
         const L = c - a, u = (a + c) / 2, hh = s1 - s0;
         if (L < 0.01 || hh < 0.01) continue;
         add(new THREE.BoxGeometry(L, hh, w.t), mat.wall, w.x1 + dx * u, y0 + slabT + s0 + hh / 2, w.z1 + dz * u, ry);
       }
-      for (const o of plan.openings.filter((x) => x.wall === w.id)) {
+      for (const o of q.openings.filter((x) => x.wall === w.id)) {
         const px = w.x1 + dx * o.u, pz = w.z1 + dz * o.u;
         if (o.type === 'window') add(new THREE.BoxGeometry(o.w, o.h, 0.04), mat.glass, px, y0 + slabT + o.sill + o.h / 2, pz, ry);
         else if (f === 0 || o.w <= 1.2) add(new THREE.BoxGeometry(o.w - 0.05, o.h - 0.02, 0.05), o.w > 1.6 ? mat.glass : mat.door, px, y0 + slabT + o.h / 2, pz, ry);
       }
     }
-    for (const c of plan.cols) add(new THREE.BoxGeometry(c.s, H, c.s), mat.col, c.x, y0 + slabT + H / 2, c.z);
+    for (const c of q.cols) add(new THREE.BoxGeometry(c.s, H, c.s), mat.col, c.x, y0 + slabT + H / 2, c.z);
   }
   if (!cutTop && !b.empty) {
     const yr = nF * (H + slabT);

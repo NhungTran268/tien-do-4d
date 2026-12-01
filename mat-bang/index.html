@@ -23,6 +23,10 @@
 <div id="pbar"></div>
 
 <div class="tools" role="toolbar" aria-label="Công cụ vẽ">
+ <div class="grp lvbar" id="levelBar" hidden>
+  <label>Tầng <select id="level" aria-label="Tầng đang vẽ"></select></label>
+  <button id="levelOwn" hidden></button>
+ </div>
  <div class="grp" id="toolBtns">
   <button data-tool="select" title="Chọn, kéo, xoá (V)"><svg viewBox="0 0 20 20"><path d="M4 2l11 9-5 1 3 6-2 1-3-6-4 3z"/></svg>Chọn</button>
   <button data-tool="wall" title="Vẽ tường: bấm từng điểm, bấm đúp hoặc Esc để dừng (W)"><svg viewBox="0 0 20 20"><path d="M2 8h16v4H2z"/></svg>Tường</button>
@@ -71,6 +75,10 @@
   </div>
   <p class="saved" id="saved"></p>
  </div>
+ <div class="card">
+  <h2>Phòng & diện tích</h2>
+  <div id="rooms"></div>
+ </div>
  <div class="card" id="propsCard">
   <h2>Thuộc tính</h2>
   <div id="props"><p class="muted">Chọn một tường, cửa, cột hoặc tên phòng để sửa.</p></div>
@@ -78,7 +86,7 @@
   <fieldset class="under"><legend>Bản vẽ nền để đồ (DXF hoặc ảnh)</legend>
    <input type="file" id="underFile" accept=".dxf,image/png,image/jpeg,image/webp" aria-label="Chọn bản vẽ nền">
    <label>Bề rộng ảnh ngoài thực tế (m)<input type="number" id="underW" value="20" min="2" max="300" step="0.1"></label>
-   <button id="underClear">Bỏ bản vẽ nền</button>
+   <button id="underClear">Bỏ bản vẽ nền</button><button id="dxfWalls">Chuyển DXF layer tường thành tường chỉnh sửa</button>
    <p class="muted" id="underMsg">DXF tự đúng tỉ lệ. Ảnh thì nhập bề rộng thực tế để khớp tỉ lệ. Nền hiện ở cả 2D và 3D.</p>
   </fieldset>
  </div>
