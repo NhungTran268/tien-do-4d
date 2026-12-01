@@ -37,6 +37,13 @@ Phần 1 là quy tắc làm việc, phần 2 mô tả kho công trình, phần 3
 - Luôn phản biện thẳng thắn: số liệu đáng ngờ, chỗ chưa ổn, rủi ro mất dữ liệu.
 - Sau mỗi phiên làm việc, cập nhật `docs/YEU-CAU.md`, phần 3 của tệp này và nhắc chủ dự án cập nhật bảng Google Sheets (hoặc tự cập nhật nếu có quyền).
 
+### Nhập PDF bản vẽ (từ v0.21)
+
+- `src/pdfPlan.js` dùng pdf.js (`pdfjs-dist`, tải khi cần). `pageSegments` đọc danh sách lệnh vẽ của trang, theo dõi ma trận biến đổi (save/restore/transform/form XObject), lấy từng nét thẳng kèm bề dày nét và loại (viền `s`, tô `f`, cong `c`).
+- `readPdfPage(doc, trang, tỉ lệ)`: toạ độ hiển thị (đã tính /Rotate) đổi sang mét: 1 pt = 25,4/72 mm × tỉ lệ. Gốc ở góc trên trái tờ giấy. Ít hơn 20 nét thì coi là PDF scan, đặt ảnh trang (`renderPage`) làm nền.
+- `pdfWalls`: chọn mặt tường = nét viền đậm nhất chiếm ≥ 15% tổng chiều dài nét (và đậm hơn nét mảnh nhất ≥ 1,3 lần) + cạnh mảng tô; ghép bằng `wallsFromFaces` trong `src/dxf.js` (dùng chung với DXF).
+- Kiểm thử: `tests/pdf.test.js` với `tests/fixtures/mat-bang-1-100.pdf` (tạo bằng `tools/fixtures/make_pdf.py`).
+
 ### Đa ngôn ngữ (từ v0.16)
 
 - Giao diện có 2 thứ tiếng: vi (gốc, mặc định) và en (chốt 01/12/2026). Bản dịch ko, ja, zh-CN, fr đã làm xong nhưng cất ở `tools/i18n/de-sau/` (chưa bật; cách bật xem README trong đó). Mã ở `src/i18n.js`, được `import` đầu tiên ở mọi trang.

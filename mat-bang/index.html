@@ -117,11 +117,15 @@
   <h2>Thuộc tính</h2>
   <div id="props"><p class="muted">Chọn một tường, cửa, cột hoặc tên phòng để sửa.</p></div>
   <label>Chữ cho công cụ Tên phòng<input type="text" id="labelText" data-i18n-value value="Phòng ngủ" maxlength="40"></label>
-  <fieldset class="under"><legend>Bản vẽ nền để đồ (DXF hoặc ảnh)</legend>
-   <input type="file" id="underFile" accept=".dxf,image/png,image/jpeg,image/webp" aria-label="Chọn bản vẽ nền">
-   <label>Bề rộng ảnh ngoài thực tế (m)<input type="number" id="underW" value="20" min="2" max="300" step="0.1"></label>
-   <button id="underClear">Bỏ bản vẽ nền</button><button id="dxfWalls">Chuyển DXF layer tường thành tường chỉnh sửa</button>
-   <p class="muted" id="underMsg">DXF tự đúng tỉ lệ. Ảnh thì nhập bề rộng thực tế để khớp tỉ lệ. Nền hiện ở cả 2D và 3D.</p>
+  <fieldset class="under"><legend>Bản vẽ nền để đồ (DXF, PDF hoặc ảnh)</legend>
+   <input type="file" id="underFile" accept=".dxf,.pdf,application/pdf,image/png,image/jpeg,image/webp" aria-label="Chọn bản vẽ nền">
+   <div class="row3" id="pdfOpts" hidden>
+    <label>Tỉ lệ bản vẽ PDF<select id="pdfScale"><option value="20">1:20</option><option value="50">1:50</option><option value="75">1:75</option><option value="100" selected>1:100</option><option value="125">1:125</option><option value="150">1:150</option><option value="200">1:200</option><option value="250">1:250</option><option value="500">1:500</option></select></label>
+    <label>Trang<select id="pdfPage"></select></label>
+   </div>
+   <label id="underWRow">Bề rộng ảnh ngoài thực tế (m)<input type="number" id="underW" value="20" min="2" max="300" step="0.1"></label>
+   <button id="underClear">Bỏ bản vẽ nền</button><button id="dxfWalls">Chuyển nét tường (DXF, PDF) thành tường chỉnh sửa</button>
+   <p class="muted" id="underMsg">DXF tự đúng tỉ lệ. PDF chọn tỉ lệ in trên bản vẽ (1:100…). Ảnh thì nhập bề rộng thực tế. Nền hiện ở cả 2D và 3D.</p>
   </fieldset>
  </div>
  <div class="card">

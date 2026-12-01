@@ -1,7 +1,7 @@
 {
   "name": "skyline4d",
   "private": true,
-  "version": "0.20.0",
+  "version": "0.21.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -12,6 +12,7 @@
   "dependencies": {
     "@netlify/blobs": "^11.1.12",
     "exceljs": "^4.4.0",
+    "pdfjs-dist": "^6.5.438",
     "three": "^0.170.0"
   },
   "devDependencies": {

@@ -322,6 +322,13 @@ export function dxfToEditableWalls(text) {
   if (!raw.length) throw new Error('Không tìm thấy nét tường. Hãy đặt tên layer có chữ WALL / TUONG / TƯỜNG / XAY.');
   const winSegs = [];
   for (const s of segs) if (WIN_RE.test(s[4] || '')) winSegs.push([s[0] * k, s[1] * k, s[2] * k, s[3] * k]);
+  return { ...wallsFromFaces(raw, winSegs), scale: k, unit: k === 0.001 ? 'mm' : k === 0.01 ? 'cm' : 'm' };
+}
+
+// Ghép các mặt tường (đoạn thẳng, mét, trục y hướng lên như DXF/PDF) thành tường theo tim và ô cửa.
+// Dùng chung cho DXF (nét trên layer tường) và PDF (nét đậm, mảng tô).
+export function wallsFromFaces(raw, winSegs = []) {
+  const r3 = (v) => Math.round(v * 1000) / 1000;
 
   // 1. ghép cặp mặt tường song song, cách nhau 6–45 cm. Một mặt dài có thể ghép với nhiều mặt ngắn
   //    ở phía đối diện (chỗ tường chữ T), nên ghép theo từng khoảng chồng nhau, cặp gần nhau trước.
@@ -431,5 +438,5 @@ export function dxfToEditableWalls(text) {
     isWin ? windows++ : doors++;
     openings.push({ id: 'dxfo' + i, wall: best.w.id, type: isWin ? 'window' : 'door', u: r3(Math.max(w / 2 + 0.1, Math.min(best.L - w / 2 - 0.1, best.u))), w, h: isWin ? 1.4 : 2.2, sill: isWin ? 0.9 : 0 });
   });
-  return { walls, openings, count: walls.length, paired: walls.length - single, single, doors, windows, faces: raw.length, scale: k, unit: k === 0.001 ? 'mm' : k === 0.01 ? 'cm' : 'm', width: x1 - x0, depth: y1 - y0 };
+  return { walls, openings, count: walls.length, paired: walls.length - single, single, doors, windows, faces: raw.length, width: x1 - x0, depth: y1 - y0, x0, y1 };
 }
