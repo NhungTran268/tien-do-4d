@@ -42,7 +42,7 @@ Trạng thái: ✅ xong · 🔄 đang làm / làm một phần · ⏳ chờ ch�
 | 32 | Tự chọn phần hợp lý để làm tiếp | ✅ | 17:48 01/12: chủ dự án giao Claude tự chọn. Làm: đổi thẻ trang chủ + Floor Explorer GĐ2 (v0.17, lên web chính 17:57) |
 | 33 | Cứ tiếp tục | ✅ | 18:01 01/12. Làm: Xem từng tầng GĐ3 Mặt cắt: cắt ngang/dọc nhà, kéo vị trí cắt, vạch cao độ từng tầng (v0.18, lên web chính 18:15) |
 | 34 | Nội thất mức 2 theo concept nhà ông Phong (PDF 13 trang), cho ảnh minh hoạ vào | ✅ | 18:27 01/12. Làm: ảnh mẫu phong cách trong thẻ Nội thất; đồ theo concept (sofa góc, ghế bành da, bàn trà đá tròn, bàn ăn đá dài, ghế ăn bọc nệm, đảo bếp + ghế bar, đèn chùm, giường bọc nệm, tab đầu giường, tranh); vật liệu đá marble đen vân vàng; nút phong cách hiện đại sang trọng (v0.19, lên web chính 20:14 01/12; chủ dự án đồng ý đăng ảnh concept) |
-| 35 | Thêm AI tạo phối cảnh nội thất như các ứng dụng đang dùng | 🔄 | 21:13 01/12 chốt: Google Gemini, chỉ chủ dự án dùng (mã truy cập), giới hạn 30 ảnh/ngày. Đã làm v0.20 (PR chờ xác nhận): nút AI vẽ phối cảnh trong Dựng mặt bằng & 3D, hàm Netlify `/api/phoi-canh`. Chủ dự án cần tạo khoá Gemini và đặt biến trên Netlify theo docs/AI-PHOI-CANH.md |
+| 35 | Thêm AI tạo phối cảnh nội thất như các ứng dụng đang dùng | 🔄 | 21:13 01/12 chốt: Google Gemini, chỉ chủ dự án dùng (mã truy cập), giới hạn 30 ảnh/ngày. Đã làm v0.20 (lên web chính 21:32 01/12, hàm Netlify đã chạy): nút AI vẽ phối cảnh trong Dựng mặt bằng & 3D, hàm Netlify `/api/phoi-canh`. Chủ dự án cần tạo khoá Gemini và đặt biến trên Netlify theo docs/AI-PHOI-CANH.md |
 
 ## Ghi chú mục 1 (19:36)
 
