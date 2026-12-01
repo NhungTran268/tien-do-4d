@@ -872,3 +872,49 @@
 @Tầng {} {} m	Floor {} {} m
 @Hầm {} -{} m	Basement {} -{} m
 @Mái +{} m	Roof +{} m
+@Giường bọc nệm đầu cao	Upholstered bed, tall headboard
+@Tab đầu giường	Bedside table
+@Ghế bành	Armchair
+@Đèn cây	Floor lamp
+@Sofa góc chữ L	L-shaped corner sofa
+@Đôn bọc nệm	Upholstered ottoman
+@Bàn trà tròn đá đen	Round black marble coffee table
+@Tranh treo tường	Wall painting
+@Bàn ăn đá dài {} người	Long marble dining table, {} seats
+@Ghế ăn bọc nệm	Upholstered dining chair
+@Đảo bếp đá	Marble kitchen island
+@Ghế bar	Bar stool
+@Đèn chùm	Chandelier
+@Tủ giày	Shoe cabinet
+@Gỗ sồi sáng	Light oak
+@Gỗ óc chó	Walnut
+@Gỗ xoan đào	Cherry wood
+@Sơn trắng	White lacquer
+@Sơn đen mờ	Matte black lacquer
+@Vải xám	Grey fabric
+@Vải be	Beige fabric
+@Vải xanh navy	Navy fabric
+@Vải xanh rêu	Moss green fabric
+@Vải kem	Cream fabric
+@Da nâu	Brown leather
+@Da bò cognac	Cognac leather
+@Hiện đại sang trọng	Modern luxury
+@Gỗ óc chó, vải kem, ghế bành da bò, đá marble đen vân vàng	Walnut, cream fabric, cognac leather armchair, black and gold marble
+@Tối giản sáng	Light minimal
+@Gỗ sồi sáng, vải xám	Light oak, grey fabric
+@Ấm cúng	Warm and cosy
+@Gỗ xoan đào, vải be, ghế bành xanh rêu	Cherry wood, beige fabric, moss green armchair
+@Phòng khách: sofa góc vải kem, bàn trà đá đen, ghế bành da bò	Living room: cream corner sofa, black marble coffee table, cognac leather armchair
+@Vách tivi ốp đá và gỗ óc chó	TV wall clad in marble and walnut
+@Bàn ăn đá dài, ghế bọc nệm, đèn chùm	Long marble dining table, upholstered chairs, chandelier
+@Bếp chữ L, đảo bếp đá và ghế bar	L-shaped kitchen, marble island and bar stools
+@Phòng ngủ: giường bọc nệm đầu cao, tab đầu giường	Bedroom: upholstered bed with tall headboard, bedside tables
+@Phong cách và màu vật liệu	Style and material colours
+@Ảnh phối cảnh mẫu phong cách Hiện đại sang trọng. Bấm ảnh để xem lớn. Mô hình 3D chỉ thể hiện bố trí và tông màu, không thay cho ảnh phối cảnh.	Sample renders of the Modern luxury style. Click a photo to enlarge. The 3D model shows layout and colour tones only; it does not replace a render.
+@Chọn món rồi bấm vào bản vẽ để đặt. Mỗi tầng có đồ riêng. Chọn món đã đặt để đổi màu gỗ, vải; hoặc áp một phong cách cho cả tầng.	Pick an item and click the drawing to place it. Each floor has its own furniture. Select a placed item to change its wood or fabric, or apply a style to the whole floor.
+@Màu gỗ	Wood
+@Vải bọc	Upholstery
+@Dùng màu này cho mọi đồ trong tầng	Use these colours for all furniture on this floor
+@Phối cảnh phòng khách phong cách hiện đại sang trọng: sofa góc vải kem, bàn trà đá đen, ghế bành da bò	Modern luxury living room render: cream corner sofa, black marble coffee table, cognac leather armchair
+@Mặt bằng tự dựng thành nhà 3D nhiều tầng: tường, ô cửa, kính, sàn, mái. Đặt giường, tủ, bàn ghế theo tên phòng, chọn màu gỗ, vải và phong cách cho cả tầng, đứng trong phòng để xem. Xuất GLB cho Blender, SketchUp.	The floor plan becomes a multi-storey 3D building: walls, openings, glazing, slabs, roof. Furnish by room name, choose wood, fabric and a style for each floor, and stand inside a room to look around. Export GLB for Blender, SketchUp.
+@Tầng này chưa có đồ nội thất. Bấm Gợi ý theo tên phòng hoặc đặt đồ trước	This floor has no furniture yet. Click Suggest by room name or place items first
