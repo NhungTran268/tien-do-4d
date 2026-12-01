@@ -57,10 +57,31 @@
  </section>
  <section class="pane p3d" aria-label="Mô hình 3D">
   <div id="view3d" class="v3d"></div>
-  <div class="v3d-tools"><label class="chk"><input type="checkbox" id="spin"> Tự xoay</label><label class="chk"><input type="checkbox" id="inside"> Nhìn vào trong (bỏ mái, tầng trên)</label><button id="eye">Đứng trong phòng</button></div>
+  <div class="v3d-tools"><label class="chk"><input type="checkbox" id="spin"> Tự xoay</label><label class="chk"><input type="checkbox" id="inside"> Nhìn vào trong (bỏ mái, tầng trên)</label><button id="eye">Đứng trong phòng</button><button id="aiBtn" class="pri">AI vẽ phối cảnh</button></div>
  </section>
 </main>
 <p class="status" id="status" aria-live="polite"></p>
+<div class="dlg" id="aiDlg" hidden role="dialog" aria-modal="true" aria-labelledby="aiTitle">
+ <div class="dlg-box ai-box">
+  <div class="ai-h"><h2 id="aiTitle">AI vẽ phối cảnh nội thất</h2><button id="aiClose" aria-label="Đóng">×</button></div>
+  <p class="muted">AI vẽ lại đúng góc nhìn 3D đang xem thành ảnh phối cảnh như ảnh render. Nên bấm <b>Đứng trong phòng</b> trước để có góc nhìn trong phòng. Mỗi ảnh tốn khoảng 1.000–2.500 đồng, mất 10–40 giây.</p>
+  <div class="ai-grid">
+   <figure><img id="aiSrc" alt="Góc nhìn 3D gửi cho AI"><figcaption id="aiRoom">Góc nhìn 3D</figcaption></figure>
+   <div class="ai-form">
+    <label>Phong cách<select id="aiStyle"></select></label>
+    <fieldset><legend>Ảnh mẫu phong cách (tuỳ chọn)</legend><div class="ai-refs" id="aiRefs"></div>
+     <label class="chk"><input type="file" id="aiRefFile" accept="image/png,image/jpeg,image/webp"> Ảnh mẫu của bạn</label></fieldset>
+    <label>Ghi chú thêm cho AI<textarea id="aiNote" rows="2" maxlength="300" placeholder="Ví dụ: thêm rèm vải trắng, sàn gỗ, đèn hắt trần"></textarea></label>
+    <div class="ai-row"><label>Số phương án<select id="aiN"><option value="1">1</option><option value="2" selected>2</option></select></label>
+     <label>Mã truy cập AI<span class="pw"><input type="password" id="aiPass" autocomplete="current-password"><button type="button" id="aiPassEye" aria-label="Hiện mã" aria-pressed="false">👁</button></span></label></div>
+    <label class="chk"><input type="checkbox" id="aiRemember"> Nhớ mã trên máy này</label>
+    <button id="aiGo" class="pri">Vẽ phối cảnh</button>
+    <p id="aiMsg" class="muted" aria-live="polite"></p>
+   </div>
+  </div>
+  <div class="ai-out" id="aiOut"></div>
+ </div>
+</div>
 
 <section class="panels">
  <div class="card">

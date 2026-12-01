@@ -179,6 +179,7 @@ export function build(plan, { cutTop = false, keepView = false, cutAbove = null 
     add(new THREE.BoxGeometry(0.15, ph, b.d + pad * 2), mat.parapet, b.x1 + pad, yr + slabT + ph / 2, cz);
   }
   if (!keepView) {
+    if (cam.fov !== 40) { cam.fov = 40; cam.updateProjectionMatrix(); }
     const r = Math.max(b.w, b.d, nF * H) * 1.6 + 8;
     cam.position.set(r * 0.75, r * 0.65, r * 0.95);
     ctl.target.set(0, (nF * H) / 2.5, 0);
@@ -187,6 +188,8 @@ export function build(plan, { cutTop = false, keepView = false, cutAbove = null 
 }
 
 export function render() { ctl.update(); R.render(S, cam); }
+// Ảnh góc nhìn 3D hiện tại (để gửi AI vẽ phối cảnh)
+export function frame() { ctl.update(); R.render(S, cam); return R.domElement; }
 export const snapshot = () => R.domElement.toDataURL('image/png');
 export const canvas = () => R.domElement;
 
@@ -201,9 +204,11 @@ export function eyeView(room, level) {
   let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
   for (const [x, z] of room.poly) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
   const { cx, cz, H, slabT } = last;
-  const y = (level - 1) * (H + slabT) + slabT + 1.6;
+  const y = (level - 1) * (H + slabT) + slabT + 1.45;
   const alongX = x1 - x0 >= z1 - z0;
-  const half = Math.max(0.5, (alongX ? x1 - x0 : z1 - z0) / 2 - 0.4);
+  const half = Math.max(0.5, (alongX ? x1 - x0 : z1 - z0) / 2 - 0.25);
+  // góc rộng như ống kính chụp nội thất (khoảng 24 mm)
+  if (cam.fov !== 62) { cam.fov = 62; cam.updateProjectionMatrix(); }
   const mx = room.cx - cx, mz = room.cz - cz;
   cam.position.set(alongX ? mx - half : mx, y, alongX ? mz : mz - half);
   ctl.target.set(alongX ? mx + 0.6 : mx, y - 0.25, alongX ? mz : mz + 0.6);

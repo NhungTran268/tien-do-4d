@@ -15,3 +15,8 @@
   from = "/app"
   to = "/tien-do-4d/"
   status = 301
+
+# Hàm máy chủ (AI vẽ phối cảnh): netlify/functions/phoi-canh.mjs → /api/phoi-canh
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
