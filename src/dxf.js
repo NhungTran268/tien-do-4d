@@ -301,7 +301,16 @@ export function dxfToEditableWalls(text) {
   for (const e of entities) append(segs, geom(e, blocks).segs);
   if (!segs.length) throw new Error('DXF không có nét vẽ để chuyển.');
   const k = unitScale(header, segs, []);
-  const selected = segs.filter(s => WALL_LAYER.test(s[4] || '') && Math.hypot(s[2]-s[0], s[3]-s[1]) * k >= 0.3);
+  const rawSelected = segs.filter(s => WALL_LAYER.test(s[4] || '') && Math.hypot(s[2]-s[0], s[3]-s[1]) * k >= 0.3);
+  // Loại đoạn trùng hoàn toàn (DXF thường có nét chồng do copy hoặc layer phụ).
+  const seen = new Set();
+  const selected = rawSelected.filter(s => {
+    const a = [Math.round(s[0]*k*100), Math.round(s[1]*k*100)], b = [Math.round(s[2]*k*100), Math.round(s[3]*k*100)];
+    const p = a.join(',') + '|' + b.join(','), q = b.join(',') + '|' + a.join(',');
+    const key = p < q ? p : q;
+    if (seen.has(key)) return false;
+    seen.add(key); return true;
+  });
   if (!selected.length) throw new Error('Không tìm thấy nét tường. Hãy đặt tên layer có chữ WALL / TUONG / TƯỜNG / XAY.');
   let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity;
   for(const s of selected){x0=Math.min(x0,s[0],s[2]);x1=Math.max(x1,s[0],s[2]);y0=Math.min(y0,s[1],s[3]);y1=Math.max(y1,s[1],s[3]);}
