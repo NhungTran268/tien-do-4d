@@ -246,9 +246,10 @@ async function loadUnder() {
       applyUnder({ image: { url, w, h, op: 0.6 }, w, d: h });
       msg.textContent = `Đã đặt ảnh nền ${f.name}: ${w} × ${Math.round(h * 10) / 10} m. Sai tỉ lệ thì sửa bề rộng rồi chọn lại ảnh.`;
     } else throw new Error('Chỉ nhận file DXF hoặc ảnh PNG, JPG, WebP. File DWG hãy lưu sang DXF trong AutoCAD.');
-  } catch (err) { msg.textContent = err.message || 'Không đọc được file'; }
+  } catch (err) { convertDxfWalls = false; msg.textContent = err.message || 'Không đọc được file'; }
 }
 $('underFile').addEventListener('change', loadUnder);
+$('underFile').addEventListener('cancel', () => { convertDxfWalls = false; });
 $('dxfWalls').addEventListener('click', () => { convertDxfWalls = true; $('underFile').click(); });
 $('underW').addEventListener('change', () => { if (under && under.image && $('underFile').files[0]) loadUnder(); });
 $('underClear').addEventListener('click', () => { if (under && under.image) URL.revokeObjectURL(under.image.url); $('underFile').value = ''; applyUnder(null); $('underMsg').textContent = 'Đã bỏ bản vẽ nền.'; });
