@@ -1,3 +1,4 @@
+import './i18n.js';
 import { buildTasks } from './wbs.js';
 import { cpm } from './cpm.js';
 import * as V from './scene3d.js';

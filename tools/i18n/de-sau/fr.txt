@@ -1,0 +1,841 @@
+0	(copie)
+1	(cliquer pour la pièce suivante)
+2	({} autres petites formes ignorées, comme le mobilier)
+3	(hors acier des pieux préfabriqués)
+4	(placé dans Plan & {}D)
+5	). {} portes et {} fenêtres ajoutées là où les murs sont interrompus.
+6	+ Nouveau projet
+7	+ Ajouter une ligne
+8	, collez le Client ID et le Client Secret que vous venez de créer.
+9	, {} traits isolés gardés à {} mm d'épaisseur, à vérifier
+10	. Cliquez sur Register, puis
+11	. Seuls les comptes GitHub ayant le droit d'écriture sur le dépôt peuvent modifier ; les inconnus ne peuvent pas entrer.
+12	. Rechargez la page ; si cela se reproduit, envoyez cette capture au développeur.
+15	 : {} × {} travées (unité {}, trame prise sur {}), {} poteaux exactement aux intersections de la trame
+16	Qui a modifié quoi, et quand. Revenir à une ancienne version si besoin.
+17	AutoCAD : Fichier → Enregistrer sous → choisir le type
+18	Enveloppe et finitions
+19	Diagramme de Gantt de l'infrastructure et de la superstructure, tâches critiques en rouge, repère du jour
+20	Histogramme de main-d'œuvre par jour
+21	Histogramme de main-d'œuvre par jour, limite {} ouvriers
+22	Installations de chantier
+23	Bureau
+24	Autel
+25	Coiffeuse
+26	Table basse
+27	Table à manger {}–{} personnes
+28	Suivre l'étage
+29	Béton
+30	Béton des poteaux du sous-sol {}×{}
+31	Béton des poteaux {}×{}
+32	Béton des poutres du sous-sol
+33	Béton des poutres {}×{}
+34	Béton de propreté, épaisseur {} m
+35	Béton de propreté, semelles et longrines
+36	Béton de propreté, semelles et longrines · {} j restants · critique
+37	Béton de dalle, épaisseur {} m
+38	Béton de dalle du sous-sol
+39	Béton du radier, épaisseur {} m
+40	Béton des voiles du noyau, épaisseur {} m
+41	Béton des semelles sur pieux
+42	Métré et estimation des coûts
+43	Métré et estimation des coûts · Skyline {}D
+44	Métré →
+45	ESTIMATION PRÉLIMINAIRE
+46	Le plan comporte {} travées en X, seules les {} premières sont utilisées.
+47	Le plan comporte {} travées en Y, seules les {} premières sont utilisées.
+48	Plan d'étage
+49	Plan de fond à décalquer (DXF ou image)
+50	Le plan est trop volumineux. Supprimez des éléments ou ne gardez que les calques de trame et de poteaux (LAYISO dans AutoCAD), puis réenregistrez le DXF.
+51	Plan {} : {} × {} m, environ {} m² par étage. Un plan d'étage n'indique pas le nombre de niveaux, merci de le saisir.
+52	Tableau d'estimation avec coût total, quantités de béton, d'armatures et de coffrage, et répartition des coûts
+53	Prix unitaires et hypothèses de sections et de ratios d'acier
+54	Cliquez sur un mur pour placer
+55	Cliquez sur un mur pour placer une fenêtre, puis modifiez largeur, hauteur et allège dans Propriétés.
+56	Cliquez sur un mur pour placer une porte, puis modifiez sa largeur dans Propriétés.
+57	Cliquez encore pour supprimer
+58	Cliquez sur {} : la trame et les poteaux sont transférés, le planning se crée automatiquement.
+59	Cliquez sur {} : obtenir le tableau d'estimation et l'exporter vers Excel.
+60	Cliquez le point de départ, puis chaque point suivant. Recliquez le départ pour fermer ; double-clic ou Échap pour arrêter.
+61	Cliquez pour sélectionner. Faites glisser les portes le long des murs, les poteaux et noms de pièces pour les déplacer. Glissez le fond pour vous déplacer, molette pour zoomer.
+62	Cliquez pour placer un poteau. Les poteaux s'accrochent aux extrémités des murs et à une grille de {} cm.
+63	Activer la connexion de l'éditeur de contenu (une seule fois)
+64	Activer/désactiver la travée de dalle
+65	Allège (m)
+66	Début
+67	Démarrer l'enregistrement
+68	Commencer à
+69	Commencer à dessiner le plan
+70	Cuisine + salle à manger
+71	Cuisine, salle à manger
+72	Largeur des poutres (m)
+73	Largeur réelle de l'image (m)
+74	Retirer le plan de fond
+75	Ne plus dessiner à part (comme l'étage inférieur)
+76	Retirer l'image
+77	WC
+78	Baignoire
+79	Boîte à outils numérique pour la construction
+80	Le stockage du navigateur est plein, enregistrement impossible
+81	Le stockage du navigateur est plein, exportez le fichier
+82	Le stockage du navigateur est plein, exportez le fichier projet
+83	Hauteur d'étage (m)
+84	Coût direct
+85	Dépenses du mois (VND)
+86	Hauteur des poutres (m)
+87	Hauteur des semelles (m)
+88	Longueur (mm)
+89	Longueur des pieux (m)
+90	Épaisseur de dalle (m)
+91	Épaisseur des voiles du noyau (m)
+92	Épaisseur des voiles du noyau (m) ({} = pas de voile)
+93	Cycle par étage (jours)
+94	Convertir le calque des murs DXF en murs modifiables
+95	Préparation
+96	Préparation du terrain, clôture, baraquements
+97	Préparation du terrain, clôture, baraquements · {} j restants · critique
+98	Préparation du terrain, clôture, bar…
+99	Aucun fichier choisi
+100	Aucune version enregistrée
+101	Aucun projet pour l'instant.
+102	Rien à imprimer pour l'instant
+103	Rien à exporter pour l'instant
+104	Aucun poste pour l'instant.
+105	Aucun poste saisi. Par exemple : électricité et plomberie, appareils sanitaires, portail, étanchéité de toiture.
+106	Aucune pièce fermée à cet étage
+107	Aucune pièce fermée pour l'instant. Dessinez des murs formant une boucle fermée : pièces et surfaces apparaissent automatiquement.
+108	Aucune pièce fermée. Dessinez des murs fermés et ajoutez d'abord des noms de pièces
+109	Aucun mur à exporter
+110	Pas encore d'image, ouvrir pour la créer
+111	Non commencé
+112	Planning non calculé
+113	Données insuffisantes.
+114	Fonctionne sur le web.
+115	Plante en pot
+116	Mode souris
+117	Mode d'affichage
+118	Mode d'affichage des étages
+119	Seuls les fichiers DXF ou les images PNG, JPG, WebP sont acceptés. Enregistrez les DWG en DXF dans AutoCAD.
+120	Cet étage seul
+121	Change seulement l'affichage, pas le projet. Cliquez un étage pour le choisir, double-cliquez pour y amener la caméra.
+122	Sélection
+123	Choisir le plan de fond
+124	Choisir un projet
+125	Choisir un projet pour dessiner son plan
+126	Choix de grue à tour
+127	Choisir un fichier
+128	Choisir le plan DXF
+129	Choisissez un élément puis cliquez sur le plan pour le placer. Chaque étage a son propre mobilier. Ce sont des blocs simples pour vérifier l'aménagement et compter les quantités.
+130	Choisissez un élément dans la carte Mobilier puis cliquez sur le plan. Glisser pour déplacer, R pour pivoter de {}°, Suppr pour effacer.
+131	Sélectionnez un mur, une porte, un poteau ou un nom de pièce à modifier.
+132	Choisir un produit
+133	Choisir l'image du plan
+134	Sélectionner, déplacer, supprimer (V)
+135	En attente du coulage de la dalle
+136	Maître d'ouvrage
+137	Texte
+138	En L
+139	En U
+140	Texte de l'outil Nom de pièce
+141	Rectangle
+142	CHANTIER DE CONSTRUCTION
+143	Versions enregistrées
+144	Les outils sont reliés
+145	Comment ils se relient
+146	Mode de calcul
+147	Étais
+148	Étais de dalle réutilisés sur {} niveaux (location étai·mois)
+149	Une erreur s'est produite :
+150	Outils de dessin
+151	Projet
+152	Ce projet n'a pas encore de plan : seulement structure, infrastructure et installations de chantier. Dessinez dans Plan & {}D pour obtenir maçonnerie, enduits et menuiseries.
+153	Mes projets
+154	Mes projets · Skyline {}D
+155	Projet exemple
+156	Projet exemple {} étages, {} sous-sol (illustration)
+157	Nouveau projet
+158	Nouveau projet · Plan
+159	Nouveau projet · Planning {}D
+160	Immeuble résidentiel à étages
+161	Combien d'étages compte le bâtiment de ce plan ?
+162	Projet :
+163	Tâche
+164	Répartition des coûts par groupe
+165	Côté (m)
+166	Section des pieux (m)
+167	Section des poteaux (m)
+168	Côté des semelles (m)
+169	Avancement quotidien en % avec photos, comparé au planning {}D, export d'un rapport hebdomadaire.
+170	Couper à l'étage
+171	Coffrage
+172	Coffrage des poteaux
+173	Coffrage des poteaux du sous-sol
+174	Coffrage des poutres
+175	Coffrage des poutres du sous-sol
+176	Coffrage des dalles
+177	Coffrage des dalles du sous-sol
+178	Coffrage des voiles du noyau ({} faces)
+179	Coffrage des semelles
+180	Coffrage, poutres, dalle étage {}
+181	Coffrage, poutres, dalle étage {} · {} j restants · critique
+182	Coffrage, poutres, dalle étage {} · critique
+183	Armatures
+184	Armatures, tous types (estimées par ratio)
+185	Total coût direct
+186	Total étage {}
+187	Total {} étages
+188	Poteau
+189	Poteaux, voiles étage {}
+190	Poteaux, voiles étage {} · {} j restants · critique
+191	Poteaux, voiles étage {} · critique
+192	Fenêtre
+193	Fenêtres (cadre + vitrage)
+194	Fenêtres (d'après le plan, {} × {} m chacune)
+195	Porte
+196	Portes (cadre + vantail)
+197	Portes (d'après le plan, {} × {} m chacune)
+198	Le DXF ne contient aucun trait à convertir.
+199	Le DXF est automatiquement à l'échelle. Pour une image, saisissez la largeur réelle. Le fond s'affiche en {}D et en {}D.
+200	DXF en mm, calques TUONG, CUA, CUASO, COT, CHU, KICHTHUOC. Le GLB s'ouvre dans Blender, SketchUp, Visionneuse {}D Windows.
+201	Liste des projets
+202	Liste des demandes et état de chacune.
+203	Petite surface, maison de ville conseillée : {} étages, sans sous-sol.
+204	Surfaces mesurées à l'axe des murs. Une pièce n'est détectée que si ses murs sont fermés ; placez un Nom de pièce à l'intérieur pour la nommer.
+205	Pour qui
+206	Épaisseur (m)
+207	Épaisseur du radier (m)
+208	Épaisseur des murs (m)
+209	Épaisseur de la paroi moulée (m)
+210	Trésorerie selon le planning
+211	Vertical {} × {} (TikTok, Reels)
+212	Arrêter l'enregistrement
+213	Fin prévue
+214	Imprévus
+215	Pourcentage d'imprévus
+216	Les imprévus doivent être entre {} et {} %
+217	Imprévus {}%
+218	Estimation
+219	Marge
+220	Projet importé
+221	Plan
+222	Plan & {}D
+223	Plan & {}D · Skyline {}D
+224	Plan AutoCAD
+225	Générer la {}D
+226	Le DWG est un format fermé d'AutoCAD que les navigateurs ne savent pas lire. Ouvrez-le dans AutoCAD puis Enregistrer sous → DXF.
+227	Ce fichier n'est pas un DXF valide.
+228	Ce fichier n'est pas un projet Skyline {}D
+229	Ce fichier n'est pas un plan Skyline {}D
+230	Fichier illisible
+231	Le fichier dépasse {} Mo. Ne gardez que les calques de trame et de poteaux, puis réenregistrez le DXF.
+232	Gantt et chemin critique
+233	Remarques
+234	Nom de pièce (T)
+235	Chaise de salle à manger
+236	Échafaudage des {} niveaux inférieurs (location forfaitaire)
+237	Valeur hors de la plage autorisée
+238	La valeur doit être d'au moins
+239	La valeur doit être d'au moins {}
+240	Lit double
+241	Lit simple
+242	Buanderie
+243	Limite de main-d'œuvre
+244	Limite {} ouvriers
+245	Garder la vue actuelle
+246	Garder tel quel
+247	Vue du sous-sol : paroi moulée, poutres et étais du sous-sol en cours
+248	Angle de caméra
+249	Tapez le texte dans la case {}, puis cliquez un emplacement sur le plan.
+250	Critique
+251	Projets partagés, mobilier {}D, trésorerie selon le planning
+252	Suggérer selon le nom des pièces
+253	Suggestion : {} étages, {} sous-sol.
+254	Les deux grues couvrent {}/{} travées de dalle.
+255	Afficher jusqu'à l'étage
+256	Comprendre à quoi ressemblera l'ouvrage à chaque étape sans lire de plans techniques.
+257	Afficher l'étage {}
+258	Tout afficher
+259	Afficher l'étage
+260	Finitions
+261	Terminé
+262	Ouvrage terminé
+263	Annuler (Ctrl+Z)
+264	Annuler
+265	Gabarit
+266	Gabarit :
+267	Poste
+268	Postes saisis
+269	Sous-sol {}
+270	Apprendre le CPM, la séquence de construction d'une tour et l'installation de chantier en essayant et en voyant le résultat aussitôt.
+271	Imprimer / PDF
+272	Douche
+273	Format
+274	Autre
+275	Restaurer
+276	Restaurer les hypothèses par défaut
+277	Aucune suggestion : nommez les pièces comme {}, {}, {}, {} pour obtenir des suggestions (les pièces déjà meublées sont ignorées)
+278	Le fichier ne contient aucun trait.
+279	Sans installation · Disponible en 6 langues · Données conservées sur votre ordinateur
+280	Impossible d'enregistrer la vidéo
+281	Aucun calque de murs (TUONG / WALL) ni bloc de porte trouvé : maçonnerie, enduits et portes ne peuvent pas être métrés depuis ce plan.
+282	Projet introuvable
+283	Aucune trame trouvée. Placez les axes sur un calque dont le nom contient TRUC / AXIS / GRID, ou dessinez les poteaux en rectangles fermés.
+284	Aucun trait de mur trouvé. Nommez le calque avec WALL / TUONG / TƯỜNG / XAY.
+285	Dans la limite
+286	Export Excel impossible
+287	Export GLB impossible
+288	Lecture du fichier impossible
+289	Lecture du fichier impossible.
+290	Aucune forme lisible dans le fichier. Enregistrez le plan en DXF (ASCII).
+291	Quantité
+292	Volume {}D de maison de ville généré automatiquement depuis le plan
+293	Faites glisser les icônes de grue (le cercle indique la portée) et le monte-charge. La façade, côté rue, est en bas.
+294	Glisser-déposer portail, baraquements, aires de stockage, voies provisoires, aire d'armatures ; exporter les plans.
+295	Vitrage de mur-rideau
+296	Vitrage de façade
+297	Structure d'après le Planning {}D ; maçonnerie, enduits et portes d'après le plan DXF importé.
+298	Structure du sous-sol B{}
+299	Structure du sous-sol B{} · {} j restants · critique
+300	Structure, infrastructure et installations d'après le Planning {}D ; maçonnerie, enduits, menuiseries et sols d'après le Plan du même projet.
+301	Fin
+302	Bibliothèque
+303	Meuble TV
+304	Lavabo + miroir
+305	Liens
+306	Cumul (VND)
+307	Rétablir (Ctrl+Y)
+308	Bureau
+309	Carrelage de sol
+310	Long terme
+311	Long terme : comptes et BIM
+312	Noyau
+313	Enregistrer une version
+314	Projets stockés sur un serveur, consultés à plusieurs, import de fichiers IFC depuis Revit.
+315	Enregistrer une version pour y revenir plus tard
+316	Enregistrer ces prix comme valeurs par défaut des nouveaux projets
+317	Enregistrer l'image {}D (PNG)
+318	Filets de protection
+319	Filets de protection, écran grimpant
+320	Écran grimpant
+321	Remblai et dallage étage {}
+322	Remblai et dallage étage {} · {} j restants · critique
+323	Quantités de béton, coffrage, armatures, pieux, maçonnerie, enduits et portes tirées directement du modèle ; multipliées par les prix unitaires et exportées vers Excel avec formules.
+324	Recharger mes prix par défaut
+325	Établir le planning et la méthode d'exécution pour les appels d'offres, et présenter la démarche au maître d'ouvrage par une simulation visuelle.
+326	Montage des grues à tour TC-{}, TC-{}
+327	Montage des grues à tour TC-{}, TC-{} · {} j restants · marge {} j
+328	Pose du treuil, échafaudage en pied de bâtiment
+329	Pose du treuil, échafaudage en pied de bâtiment · {} j restants · marge {} j
+330	Pose du treuil, échafaudage en pied…
+331	Montage du monte-matériaux
+332	Montage du monte-matériaux · {} j restants · marge {} j
+333	Montage du monte-matériaux · {} j restants · critique
+334	Montage de l'ascenseur de chantier
+335	Montage de l'ascenseur de chantier · {} j restants · marge {} j
+336	Historique des modifications
+337	Erreur inconnue
+338	Feuille de route
+339	Feuille de route du développement
+340	La feuille de route BIM selon la décision {}/QĐ-TTg s'étend progressivement ; la simulation {}D est le point de départ le plus simple.
+341	Lave-linge
+342	Modèle de méthode d'exécution
+343	Modèle du chantier en construction des étages supérieurs, écran grimpant et deux grues à tour
+344	Modèle {}D
+345	Simulation {}D du chantier en cours selon le planning
+346	Plan
+347	Plan & {}D
+348	Plan en U {} × {} m, {} étages, {} sous-sol, {} grues à tour.
+349	Plan du bâtiment
+350	Nouveau plan
+351	Plan d'une maison de ville {} × {} m à gauche et volume {}D de trois étages à droite
+352	Plan de l'étage
+353	Le plan devient un bâtiment {}D : murs, baies, vitrages, dalles, toiture, plusieurs étages. Tournez autour, exportez en GLB pour Blender, SketchUp.
+354	Le plan devient un volume de plusieurs étages.
+355	Plan {}D
+356	Élévation
+357	Nouveau
+358	Ouvrir
+359	Ouvrir le Planning {}D
+360	Ouvrez le navigateur et c'est prêt : aucun logiciel à installer, aucun ordinateur puissant requis.
+361	Ouvrez VS Code dans le navigateur, modifiez un fichier puis Commit : le site se met à jour tout seul.
+362	Ouvrir l'éditeur de contenu →
+363	Ouvrir l'application →
+364	Sommaire
+365	Date de démarrage
+366	Date d'établissement
+367	Jour de chantier
+368	Jour {}
+369	Jour {}/{} ·
+370	Jour {} : {} tâches en cours
+371	Ngôn ngữ / Language
+372	Établi par
+373	Immeuble de grande hauteur
+374	Maison de ville
+375	Maison de ville (≤ {} m² par étage, ≤ {} étages, sans sous-sol) : pas de grue à tour ; treuil, monte-matériaux et échafaudage périphérique.
+376	Maison de ville exemple {} × {} m
+377	Entreprise de construction
+378	Dupliquer
+379	Main-d'œuvre
+380	Main-d'œuvre et projets enregistrés
+381	Voir l'intérieur (sans toiture ni étages supérieurs)
+382	Groupe
+383	Importer un plan de structure (DXF)
+384	Saisissez les travées séparées par des points-virgules, par ex. {} ; {} ; {}.
+385	Importer un fichier projet
+386	Importer un fichier de plan
+387	Saisissez les dimensions du bâtiment → WBS générée automatiquement, CPM calculé, Gantt tracé et modèle de méthode d'exécution construit jour par jour.
+388	Saisissez charges et portée ; suggère le type de grue et son emplacement, vérifie la couverture.
+389	Saisissez de {} à {} travées, chacune de {}–{} m
+390	Journal de chantier
+391	Travées X, axe {} → n (m)
+392	Travées Y, axe A → … (m)
+393	Les traits du plan s'affichent sur le plan et sur la base du modèle {}D. Vérifiez les travées de dalle et cliquez pour corriger si besoin.
+394	Rendements et effectifs du projet exemple sont des hypothèses illustratives.
+395	À la une : planning et méthode d'exécution {}D
+396	Mobilier
+397	Version {}
+398	Version {} : import DXF
+399	Version {} : dessin du plan
+400	Pièce
+401	Pièces et surfaces
+402	Séjour
+403	Chambre
+404	Pièce d'autel
+405	Pièce {}
+406	Pièce {} · {} m²
+407	Zoom avant
+408	Infrastructure
+409	Superstructure
+410	Rendus d'intérieur par IA, Choix de grue à tour, Plan d'installation de chantier, Journal de chantier
+411	Rendus d'intérieur {}D par IA
+412	Enregistrer une vidéo de la construction
+413	Envergure
+414	Administration
+415	Administration du site
+416	Administration · Skyline {}D
+417	Largeur (m)
+418	Copier le tableau
+419	Copier le planning (CSV)
+420	Plus tard
+421	Plus tard : édition du planning
+422	Étudiants en construction
+423	Skyline {}D · Boîte à outils numérique pour la construction
+424	Skyline {}D, retour à l'accueil
+425	Canapé {} places
+426	Vue sous-sol
+427	Profondeur (m)
+428	Peinture murale, {} faces
+429	Peinture murale, {} faces (d'après le plan)
+430	Produits
+431	Hall, stationnement
+432	Bientôt disponible
+433	Pieux par semelle
+434	Les nombres ne peuvent pas être négatifs
+435	Étages
+436	Sous-sols
+437	Étages hors sol
+438	Registre des demandes
+439	Éditer la WBS dans un tableau, jours fériés, référence, % réel, lissage des ressources, import/export MS Project.
+440	Modifié le {}/{}/{} {}:{}
+441	Modifié le {}/{}/{} {}:{} · {} versions enregistrées
+442	Modifié le {}{}
+443	Modifier le code source
+444	Modifier contenu et images
+445	TC-{}, glisser pour déplacer
+446	Escalier
+447	Remplacer par la maison de ville exemple
+448	Réalisation de la paroi moulée
+449	Réalisation de la paroi moulée · {} j restants · critique
+450	Équipements
+451	Zoom arrière
+452	TVA
+453	Pourcentage de TVA
+454	TVA {}%
+455	La taxe doit être entre {} et {} %
+456	Propriétés
+457	Montant
+458	Montant (VND)
+459	Mois
+460	Démontage des grues à tour
+461	Démontage de l'échafaudage, finitions extérieures et réception
+462	Démontage de l'échafaudage, finitions extérieures et réception · {} j restants · critique
+463	Démontage de l'échafaudage, finitions…
+464	Dépose du treuil
+465	Acier des poteaux (kg/m³)
+466	Acier des poutres
+467	Acier des dalles
+468	Acier du radier
+469	Acier de la paroi moulée
+470	Acier des voiles
+471	Acier des semelles
+472	Informations du projet (affichées sur l'impression et dans Excel)
+473	Médiathèque
+474	Tapis
+475	Orthogonal
+476	Durée
+477	Titre, présentation, cartes produits, images, feuille de route et contact de la page d'accueil. Envoyer des images dans la médiathèque.
+478	Planning et méthode d'exécution {}D
+479	Planning {}D
+480	Le Planning {}D utilise une trame de {} × {} travées, {} poteaux
+481	Planning {}D, Plan AutoCAD, Objets {}D, Métré et estimation
+482	Tiếng Việt
+483	Le vietnamien, selon les pratiques du Vietnam.
+484	Suivant
+485	Tout
+486	Enduit des murs, {} faces
+487	Enduit des murs, {} faces (d'après le plan)
+488	Le navigateur a bloqué la copie
+489	Ce navigateur ne peut pas enregistrer de vidéo. Utilisez une version récente de Chrome, Edge ou Firefox.
+490	Éditeur de plan avec trame, travées de dalle, noyau d'escalier et deux grues à tour avec leur portée
+491	État de publication
+492	Comptes, stockage des projets sur serveur, consultation et commentaires à plusieurs, import IFC
+493	Nom du projet
+494	Noms des tâches, axes, cycle par étage, écran grimpant, plateformes en porte-à-faux : exactement ce qu'utilisent les ingénieurs de chantier.
+495	Nom du poste
+496	Nom de pièce
+497	Maître d'œuvre / contrôle
+498	Mur
+499	Le mur est trop court pour placer
+500	Paroi moulée en béton armé, épaisseur {} m
+501	Créer un nouveau projet
+502	Créer et ouvrir
+503	Envoyez un plan de structure en DXF ; la trame et les poteaux sont lus automatiquement pour générer le plan et le modèle {}D.
+504	Envoyez un plan : le logiciel lit la trame, les poteaux et les murs, puis demande le nombre d'étages.
+505	Envoyez une image de plan, choisissez un style, une vue et une palette ; l'IA réalise un rendu pour vos présentations.
+506	Portée de TC-{} (m)
+507	Étage
+508	Étage {}
+509	L'étage {} est désormais dessiné à part. Pour qu'il redevienne identique à l'étage inférieur, cliquez sur {}.
+510	L'étage {} redevient identique à l'étage {}
+511	Étage {} ·
+512	Étage {} · comme l'étage {}
+513	Étage {} · dessiné à part
+514	Étage {} · {} murs · {} portes · {} fenêtres · {} poteaux · {} meubles · {} pièces, {} m² · emprise {} × {} m
+515	Étage {}{}
+516	Étage en cours de dessin
+517	{} lignes saisies au maximum
+518	ESTIMATION TOTALE
+519	ENTREPRISE GÉNÉRALE
+520	Estimation totale
+521	Plan d'installation de chantier
+522	Ensemble
+523	Durée totale
+524	Meubles de cuisine (bas + hauts)
+525	Réfrigérateur
+526	Armoire
+527	À partir d'un plan DXF
+528	Du plan à la simulation {}D et à la vidéo de présentation en quelques minutes, au lieu de jours à relier un modèle au planning à la main.
+529	Du jour
+530	Planning CPM, Gantt, histogramme de main-d'œuvre et chantier {}D jour par jour ; import de plans DXF, vidéos {}D en MP{}.
+531	Rotation auto
+532	La vidéo sera enregistrée en MP{}. Gardez cet onglet ouvert pendant l'enregistrement.
+533	La vidéo sera enregistrée en {}. Gardez cet onglet ouvert pendant l'enregistrement.
+534	Tâches critiques
+535	Carré {} × {}
+536	Aller sur GitHub →
+537	Aller sur Netlify → page
+538	Pourquoi Skyline {}D
+539	Monte-charge
+540	Monte-charge, glisser pour déplacer
+541	Dessiner ou importer un DXF. Exporter en DXF pour AutoCAD.
+542	Dessiner des plans et importer des DXF
+543	Dessinez des plans, générez la {}D, planifiez le chantier en {}D, directement dans le navigateur
+544	Dessiner cet étage à part
+545	Dessinez murs, portes, fenêtres, poteaux et noms de pièces sur le web, avec accrochage et cotes. Exportez en DXF lisible par AutoCAD.
+546	Dessiner des murs : cliquez chaque point, double-clic ou Échap pour arrêter (W)
+547	Retour à la vue d'ensemble
+548	Revenir aux prix d'origine du logiciel
+549	Salle de bain
+550	Ajuster à la vue
+551	Moto
+552	Voir l'Estimation du projet →
+553	Voir le Planning {}D du projet →
+554	Voir le dernier build, les erreurs éventuelles, changer de domaine.
+555	Voir les produits
+556	Voyez votre bâtiment s'élever avant de couler le premier béton
+557	Voir étage par étage
+558	Tourner autour du bâtiment
+559	Terminé
+560	Structure terminée
+561	Supprimer
+562	Supprimer la ligne
+563	Retirer tout le mobilier de cet étage
+564	Tout effacer, recommencer
+565	Supprimer cet objet
+566	Supprimer l'objet sélectionné (Suppr)
+567	Export et transfert
+568	Exporter en DXF pour AutoCAD
+569	Exporter vers Excel
+570	Exporter le fichier
+571	Exporter le fichier de plan
+572	Exporter le modèle {}D (GLB)
+573	Façades et vitrages étage {}
+574	Façades et vitrages étage {} · {} j restants · marge {} j
+575	Façades et vitrages étage {} · {} j restants · critique
+576	Murs de façade et cloisons étage {}
+577	Murs en briques de {} mm
+578	Murs en briques de {} mm (d'après le plan)
+579	Maçonnerie, enduits et portes d'après le plan du projet
+580	ens.
+581	périmètre extérieur {} m × hauteur {} m
+582	périmètre {} m × ({} + écran grimpant {}) m
+583	périmètre {} m × profondeur {} m × {} m
+584	étai·mois
+585	total {} étages
+586	poteau
+587	lignes, à coller dans Excel
+588	poutre
+589	comme l'étage inférieur
+590	sous-sol
+591	bloc
+592	correspondant
+593	calque de trame
+594	m², ens.…
+595	plan
+596	dalle
+597	radier
+598	d'après le plan {}
+599	d'après le plan importé
+600	selon la surface des pièces, axes des murs
+601	selon l'emprise (pas encore de pièce fermée)
+602	million
+603	avant restauration
+604	vide
+605	ou plus
+606	paroi moulée
+607	murs {} m (calque A-WALL), {} portes, {} fenêtres. Cliquez sur {} pour voir l'estimation.
+608	murs {} m (calque {}), {} portes, {} fenêtres. Cliquez sur {} pour voir l'estimation.
+609	t
+610	sous-sol
+611	étage {} : {}
+612	étage {} : {}, étage {} : {}, étage {} : {} (placé dans Plan & {}D)
+613	saisi
+614	milliard
+615	voile
+616	positions des poteaux
+617	{} étais/étage × {} étages × {} mois
+618	{} fenêtres, total {} étages
+619	{} fenêtres, {}
+620	{} fenêtres/étage × {} m² × {} étages
+621	{} portes, total {} étages
+622	{} portes, {}
+623	{} portes/étage × {} m² × {} étages
+624	{} secondes
+625	{} m² de murs (baies déduites, total {} étages) × {} m
+626	{} m² de murs (baies déduites, {}) × {} m
+627	{} m² × {} faces, total {} étages
+628	{} m² × {} faces, {}
+629	{} m², total {} étages, selon la surface des pièces, axes des murs
+630	{} m²/étage × {} faces × {} étages
+631	{} jours
+632	{} ouvriers
+633	{} doit être après {}
+634	{} millions VND
+635	{} murs · {} portes · {} fenêtres · {} poteaux · {} meubles · {} pièces, {} m² · emprise {} × {} m
+636	{} t
+637	{} étages
+638	{} étages hors sol, {} m² de plancher
+639	{} étages selon les pièces (axes), {} étages selon l'emprise
+640	{} étages · {} × {} m
+641	{} étages · {} × {} m · {} jours
+642	{} étages × périmètre {} m × hauteur {} m (pas encore de murs issus d'un plan)
+643	{} étages × façade {} m × hauteur {} m × {}% vitré (hypothèse ; dessinez le plan pour calculer les vrais murs et portes)
+644	{} étages × {} poteaux × {}² × {} m
+645	{} étages, {} jours
+646	{} milliards VND
+648	{} × longueur {} m × {} × {}
+649	{} × longueur {} m × {} × {} (épaisseur de dalle déduite)
+650	{} × {} m · {} m²/étage
+651	{} × {} m · {} m²/étage{}
+652	{} × {} m, {} étages, sans sous-sol. Pas de grue à tour, échafaudage périphérique.
+653	{} × {} m² (noyau déduit) × {}
+654	{} × {} × profondeur {} m
+655	{} semelles × périmètre {} m × hauteur {} m
+656	{} semelles × {} pieux × {} m
+657	{} semelles × {}×{}×{} m
+658	{}/{} travées de dalle hors de portée de grue (en rouge). Rapprochez la grue ou augmentez sa portée.
+659	{}/{}/{} {}:{} · avant restauration
+660	{}/{}/{} {}:{} · {} étages, {} jours
+661	{} : murs {} m × hauteur {} m − baies {} m² = {} m²/étage × {} étages × {} m
+663	· Plan
+664	· Planning {}D
+665	· avec plan
+666	· critique
+667	· {} × {} travées · {} m²/étage
+668	Pieux préfabriqués en BA ({} pieux)
+669	Pieux préfabriqués en BA ({} pieux) · {} j restants · critique
+670	Pieux préfabriqués en BA {}×{}
+671	Voiture
+672	Travée {}-{} / A-B : avec dalle
+673	Travée {}-{} / A-B : sans dalle
+674	Travée {}-{} / B-C : avec dalle
+675	Travée {}-{} / C-D : avec dalle
+676	Travée {}-{} / C-D : sans dalle
+677	Travée {}-{} / D-E : avec dalle
+678	Travée {}-{} / D-E : sans dalle
+679	Travée {}-{} / E-F : avec dalle
+680	Travée {}-{} / F-G : avec dalle
+681	Travée {}-{} / G-H : avec dalle
+682	Travée {}-{} / H-I : avec dalle
+683	Travée {}-{} / {}-{} : {}
+684	Disponible
+685	En cours
+686	Poteaux, voiles en cours
+687	Poutres, dalle en cours
+688	En cours, critique
+689	Enregistrement…
+690	Façades en cours
+691	Lecture
+692	Lecture du plan
+693	Dans la tendance BIM.
+694	Semelles et radier du sous-sol
+695	Semelles et radier du sous-sol · {} j restants · critique
+696	Terrassement des fondations
+697	Terrassement mécanique des fondations, évacuation
+698	Terrassement des fondations · {} j restants · critique
+699	Terrassement du sous-sol
+700	Terrassement du sous-sol · {} j restants · critique
+701	C'est un DXF binaire. Dans AutoCAD, Enregistrer sous → DXF, puis Outils → Options → choisissez ASCII et réenregistrez.
+702	Plan de fond retiré.
+703	Copié à l'étage {}. Modifier cet étage n'affecte plus les autres
+704	Disponible
+705	Mis à jour avec les changements du projet dans un autre onglet
+706	Mis à jour avec les changements du Plan (autre onglet)
+707	Mis à jour avec les changements d'un autre onglet
+708	{} poteaux et {} segments de murs créés d'après la trame du Planning {}D. Ajoutez cloisons et portes ; enregistrement automatique
+709	Généré depuis {}
+710	{}D générée : {} étages, {} jours
+711	{}D générée : {} étages{}, {} jours
+712	{} traits du calque des murs regroupés en {} murs à l'axe ({} murs issus de {} faces
+713	Ouvrage terminé.
+714	Version restaurée
+715	Version restaurée {}/{}/{} {}:{}
+716	Hypothèses par défaut restaurées pour ce type de bâtiment
+717	Version enregistrée
+718	Version enregistrée {}:{}
+719	Enregistré comme prix par défaut des nouveaux projets
+720	Tableau de prix par défaut rechargé
+721	Plan du projet ouvert
+722	Ouvert, chaque modification est enregistrée automatiquement
+723	Dupliqué
+724	Plan (tous les étages) importé dans ce projet
+725	{} importé comme nouveau projet
+726	Importé «
+727	Copié
+728	{} lignes copiées, à coller dans Excel
+729	Copié, à coller dans Excel
+730	Ancien plan de l'étage {} remplacé ({} murs), cliquez sur Annuler pour revenir.
+731	Étage {} remplacé par la maison de ville exemple, cliquez sur Annuler pour revenir
+732	Enregistré automatiquement
+733	Enregistré automatiquement {}:{}
+734	Enregistré automatiquement {}:{} · Le Planning {}D utilise une trame de {} × {} travées, {} poteaux
+735	Retour aux prix d'origine du logiciel (illustratifs)
+736	Étage {} effacé, cliquez sur Annuler pour revenir
+737	Mobilier de l'étage {} retiré, cliquez sur Annuler pour revenir
+738	Supprimé «
+739	Vidéo exportée {} ({} Mo)
+740	Fond {} placé : {} × {} m, {} traits{}. Choisissez l'outil Mur pour décalquer.
+741	{} éléments placés selon le nom des pièces à l'étage {}. Glissez pour ajuster, Annuler pour retirer
+742	Image de fond {} placée : {} × {} m. Si l'échelle est fausse, corrigez la largeur puis choisissez à nouveau l'image.
+743	Fermer
+744	Fermer la vue étage par étage
+745	Prix unitaire
+746	Prix unitaire (VND)
+786	Le prix unitaire ne peut pas être négatif
+789	Unité
+790	Établi par (société)
+791	Envoyé au métré :
+792	Rue, façade
+793	Placer un poteau (C)
+794	Placez poteaux et noms de pièces pour que le Planning {}D génère la structure et que l'estimation utilise les bons noms de pièces.
+795	Placez des poteaux aux angles de la trame pour que le Planning {}D génère la structure
+796	Placer une fenêtre sur un mur (S)
+797	Placer une porte sur un mur (D)
+798	Placer le noyau d'escalier
+799	Replacer grue et monte-charge automatiquement
+800	Placer du mobilier (N)
+801	Au jour
+802	Stationnement
+803	Pic {} ouvriers
+804	Lieu
+805	Lieu de construction
+806	Lecture des fichiers IFC de Revit (éléments réels par étage), détection des voiles du noyau depuis le DXF, glisser-déposer portail, stockage, baraquements.
+807	Confronter le planning de l'entreprise au modèle et repérer à l'avance les jours où beaucoup de tâches se chevauchent.
+808	Objets {}D
+809	Objets {}D depuis le plan
+810	Changer de projet
+811	Durée de la vidéo
+812	Opacité
+813	Se placer dans une pièce
+814	Dans la pièce :
+815	Dans la pièce : Cuisine + salle à manger (cliquer pour la pièce suivante)
+816	semelle
+817	semelles {} m³ × {} kg ; poteaux {} m³ × {} kg ; poutres {} m³ × {} kg (hors acier des pieux préfabriqués)
+818	semelles {} m³ × {} kg ; poteaux {} m³ × {} kg ; poutres {} m³ × {} kg ; dalles {} m³ × {} kg (hors acier des pieux préfabriqués)
+819	longues lignes droites
+820	Image du plan à décalquer
+821	Les images et PDF ne sont pas encore reconnus automatiquement. Utilisez un fichier DXF, ou chargez l'image dans la case {} ci-dessous et décalquez la trame.
+822	Images envoyées via l'éditeur de contenu.
+823	Masquer le sous-sol {}
+824	Masquer l'étage {}
+825	Masquer les traits du plan
+826	Masquer l'étage
+827	Applications du projet
+828	 » comme nouveau projet
+829	← Projets
+830	→ choisir
+831	↶ Annuler
+832	≈ {} VND/m² de plancher · {} m² de plancher
+833	▲ Étage supérieur
+834	▶ Lire la {}D
+835	▼ Étage inférieur
+836	❚❚ Pause
+837	. Le logiciel lit les axes et les poteaux pour générer le plan. Les axes doivent être sur un calque contenant TRUC / AXIS / GRID, les poteaux sur COT / COLUMN.
+838	 : {} × {} travées (unité m, trame d'après les poteaux), {} poteaux exactement aux intersections. Les traits du plan s'affichent sur le plan et sur la base du modèle {}D. Vérifiez les travées de dalle et cliquez pour corriger si besoin.
+839	 : {} × {} travées (unité mm, trame d'après le calque d'axes), {} poteaux exactement aux intersections. Les traits du plan s'affichent sur le plan et sur la base du modèle {}D. Vérifiez les travées de dalle et cliquez pour corriger si besoin.
+840	Histogramme de main-d'œuvre quotidien avec ligne de limite. Enregistrez plusieurs projets, rouvrez-les à tout moment, exportez et importez des fichiers pour travailler avec vos collègues.
+842	Aucun poteau trouvé aux intersections de la trame : toutes les travées sont supposées avoir une dalle. Les plans d'aménagement intérieur montrent rarement les poteaux ; utilisez un plan de structure ou d'implantation.
+843	Les quantités sont des estimations préliminaires tirées du modèle selon les hypothèses ci-dessous. Les prix par défaut sont illustratifs et incluent matériaux, main-d'œuvre et engins ; remplacez-les par des devis ou des prix locaux. Cliquez sur un poste pour voir le calcul.
+844	Quantités estimées à partir du modèle ; prix unitaires saisis par le rédacteur, à vérifier selon les devis et normes en vigueur. Établi avec Skyline {}D.
+845	Démarrage {}, {} jours de travaux selon le Planning {}D. Le coût de chaque groupe est réparti sur les tâches du même groupe au prorata des jours-hommes ; installations de chantier lissées ; imprévus et taxes au prorata.
+846	Démarrage {}/{}/{}, {} jours de travaux selon le Planning {}D. Le coût de chaque groupe est réparti sur les tâches du même groupe au prorata des jours-hommes ; installations de chantier lissées ; imprévus et taxes au prorata.
+847	Trames à travées inégales, en U, en L ou toute forme. Glissez-déposez grues à tour et monte-charges ; le logiciel signale aussitôt les travées hors de portée. Importez un DXF pour générer depuis les plans de structure.
+848	Chaque outil règle une tâche de l'ingénieur, et ils sont reliés : un plan ouvert dans un outil s'ouvre directement dans le suivant, sans ressaisie.
+849	Travées inégales, travées de dalle activables, noyau d'escalier, grues et monte-charges déplaçables, contrôle de couverture des grues, image de plan en fond à décalquer.
+850	Postes que le modèle ne peut pas métrer : électricité et plomberie, sanitaires, étanchéité, portail, cour… Ajoutés au tableau ci-dessus dans le groupe choisi.
+851	Rendements, effectifs et durées sont des hypothèses illustratives. Jours calendaires, jours fériés non déduits. Repères sur le plan : {} entrée principale, {} atelier d'armatures, {} aire de stockage, {} grue à tour TC-{}, {} monte-charge.
+852	Infrastructure, superstructure, enveloppe, équipements, finitions : chaque tâche a une durée, une marge et des liens. Tâches critiques en rouge ; cliquez une tâche pour amener le modèle à ce jour.
+853	WBS paramétrique, CPM, Gantt, méthode d'exécution {}D jouée jour par jour, histogramme de main-d'œuvre, projets enregistrés/ouverts dans le navigateur et par fichier.
+854	Modifiez textes, images et produits de la page d'accueil comme sous WordPress ; modifiez le code source ; consultez l'historique et l'état de publication. Tout est enregistré sur GitHub et Netlify reconstruit le site en {}–{} minutes.
+855	Modifier le code source peut casser le site. À chaque publication, Netlify lance d'abord les tests ; s'ils échouent, la nouvelle version n'est pas mise en ligne et le site garde l'ancienne.
+856	Paroi moulée, battage de pieux, terrassement, coffrages et étais réutilisés, échafaudages, écrans grimpants, plateformes en porte-à-faux, murs-rideaux, pompe à béton. Cinq points de vue et une coupe par étage pour examiner chaque détail.
+857	Chaque modification est enregistrée sur cet ordinateur. Cliquez sur {} dans un projet pour garder un point de restauration. Pour changer d'ordinateur, utilisez Exporter le fichier.
+858	paroi moulée {} m³ × {} kg ; semelles {} m³ × {} kg ; radier {} m³ × {} kg ; poteaux {} m³ × {} kg ; poutres {} m³ × {} kg ; dalles {} m³ × {} kg ; voiles {} m³ × {} kg (hors acier des pieux préfabriqués)
+859	{} traits du calque des murs regroupés en {} murs à l'axe ({} murs issus de {} faces). {} portes et {} fenêtres ajoutées là où les murs sont interrompus. Ancien plan de l'étage {} remplacé ({} murs), cliquez sur Annuler pour revenir. Placez poteaux et noms de pièces pour que le Planning {}D génère la structure et que l'estimation utilise les bons noms de pièces.
+860	Prix unitaires et hypothèses sont enregistrés par projet. Modifiez les prix directement dans le tableau ci-dessus. Les maisons de ville utilisent automatiquement des poteaux, poutres, dalles et pieux plus petits, sans voile de noyau en béton.
+861	semelles {} m³ × {} kg ; poteaux {} m³ × {} kg ; voiles {} m³ × {} kg ; poutres {} m³ × {} kg ; dalles {} m³ × {} kg (hors acier des pieux préfabriqués)
+862	L'image est étirée du premier au dernier axe. Saisissez les travées comme sur le plan, puis ajustez jusqu'à ce que les axes coïncident. L'image s'affiche sur le plan et sur la base du modèle {}D/{}D, sur cet ordinateur seulement, et n'est pas enregistrée dans le projet.
+@còn {} ngày	{} j restants
+@găng	critique
+@dự trữ {} ngày	marge {} j
+@vẽ riêng	dessiné à part
+@giống tầng {}	comme l'étage {}
+@có mặt bằng	avec plan
+@Nội thất	Mobilier
+@bộ	ens.
+@Hạng mục tự nhập	Poste saisi
+@Phòng ngủ	Chambre
+@Phòng khách	Séjour
+@Bếp	Cuisine
+@WC	WC
+@Sảnh, để xe	Hall, stationnement
+@Thang	Escalier
+@Bếp + ăn	Cuisine + salle à manger
+@prefix:Đơn giá\s	Prix unitaire :\s
+@prefix:Ẩn\s	Masquer :\s
+@prefix:Hiện\s	Afficher :\s
+@prefix:Đứng trong:\s	Dans la pièce :\s
+@(bấm để sang phòng khác)	(cliquer pour la pièce suivante)
+@Bóc khối lượng	Métré
+@Mở bằng Tiến độ {}D	Ouvrir avec le Planning {}D
+@Quay video {}D	Enregistrer une vidéo {}D

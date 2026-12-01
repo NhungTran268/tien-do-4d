@@ -1,0 +1,842 @@
+0	(copy)
+1	(click for the next room)
+2	(skipped {} other small shapes such as furniture)
+3	(excluding steel of precast piles)
+4	(placed in Floor plan & {}D)
+5	). Added {} doors and {} windows where walls are broken.
+6	+ New project
+7	+ Add row
+8	, paste the Client ID and Client Secret you just created.
+9	, {} single lines kept at {} mm thick, please check
+10	. Click Register, then
+11	. Only GitHub accounts with write access to the repo can edit; strangers cannot get in.
+12	. Please reload the page; if it happens again, send this screenshot to the developer.
+15	: {} × {} bays (unit {}, grid taken from {}), {} columns sit exactly on grid intersections
+16	Who changed what, and when. Roll back when needed.
+17	AutoCAD: File → Save As → choose type
+18	Envelope & finishes
+19	Gantt chart of substructure and superstructure tasks, critical tasks in red, today's marker
+20	Daily labour chart
+21	Daily labour chart with a limit line of {} workers
+22	Temporary works
+23	Desk
+24	Altar table
+25	Dressing table
+26	Coffee table
+27	Dining table for {}–{}
+28	Follow floor
+29	Concrete
+30	Basement column concrete {}×{}
+31	Column concrete {}×{}
+32	Basement beam concrete
+33	Beam concrete {}×{}
+34	Blinding concrete {} m thick
+35	Blinding, pile caps & ground beams
+36	Blinding, pile caps & ground beams · {} days left · critical
+37	Slab concrete {} m thick
+38	Basement slab concrete
+39	Basement raft concrete {} m thick
+40	Core wall concrete {} m thick
+41	Pile cap concrete
+42	Quantity take-off & cost estimate
+43	Quantity take-off & cost estimate · Skyline {}D
+44	Take-off →
+45	PRELIMINARY COST ESTIMATE
+46	The drawing has {} bays in X, only the first {} are used.
+47	The drawing has {} bays in Y, only the first {} are used.
+48	Floor plan drawing
+49	Background drawing to trace (DXF or image)
+50	The drawing is too large. Delete some content or keep only the grid and column layers (LAYISO in AutoCAD), then save the DXF again.
+51	Drawing {}: {} × {} m, about {} m² per floor. Floor plans don't state the number of storeys, please enter it.
+52	Estimate table with total cost, concrete, rebar and formwork quantities and cost breakdown
+53	Unit prices & assumptions for sections and rebar ratios
+54	Click on a wall to place
+55	Click on a wall to place a window, then edit width, height and sill height under Properties.
+56	Click on a wall to place a door, then edit its width under Properties.
+57	Click again to delete
+58	Click {}: grid and columns are transferred and the schedule is built automatically.
+59	Click {}: get the estimate table and export to Excel.
+60	Click the start point, then each next point. Click the start point again to close; double-click or Esc to stop.
+61	Click to select. Drag doors along walls, drag columns and room names to move them. Drag the background to pan, scroll to zoom.
+62	Click to place a column. Columns snap to wall ends and to a {} cm grid.
+63	Enable sign-in for the content editor (one time)
+64	Toggle slab bay
+65	Sill (m)
+66	Start
+67	Start recording
+68	Start at
+69	Start drawing the floor plan
+70	Kitchen + dining
+71	Kitchen, dining
+72	Beam width (m)
+73	Real width of the image (m)
+74	Remove background drawing
+75	Stop drawing separately (same as floor below)
+76	Remove image
+77	Toilet
+78	Bathtub
+79	Digital toolkit for construction
+80	Browser storage is full, could not save
+81	Browser storage is full, please Export file
+82	Browser storage is full, please export the project file
+83	Floor height (m)
+84	Direct cost
+85	Spent this month (VND)
+86	Beam depth (m)
+87	Pile cap depth (m)
+88	Length (mm)
+89	Pile length (m)
+90	Slab thickness (m)
+91	Core wall thickness (m)
+92	Core wall thickness (m) ({} = no core wall)
+93	Floor cycle (days)
+94	Convert DXF wall layer into editable walls
+95	Preparation
+96	Site preparation, hoarding, site huts
+97	Site preparation, hoarding, site huts · {} days left · critical
+98	Site preparation, hoarding, site h…
+99	No file chosen
+100	No saved versions
+101	No projects yet.
+102	Nothing to print yet
+103	Nothing to export yet
+104	No items yet.
+105	No custom items yet. For example: plumbing and electrical, sanitary ware, gate, roof waterproofing.
+106	No closed rooms on this floor yet
+107	No closed rooms yet. Draw walls that form a closed loop and rooms and areas appear automatically.
+108	No closed rooms yet. Draw closed walls and add Room names first
+109	No walls to export yet
+110	No image yet, open to create
+111	Not started
+112	Schedule not calculated
+113	Not enough data.
+114	Runs on the web.
+115	Potted plant
+116	Mouse mode
+117	View mode
+118	Floor view mode
+119	Only DXF files or PNG, JPG, WebP images are accepted. Save DWG files as DXF in AutoCAD.
+120	This floor only
+121	Only changes the view, not the project. Click a floor name to select it, double-click to move the camera there.
+122	Select
+123	Choose background drawing
+124	Choose project
+125	Choose a project to draw its floor plan
+126	Tower crane selection
+127	Choose file
+128	Choose DXF drawing
+129	Pick an item, then click on the drawing to place it. Each floor has its own furniture. Items are simple blocks to check the layout and count quantities.
+130	Pick an item in the Furniture card, then click on the drawing to place it. Drag to move, press R to rotate {}°, Delete to remove.
+131	Select a wall, door, column or room name to edit.
+132	Choose a product
+133	Choose floor plan image
+134	Select, drag, delete (V)
+135	Waiting for slab pour
+136	Client
+137	Text
+138	L shape
+139	U shape
+140	Text for the Room name tool
+141	Rectangle
+142	CONSTRUCTION SITE
+143	Saved versions
+144	The tools work together
+145	How they connect
+146	How it is calculated
+147	Props
+148	Slab props reused over {} floors (rented per prop-month)
+149	An error occurred:
+150	Drawing tools
+151	Project
+152	This project has no floor plan yet: only structure, substructure and temporary works. Draw in Floor plan & {}D to get masonry, plaster and doors.
+153	My projects
+154	My projects · Skyline {}D
+155	Sample project
+156	Sample project, {} floors, {} basement (illustration)
+157	New project
+158	New project · Floor plan
+159	New project · {}D Schedule
+160	Multi-storey residential building
+161	How many storeys does the building in this drawing have?
+162	Project:
+163	Task
+164	Cost breakdown by group
+165	Side (m)
+166	Pile size (m)
+167	Column size (m)
+168	Pile cap size (m)
+169	Daily % complete updates with photos, compared with the {}D plan, weekly report export.
+170	Cut at floor
+171	Formwork
+172	Column formwork
+173	Basement column formwork
+174	Beam formwork
+175	Basement beam formwork
+176	Slab formwork
+177	Basement slab formwork
+178	Core wall formwork ({} faces)
+179	Pile cap formwork
+180	Formwork, beams, slab floor {}
+181	Formwork, beams, slab floor {} · {} days left · critical
+182	Formwork, beams, slab floor {} · critical
+183	Rebar
+184	Rebar, all types (estimated from ratios)
+185	Total direct cost
+186	Floor {} total
+187	Total for {} floors
+188	Column
+189	Columns, walls floor {}
+190	Columns, walls floor {} · {} days left · critical
+191	Columns, walls floor {} · critical
+192	Window
+193	Windows (frame + glass)
+194	Windows (from drawing, {} × {} m each)
+195	Door
+196	Doors (frame + leaf)
+197	Doors (from drawing, {} × {} m each)
+198	The DXF has no lines to convert.
+199	DXF is to scale automatically. For images, enter the real width to match the scale. The background shows in both {}D and {}D.
+200	DXF in mm, layers TUONG, CUA, CUASO, COT, CHU, KICHTHUOC. GLB opens in Blender, SketchUp, Windows {}D Viewer.
+201	Project list
+202	List of requests and the status of each.
+203	Small area, suggested townhouse: {} floors, no basement.
+204	Areas are measured to wall centrelines. A room is detected only when its walls are closed; put a Room name inside to name it.
+205	Who it is for
+206	Thickness (m)
+207	Basement raft thickness (m)
+208	Wall thickness (m)
+209	Diaphragm wall thickness (m)
+210	Cash flow by schedule
+211	Vertical {} × {} (TikTok, Reels)
+212	Stop recording
+213	Planned completion
+214	Contingency
+215	Contingency percent
+216	Contingency must be between {} and {} %
+217	Contingency {}%
+218	Estimate
+219	Float
+220	Imported project
+221	Floor plan
+222	Floor plan & {}D
+223	Floor plan & {}D · Skyline {}D
+224	AutoCAD floor plan
+225	Build {}D
+226	DWG is a closed AutoCAD format that browsers cannot read. Open it in AutoCAD and Save As → DXF.
+227	The file is not a valid DXF.
+228	The file is not a Skyline {}D project
+229	The file is not a Skyline {}D floor plan
+230	The file cannot be read
+231	The file is larger than {} MB. Keep only the grid and column layers, then save the DXF again.
+232	Gantt and critical path
+233	Notes
+234	Room name (T)
+235	Dining chair
+236	Scaffolding around the lowest {} floors (lump-sum rental)
+237	Value out of the allowed range
+238	Value must be at least
+239	Value must be {} or more
+240	Double bed
+241	Single bed
+242	Laundry
+243	Labour limit
+244	Limit {} workers
+245	Keep current view
+246	Keep as is
+247	Basement view: diaphragm wall, beams and props of the basement under construction
+248	Camera angle
+249	Type the text in the {} box, then click a position on the drawing.
+250	Critical
+251	Shared projects, {}D furniture, cash flow by schedule
+252	Suggest by room name
+253	Suggestion: {} floors, {} basement.
+254	The two cranes cover {}/{} slab bays.
+255	Show up to floor
+256	See what the building will look like at each milestone without reading technical drawings.
+257	Show Floor {}
+258	Show all
+259	Show floor
+260	Finishes
+261	Completed
+262	Project completed
+263	Undo (Ctrl+Z)
+264	Cancel
+265	Template
+266	Template:
+267	Item
+268	Custom items
+269	Basement {}
+270	Learn CPM, high-rise construction sequence and site layout by trying things and seeing the result immediately.
+271	Print / Save PDF
+272	Shower area
+273	Frame
+274	Other
+275	Restore
+276	Restore default assumptions
+277	No suggestions: name rooms like {}, {}, {}, {} to get suggestions (rooms that already have furniture are skipped)
+278	The file contains no lines.
+279	No installation · Vietnamese and English · Data stays on your computer
+280	Could not record the video
+281	No wall layer (TUONG / WALL) or door blocks found, so masonry, plaster and doors could not be taken off from this drawing.
+282	Project not found
+283	No grid found. Put grid lines on a layer whose name contains TRUC / AXIS / GRID, or draw columns as closed rectangles.
+284	No wall lines found. Name the layer with WALL / TUONG / TƯỜNG / XAY.
+285	Within the limit
+286	Could not export Excel
+287	Could not export GLB
+288	Could not read the file
+289	Could not read the file.
+290	No shapes could be read from the file. Please save the drawing as DXF (ASCII).
+291	Quantity
+292	{}D townhouse block built automatically from the floor plan
+293	Drag the crane icons (the circle is the reach) and the hoist to move them. Front, street side, is at the bottom.
+294	Drag and drop gates, site huts, storage yards, temporary roads, rebar yard; export drawings.
+295	Curtain wall glazing
+296	Front glazing
+297	Structure from the {}D Schedule; masonry, plaster and doors from the imported DXF drawing.
+298	Basement B{} structure
+299	Basement B{} structure · {} days left · critical
+300	Structure, substructure and temporary works from the {}D Schedule; masonry, plaster, doors and flooring from the Floor plan of the same project.
+301	End
+302	Bookshelf
+303	TV cabinet
+304	Washbasin + mirror
+305	Links
+306	Cumulative (VND)
+307	Redo (Ctrl+Y)
+308	Study
+309	Floor tiling
+310	Long term
+311	Long term: accounts & BIM
+312	Core
+313	Save version
+314	Store projects on a server, let several people view them, import IFC files from Revit.
+315	Save as a version to come back to later
+316	Save these prices as the default for new projects
+317	Save {}D image (PNG)
+318	Safety netting
+319	Safety netting, climbing screen
+320	Climbing screen
+321	Backfill and ground slab concrete floor {}
+322	Backfill and ground slab concrete floor {} · {} days left · critical
+323	Take concrete, formwork, rebar, piles, masonry, plaster and doors straight from the model; multiply by unit prices and export Excel with formulas.
+324	Reload my default prices
+325	Plan the schedule and construction method for bids, and present the approach to clients with a visual simulation.
+326	Erect tower cranes TC-{}, TC-{}
+327	Erect tower cranes TC-{}, TC-{} · {} days left · {} days float
+328	Install winch, scaffolding at the base of the building
+329	Install winch, scaffolding at the base of the building · {} days left · {} days float
+330	Install winch, scaffolding at the bas…
+331	Install goods hoist
+332	Install goods hoist · {} days left · {} days float
+333	Install goods hoist · {} days left · critical
+334	Install passenger hoist
+335	Install passenger hoist · {} days left · {} days float
+336	Change history
+337	Unknown error
+338	Roadmap
+339	Development roadmap
+340	The BIM roadmap under Decision {}/QĐ-TTg is gradually expanding; {}D simulation is the easiest place to start.
+341	Washing machine
+342	Construction method model
+343	Model of the site building the upper floors, climbing screen and two tower cranes
+344	{}D model
+345	{}D simulation of the site under construction following the schedule
+346	Plan
+347	Floor plan & {}D
+348	U-shaped plan {} × {} m, {} floors, {} basement, {} tower cranes.
+349	Building floor plan
+350	New floor plan
+351	{} × {} m townhouse plan on the left and the three-storey {}D block on the right
+352	Floor plan view
+353	The floor plan turns into a {}D building: walls, openings, glazing, slabs, roof, multiple floors. Orbit around it, export GLB for Blender, SketchUp.
+354	The floor plan becomes a multi-storey building.
+355	{}D floor plan
+356	Elevation
+357	New
+358	Open
+359	Open {}D Schedule
+360	Open your browser and use it: no software to install, no powerful computer needed.
+361	Open VS Code in the browser, edit a file and Commit: the website updates itself.
+362	Open the content editor →
+363	Open the app →
+364	Contents
+365	Start date
+366	Date prepared
+367	Construction day
+368	Day {}
+369	Day {}/{} ·
+370	Day {}: {} tasks in progress
+371	Ngôn ngữ / Language
+372	Prepared by
+373	High-rise
+374	Townhouse
+375	Townhouse (≤ {} m² per floor, ≤ {} floors, no basement): no tower crane; uses a winch, goods hoist and full scaffolding.
+376	Sample townhouse {} × {} m
+377	Contractor
+378	Duplicate
+379	Labour
+380	Labour and saved projects
+381	Look inside (remove roof and upper floors)
+382	Group
+383	Import structural floor plan (DXF)
+384	Enter bays separated by semicolons, e.g. {}; {}; {}.
+385	Import project file
+386	Import floor plan file
+387	Enter the building dimensions → WBS generated automatically, CPM calculated, Gantt drawn and the construction method model built day by day.
+388	Enter loads and reach; suggests the crane type and position, checks coverage.
+389	Enter {} to {} bays, each {}–{} m
+390	Site diary
+391	X bays, grid {} → n (m)
+392	Y bays, grid A → … (m)
+393	Drawing lines are shown on the plan and on the {}D model base. Check the slab bays and click to fix if needed.
+394	Productivity and labour in the sample project are illustrative assumptions.
+395	Highlight: {}D schedule & construction method
+396	Furniture
+397	Version {}
+398	Version {}: DXF import
+399	Version {}: floor plan drawing
+400	Room
+401	Rooms & areas
+402	Living room
+403	Bedroom
+404	Prayer room
+405	Room {}
+406	Room {} · {} m²
+407	Zoom in
+408	Substructure
+409	Superstructure
+410	AI interior renderings, Tower crane selection, Site layout plan, Site diary
+411	AI interior {}D renderings
+412	Record a video of the construction
+413	Size
+414	Admin
+415	Website admin
+416	Admin · Skyline {}D
+417	Width (m)
+418	Copy table
+419	Copy schedule (CSV)
+420	Later
+421	Later: schedule editing
+422	Construction students
+423	Skyline {}D · Digital toolkit for construction
+424	Skyline {}D, back to home page
+425	{}-seat sofa
+426	Basement view
+427	Depth (m)
+428	Wall painting, {} faces
+429	Wall painting, {} faces (from drawing)
+430	Products
+431	Lobby, parking
+432	Coming soon
+433	Piles per cap
+434	Numbers cannot be negative
+435	Floors
+436	Basements
+437	Floors above ground
+438	Request log
+439	Edit the WBS in a table, holidays, baseline, actual %, resource levelling, MS Project import/export.
+440	Last edited {}/{}/{} {}:{}
+441	Last edited {}/{}/{} {}:{} · {} saved versions
+442	Last edited {}{}
+443	Edit source code
+444	Edit content & images
+445	TC-{}, drag to move
+446	Stairs
+447	Replace with sample townhouse
+448	Diaphragm wall construction
+449	Diaphragm wall construction · {} days left · critical
+450	Equipment
+451	Zoom out
+452	VAT
+453	VAT percent
+454	VAT {}%
+455	Tax must be between {} and {} %
+456	Properties
+457	Amount
+458	Amount (VND)
+459	Month
+460	Dismantle tower cranes
+461	Remove scaffolding, external finishes & handover
+462	Remove scaffolding, external finishes & handover · {} days left · critical
+463	Remove scaffolding, external finishes &…
+464	Remove winch
+465	Column rebar (kg/m³)
+466	Beam rebar
+467	Slab rebar
+468	Raft rebar
+469	Diaphragm wall rebar
+470	Wall rebar
+471	Pile cap rebar
+472	Project information (shown on the printout and in Excel)
+473	Image library
+474	Rug
+475	Orthogonal
+476	Duration
+477	Title, introduction, product cards, images, roadmap and contact on the home page. Upload images to the library.
+478	{}D schedule & construction method
+479	{}D Schedule
+480	The {}D Schedule uses a {} × {} bay grid, {} columns
+481	{}D Schedule, AutoCAD floor plan, {}D objects, Quantity take-off & estimate
+482	Tiếng Việt
+483	Vietnamese, the way things are done in Vietnam.
+484	Next
+485	All
+486	Wall plastering, {} faces
+487	Wall plastering, {} faces (from drawing)
+488	The browser blocked copying
+489	This browser cannot record video. Please use a recent Chrome, Edge or Firefox.
+490	Floor plan editor with grid, slab bays, stair core and two tower cranes with reach circles
+491	Publishing status
+492	Accounts, server storage for projects, several people viewing and commenting, IFC import
+493	Project name
+494	Task names, grid lines, floor cycle, climbing screen, cantilever platforms: exactly what site engineers use every day.
+495	Item name
+496	Room name
+497	Supervision consultant
+498	Wall
+499	The wall is too short to place
+500	RC diaphragm wall {} m thick
+501	Create a new project
+502	Create and open
+503	Upload a structural floor plan as DXF; grid lines and columns are read automatically to build the plan and the {}D model.
+504	Upload a drawing: the software reads the grid, columns and walls, then asks for the number of floors.
+505	Upload a floor plan image, choose a style, view and colour palette; AI paints a rendering for presentations.
+506	Reach of TC-{} (m)
+507	Floor
+508	Floor {}
+509	Floor {} is now drawn separately. To make it the same as the floor below again, click {}.
+510	Floor {} is the same as floor {} again
+511	Floor {} ·
+512	Floor {} · same as floor {}
+513	Floor {} · drawn separately
+514	Floor {} · {} walls · {} doors · {} windows · {} columns · {} furniture items · {} rooms, {} m² · extent {} × {} m
+515	Floor {}{}
+516	Floor being drawn
+517	At most {} custom rows
+518	TOTAL ESTIMATE
+519	GENERAL CONTRACTOR
+520	Total estimate
+521	Site layout plan
+522	Overall
+523	Total duration
+524	Kitchen cabinets (base + wall)
+525	Refrigerator
+526	Wardrobe
+527	From DXF drawing
+528	From drawings to a {}D simulation and a presentation video in minutes, instead of days of linking a model to a schedule by hand.
+529	From day
+530	Builds a CPM schedule, Gantt, labour chart and the {}D site day by day; imports DXF drawings, records {}D videos as MP{}.
+531	Auto-rotate
+532	The video will be saved as MP{}. Keep this tab open while recording.
+533	The video will be saved as {}. Keep this tab open while recording.
+534	Critical tasks
+535	Square {} × {}
+536	Go to GitHub →
+537	Go to Netlify → page
+538	Why Skyline {}D
+539	Hoist
+540	Hoist, drag to move
+541	Draw or import DXF. Export DXF for AutoCAD.
+542	Draw floor plans and import DXF
+543	Draw floor plans, build {}D, plan {}D construction schedules, right in your browser
+544	Draw this floor separately
+545	Draw walls, doors, windows, columns and room names on the web, with snapping and dimensions. Export DXF files that open in AutoCAD.
+546	Draw walls: click each point, double-click or Esc to stop (W)
+547	Back to overview
+548	Back to the software's original prices
+549	Bathroom
+550	Fit to view
+551	Motorbike
+552	View the project's Estimate →
+553	View the project's {}D Schedule →
+554	See the latest build, build errors if any, change the domain.
+555	See the products
+556	Watch your building rise before the first concrete pour
+557	View floor by floor
+558	Orbit around the building
+559	Done
+560	Structure done
+561	Delete
+562	Delete row
+563	Remove all furniture on this floor
+564	Clear all, start again
+565	Delete this object
+566	Delete the selected object (Delete)
+567	Export & transfer
+568	Export DXF for AutoCAD
+569	Export Excel
+570	Export file
+571	Export floor plan file
+572	Export {}D model (GLB)
+573	Envelope walls and glazing floor {}
+574	Envelope walls and glazing floor {} · {} days left · {} days float
+575	Envelope walls and glazing floor {} · {} days left · critical
+576	External and internal walls floor {}
+577	Brick walls {} mm thick
+578	Brick walls {} mm thick (from drawing)
+579	Masonry, plaster and doors from the project's floor plan
+580	set
+581	outer perimeter {} m × height {} m
+582	perimeter {} m × ({} + climbing screen {}) m
+583	perimeter {} m × depth {} m × {} m
+584	prop-month
+585	total of {} floors
+586	column
+587	rows, paste into Excel
+588	beam
+589	same as floor below
+590	basement
+591	block
+592	matching
+593	grid layer
+594	m², set…
+595	floor plan
+596	slab
+597	raft
+598	from drawing {}
+599	from the imported drawing
+600	by room area, wall centrelines
+601	by bounding box (no closed rooms yet)
+602	million
+603	before restoring
+604	empty
+605	or more
+606	diaphragm wall
+607	walls {} m (layer A-WALL), {} doors, {} windows. Click {} to see the estimate.
+608	walls {} m (layer {}), {} doors, {} windows. Click {} to see the estimate.
+609	t
+610	basement
+611	floor {}: {}
+612	floor {}: {}, floor {}: {}, floor {}: {} (placed in Floor plan & {}D)
+613	custom
+614	billion
+615	wall
+616	column positions
+617	{} props/floor × {} floors × {} months
+618	{} windows, total of {} floors
+619	{} windows, {}
+620	{} windows/floor × {} m² × {} floors
+621	{} doors, total of {} floors
+622	{} doors, {}
+623	{} doors/floor × {} m² × {} floors
+624	{} seconds
+625	{} m² of wall (openings deducted, total of {} floors) × {} m
+626	{} m² of wall (openings deducted, {}) × {} m
+627	{} m² × {} faces, total of {} floors
+628	{} m² × {} faces, {}
+629	{} m², total of {} floors, by room area, wall centrelines
+630	{} m²/floor × {} faces × {} floors
+631	{} days
+632	{} workers
+633	{} must be after {}
+634	{} million VND
+635	{} walls · {} doors · {} windows · {} columns · {} furniture items · {} rooms, {} m² · extent {} × {} m
+636	{} t
+637	{} floors
+638	{} floors above ground, {} m² of floor area
+639	{} floors by rooms (centrelines), {} floors by bounding box
+640	{} floors · {} × {} m
+641	{} floors · {} × {} m · {} days
+642	{} floors × perimeter {} m × height {} m (no walls from a drawing yet)
+643	{} floors × frontage {} m × height {} m × {}% glazed (assumption; draw the floor plan to calculate real walls and doors)
+644	{} floors × {} columns × {}² × {} m
+645	{} floors, {} days
+646	{} billion VND
+648	{} × length {} m × {} × {}
+649	{} × length {} m × {} × {} (slab thickness deducted)
+650	{} × {} m · {} m²/floor
+651	{} × {} m · {} m²/floor{}
+652	{} × {} m, {} floors, no basement. No tower crane, scaffolding all around.
+653	{} × {} m² (core deducted) × {}
+654	{} × {} × depth {} m
+655	{} caps × perimeter {} m × height {} m
+656	{} caps × {} piles × {} m
+657	{} caps × {}×{}×{} m
+658	{}/{} slab bays out of crane reach (red). Move the crane closer or increase its reach.
+659	{}/{}/{} {}:{} · before restoring
+660	{}/{}/{} {}:{} · {} floors, {} days
+661	{}: walls {} m × height {} m − openings {} m² = {} m²/floor × {} floors × {} m
+663	· Floor plan
+664	· {}D Schedule
+665	· has floor plan
+666	· critical
+667	· {} × {} bays · floor {} m²/floor
+668	Precast RC piles ({} piles)
+669	Precast RC piles ({} piles) · {} days left · critical
+670	Precast RC piles {}×{}
+671	Car
+672	Bay {}-{} / A-B: has slab
+673	Bay {}-{} / A-B: no slab
+674	Bay {}-{} / B-C: has slab
+675	Bay {}-{} / C-D: has slab
+676	Bay {}-{} / C-D: no slab
+677	Bay {}-{} / D-E: has slab
+678	Bay {}-{} / D-E: no slab
+679	Bay {}-{} / E-F: has slab
+680	Bay {}-{} / F-G: has slab
+681	Bay {}-{} / G-H: has slab
+682	Bay {}-{} / H-I: has slab
+683	Bay {}-{} / {}-{}: {}
+684	Available
+685	In progress
+686	Working on columns, walls
+687	Working on beams, slab
+688	In progress, critical
+689	Saving…
+690	Building envelope walls
+691	Reading
+692	Reading the drawing
+693	Following the BIM trend.
+694	Pile caps & basement raft
+695	Pile caps & basement raft · {} days left · critical
+696	Foundation excavation
+697	Machine excavation of foundation pit, haul away
+698	Foundation excavation · {} days left · critical
+699	Basement excavation
+700	Basement excavation · {} days left · critical
+701	This is a binary DXF. In AutoCAD choose Save As → DXF, click Tools → Options → choose ASCII and save again.
+702	Background drawing removed.
+703	Copied to floor {}. Editing this floor no longer affects other floors
+704	Available
+705	Updated with changes to the project in another tab
+706	Updated with changes in Floor plan (another tab)
+707	Updated with changes in another tab
+708	Pre-built {} columns and {} wall segments from the {}D Schedule grid. Add partitions and doors; changes save automatically
+709	Built from {}
+710	{}D built: {} floors, {} days
+711	{}D built: {} floors{}, {} days
+712	Joined {} lines on the wall layer into {} centreline walls ({} walls joined from {} faces
+713	Project completed.
+714	Restored version
+715	Restored version {}/{}/{} {}:{}
+716	Default assumptions restored for this type of building
+717	Version saved
+718	Version saved {}:{}
+719	Saved as the default prices for new projects
+720	Default price table reloaded
+721	Opened the project's floor plan
+722	Opened, every change saves automatically
+723	Duplicated
+724	Imported the floor plan (all floors) into this project
+725	Imported {} as a new project
+726	Imported “
+727	Copied
+728	Copied {} rows, paste into Excel
+729	Copied, paste into Excel
+730	Replaced the old plan of floor {} ({} walls), click Undo to go back.
+731	Replaced floor {} with the sample townhouse, click Undo to go back
+732	Saved automatically
+733	Saved automatically {}:{}
+734	Saved automatically {}:{} · The {}D Schedule uses a {} × {} bay grid, {} columns
+735	Back to the software's original prices (illustrative)
+736	Cleared floor {}, click Undo to go back
+737	Removed the furniture of floor {}, click Undo to go back
+738	Deleted “
+739	Video exported {} ({} MB)
+740	Background {} placed: {} × {} m, {} lines{}. Choose the Wall tool to trace over it.
+741	Placed {} items by room name on floor {}. Drag to adjust, click Undo to remove
+742	Background image {} placed: {} × {} m. If the scale is wrong, fix the width and choose the image again.
+743	Close
+744	Close floor-by-floor view
+745	Unit price
+746	Unit price (VND)
+786	Unit price cannot be negative
+789	Unit
+790	Prepared by (company)
+791	Sent to take-off:
+792	Street, front
+793	Place column (C)
+794	Place columns and room names so the {}D Schedule can build the structure and the estimate uses the right room names.
+795	Place columns at grid corners so the {}D Schedule can build the structure
+796	Place a window on a wall (S)
+797	Place a door on a wall (D)
+798	Place stair core
+799	Reset crane and hoist automatically
+800	Place furniture (N)
+801	To day
+802	Parking
+803	Peak {} workers
+804	Location
+805	Construction site location
+806	Read IFC files from Revit (real elements per floor), detect core walls from DXF, drag and drop gates, storage, site huts.
+807	Check the contractor's schedule against the model and preview days with many overlapping tasks.
+808	{}D objects
+809	{}D objects from the floor plan
+810	Change project
+811	Video length
+812	Opacity
+813	Stand inside a room
+814	Standing in:
+815	Standing in: Kitchen + dining (click for the next room)
+816	pile cap
+817	pile caps {} m³ × {} kg; columns {} m³ × {} kg; beams {} m³ × {} kg (excluding steel of precast piles)
+818	pile caps {} m³ × {} kg; columns {} m³ × {} kg; beams {} m³ × {} kg; slabs {} m³ × {} kg (excluding steel of precast piles)
+819	long straight lines
+820	Floor plan image to trace
+821	Images and PDFs cannot be recognised automatically yet. Use a DXF file, or load the image into the {} box below and trace the grid.
+822	Images uploaded through the content editor.
+823	Hide Basement {}
+824	Hide Floor {}
+825	Hide drawing lines
+826	Hide floor
+827	Project apps
+828	” as a new project
+829	← Projects
+830	→ choose
+831	↶ Undo
+832	≈ {} VND/m² of floor · {} m² of floor
+833	▲ Floor above
+834	▶ Play {}D
+835	▼ Floor below
+836	❚❚ Pause
+837	. The software reads grid lines and columns to build the plan. Grid lines should be on a layer containing TRUC / AXIS / GRID, columns on COT / COLUMN.
+838	: {} × {} bays (unit m, grid from column positions), {} columns sit exactly on grid intersections. Drawing lines are shown on the plan and on the {}D model base. Check the slab bays and click to fix if needed.
+839	: {} × {} bays (unit mm, grid from the grid layer), {} columns sit exactly on grid intersections. Drawing lines are shown on the plan and on the {}D model base. Check the slab bays and click to fix if needed.
+840	Daily labour chart with a limit line. Save many projects, reopen any time, export and import files to work with colleagues.
+842	No columns found at any grid intersection, so all bays are assumed to have slabs. Interior drawings rarely show columns clearly; use a structural or setting-out plan instead.
+843	Quantities are preliminary estimates from the model using the assumptions below. Default unit prices are illustrative and include materials, labour and plant; replace them with quotes or local rates. Click an item name to see how it was calculated.
+844	Quantities estimated from the model; unit prices entered by the preparer, to be checked against quotes and current norms. Prepared with Skyline {}D.
+845	Start {}, {} days of construction per the {}D Schedule. Each group's cost is spread over the tasks of the same group by labour-days; temporary works spread evenly; contingency and tax prorated.
+846	Start {}/{}/{}, {} days of construction per the {}D Schedule. Each group's cost is spread over the tasks of the same group by labour-days; temporary works spread evenly; contingency and tax prorated.
+847	Grids with uneven bays, U, L or any shape. Drag and drop tower cranes and hoists; the software flags slab bays out of reach immediately. Import DXF to build from structural drawings.
+848	Each tool solves one engineering job, and they connect: a drawing in one tool opens straight in the next, with no re-entry.
+849	Uneven grid bays, slab bays on/off, stair core, drag-and-drop cranes and hoists, crane coverage check, floor plan image as a tracing background.
+850	Items the model cannot take off automatically: plumbing and electrical, sanitary ware, waterproofing, gate, yard… Added to the table above under the chosen group.
+851	Productivity, labour and durations are illustrative assumptions. Days are calendar days, holidays not deducted. Plan markers: {} main gate, {} rebar workshop, {} material yard, {} tower crane TC-{}, {} hoist.
+852	Substructure, superstructure, envelope, equipment, finishes: each task has a duration, float and links. Critical tasks in red; click a task to jump the model to that day.
+853	Parametric WBS, CPM, Gantt, {}D construction method played day by day, labour chart, save/open projects in the browser and via files.
+854	Edit text, images and products on the home page like WordPress; edit source code; see history and publishing status. Every change is saved to GitHub and Netlify rebuilds the site in {}–{} minutes.
+855	Editing source code can break the website. On each publish Netlify runs the test suite first; if tests fail, the new version is not published and the site keeps the old one.
+856	Diaphragm walls, piling, excavation, reused formwork and props, scaffolding, climbing screens, cantilever platforms, curtain walls, concrete pump trucks. Five viewpoints and a floor cut to inspect every detail.
+857	Every change is saved on this computer. Click {} inside a project to keep a restore point. To move to another computer, use Export file.
+858	diaphragm wall {} m³ × {} kg; pile caps {} m³ × {} kg; raft {} m³ × {} kg; columns {} m³ × {} kg; beams {} m³ × {} kg; slabs {} m³ × {} kg; walls {} m³ × {} kg (excluding steel of precast piles)
+859	Joined {} lines on the wall layer into {} centreline walls ({} walls joined from {} faces). Added {} doors and {} windows where walls are broken. Replaced the old plan of floor {} ({} walls), click Undo to go back. Place columns and room names so the {}D Schedule can build the structure and the estimate uses the right room names.
+860	Unit prices and assumptions are saved per project. Edit prices directly in the estimate table above. Townhouses automatically use smaller columns, beams, slabs and piles and no concrete core wall.
+861	pile caps {} m³ × {} kg; columns {} m³ × {} kg; walls {} m³ × {} kg; beams {} m³ × {} kg; slabs {} m³ × {} kg (excluding steel of precast piles)
+862	The image is stretched from the first to the last grid line. Enter the bays exactly as in the drawing, then adjust until the grid lines coincide. The image shows on the plan and on the {}D/{}D model base, on this computer only, and is not saved with the project.
+@còn {} ngày	{} days left
+@găng	critical
+@dự trữ {} ngày	{} days float
+@vẽ riêng	drawn separately
+@giống tầng {}	same as floor {}
+@có mặt bằng	has floor plan
+@Nội thất	Furniture
+@bộ	set
+@Hạng mục tự nhập	Custom item
+@Phòng ngủ	Bedroom
+@Phòng khách	Living room
+@Bếp	Kitchen
+@WC	WC
+@Sảnh, để xe	Lobby, parking
+@Thang	Stairs
+@Bếp + ăn	Kitchen + dining
+@prefix:Đơn giá\s	Unit price:\s
+@prefix:Ẩn\s	Hide\s
+@prefix:Hiện\s	Show\s
+@prefix:Đứng trong:\s	Standing in:\s
+@(bấm để sang phòng khác)	(click for the next room)
+@Bóc khối lượng	Take-off
+@Mở bằng Tiến độ {}D	Open with {}D Schedule
+@Quay video {}D	Record {}D video
+@Phòng ngủ	Bedroom

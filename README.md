@@ -31,6 +31,10 @@ Ba ứng dụng dùng chung một **công trình**. Sửa ở ứng dụng này 
 
 Đường dẫn cũ `/app/` tự chuyển sang `/tien-do-4d/`.
 
+## Ngôn ngữ
+
+Giao diện có tiếng Việt (mặc định) và tiếng Anh; chọn ở góc trên mỗi trang hoặc thêm `?lang=en` vào đường dẫn. Bản dịch Hàn, Nhật, Trung, Pháp đã có sẵn ở `tools/i18n/de-sau/`, chưa bật. Cách thêm bản dịch: xem mục "Đa ngôn ngữ" trong `docs/BAN-GIAO-AI.md`.
+
 ## Chạy trên máy
 
 Cần Node 22.

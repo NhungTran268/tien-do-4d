@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { layout } from './layout.js';
+import { t as tr } from './i18n.js';
 
 let P, T, K, pours = [], view = 'all', lastDay = 0, lastCut = 99;
 let R, cam, ctl, box, shift = 0, forced = null;
@@ -95,6 +96,7 @@ export const getPours=()=>pours;
 const srgb=t=>{t.colorSpace=THREE.SRGBColorSpace;return t};
 export function bgColor(){S.background=new THREE.Color(getComputedStyle(document.body).backgroundColor)}
 function label(txt,h,circle){
+ txt=tr(txt);
  const fs=44,c=document.createElement('canvas'),x=c.getContext('2d');x.font=`700 ${fs}px Archivo,sans-serif`;
  const w=circle?fs+28:Math.ceil(x.measureText(txt).width)+36;c.width=w;c.height=fs+28;x.font=`700 ${fs}px Archivo,sans-serif`;
  x.fillStyle='#fff';x.strokeStyle='#111';x.lineWidth=4;
@@ -103,6 +105,7 @@ function label(txt,h,circle){
  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:srgb(new THREE.CanvasTexture(c))}));s.scale.set(h*w/c.height,h,1);return s;
 }
 function banner(txt,w,h){
+ txt=tr(txt);
  const c=document.createElement('canvas');c.width=1024;c.height=Math.round(1024*h/w);const x=c.getContext('2d');
  x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.strokeStyle='#c8102e';x.lineWidth=14;x.strokeRect(7,7,c.width-14,c.height-14);
  x.fillStyle='#c8102e';x.textAlign='center';x.textBaseline='middle';let fs=c.height*.42;x.font=`800 ${fs}px Archivo,sans-serif`;

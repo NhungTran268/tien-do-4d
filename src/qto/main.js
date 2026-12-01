@@ -1,3 +1,4 @@
+import '../i18n.js';
 import { structQty, archQty, estimate, DEFAULT_ASSUME, DEFAULT_PRICES, GROUPS, defaultAssume } from './quantities.js';
 import { cashflow } from './cashflow.js';
 import { normalizeParams } from '../layout.js';
