@@ -137,3 +137,4 @@ label.chk{flex-direction:row;align-items:center;gap:6px;font-size:14px;color:var
 .ai-row{display:grid;grid-template-columns:110px 1fr;gap:8px}
 .pw button{background:#fff;color:inherit;border:1px solid #ccc}
 .pw button[aria-pressed=true]{background:#eee}
+#pdfOpts[hidden],#underWRow[hidden]{display:none}

@@ -947,3 +947,14 @@
 @Chưa có hàm AI trên máy chủ. Tính năng chỉ chạy trên bản đã đưa lên Netlify.	The AI function is not on this server. This feature only works on the version deployed to Netlify.
 @Máy chủ trả dữ liệu lạ	The server returned unexpected data
 @AI vẽ lại đúng góc nhìn 3D đang xem thành ảnh phối cảnh như ảnh render. Nên bấm Đứng trong phòng trước để có góc nhìn trong phòng. Mỗi ảnh tốn khoảng 1.000–2.500 đồng, mất 10–40 giây.	The AI redraws the current 3D view as a photo-like render. Click Stand in room first for an eye-level view. Each image costs about VND 1,000–2,500 and takes 10–40 seconds.
+@Bản vẽ nền để đồ (DXF, PDF hoặc ảnh)	Background drawing to trace (DXF, PDF or image)
+@Tỉ lệ bản vẽ PDF	PDF drawing scale
+@Trang	Page
+@Chuyển nét tường (DXF, PDF) thành tường chỉnh sửa	Convert wall lines (DXF, PDF) into editable walls
+@DXF tự đúng tỉ lệ. PDF chọn tỉ lệ in trên bản vẽ (1:100…). Ảnh thì nhập bề rộng thực tế. Nền hiện ở cả 2D và 3D.	DXF is scaled automatically. For PDF, choose the scale printed on the drawing (1:100…). For images, enter the real width. The background shows in both 2D and 3D.
+@Chỉ nhận file DXF, PDF hoặc ảnh PNG, JPG, WebP. File DWG hãy lưu sang DXF hoặc in ra PDF trong AutoCAD.	Only DXF, PDF or PNG, JPG, WebP images are accepted. Save DWG files as DXF or print them to PDF in AutoCAD.
+@PDF có mật khẩu, hãy bỏ mật khẩu rồi chọn lại.	The PDF is password-protected. Remove the password and choose it again.
+@File PDF lớn hơn {} MB. Hãy in riêng trang mặt bằng ra PDF.	The PDF is larger than {} MB. Print only the floor plan page to PDF.
+@Không nhận ra nét tường trong PDF (tường cần vẽ nét đậm hơn hoặc tô đặc). Hãy dùng công cụ Tường đồ theo nền.	No wall lines found in the PDF (walls must be drawn with thicker pens or solid fill). Use the Wall tool to trace over the background.
+@Không ghép được tường từ PDF. Hãy dùng công cụ Tường đồ theo nền.	Could not build walls from the PDF. Use the Wall tool to trace over the background.
+@Không đọc được trang PDF	Could not read the PDF page

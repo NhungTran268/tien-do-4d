@@ -311,6 +311,37 @@ $('toQto').addEventListener('click', () => { saveNow(); location.href = '/du-toa
 let under = null;
 function applyUnder(u) { under = u; ed.setUnderlay(u); V.setUnderlay(u); V.build(full, { keepView: false }); if (!ed.getPlan().walls.length) ed.fit(); }
 let convertDxfWalls = false;
+// PDF: giữ tài liệu đang mở để đổi tỉ lệ, đổi trang, chuyển thành tường mà không phải chọn lại file
+let pdf = null; // { doc, name, res }
+const fmt1 = (v) => (Math.round(v * 10) / 10).toLocaleString('vi-VN');
+async function showPdf() {
+  const msg = $('underMsg');
+  const { readPdfPage, renderPage } = await import('../pdfPlan.js');
+  const n = +$('pdfPage').value || 1, ratio = +$('pdfScale').value || 100;
+  msg.textContent = `Đang đọc trang ${n} của ${pdf.name}…`;
+  const r = await readPdfPage(pdf.doc, n, ratio);
+  pdf.res = r;
+  if (under && under.image && under.image.url.startsWith('blob:')) URL.revokeObjectURL(under.image.url);
+  if (r.count >= 20) {
+    applyUnder({ lines: r.lines, w: r.W, d: r.D });
+    msg.textContent = `Đã đặt nền PDF ${pdf.name}, trang ${n}/${r.pages}, tỉ lệ 1:${ratio}: tờ giấy ${fmt1(r.W)} × ${fmt1(r.D)} m ngoài thực tế, ${r.count.toLocaleString('vi-VN')} nét. Kiểm tra một kích thước quen (bề rộng nhà, cửa đi ≈ 0,9 m); sai thì đổi tỉ lệ. Bấm “Chuyển nét tường (DXF, PDF) thành tường chỉnh sửa” để tự dựng tường.`;
+  } else {
+    // PDF scan: chỉ có ảnh, đặt ảnh trang làm nền đúng tỉ lệ để đồ lại
+    const url = await renderPage(r.page);
+    applyUnder({ image: { url, w: r.W, h: r.D, op: 0.6 }, w: r.W, d: r.D });
+    msg.textContent = `PDF ${pdf.name} là bản scan (ảnh), không có nét vector. Đã đặt ảnh trang ${n} làm nền, tỉ lệ 1:${ratio} (${fmt1(r.W)} × ${fmt1(r.D)} m). Dùng công cụ Tường để đồ theo.`;
+  }
+}
+async function pdfToWalls() {
+  const msg = $('underMsg');
+  const { pdfWalls } = await import('../pdfPlan.js');
+  const r = pdfWalls(pdf.res);
+  const had = ed.getPlan().walls.length;
+  ed.commitPlan((p) => { p.walls = r.walls; p.openings = r.openings; p.cols = []; p.labels = []; });
+  V.build(full, { keepView: false }); ed.fit();
+  msg.textContent = `Đã ghép nét tường PDF (nét dày ${String(r.thrMm).replace('.', ',')} mm trở lên${r.fills ? ' và mảng tô' : ''}) thành ${r.count} tường theo tim (${r.paired} tường ghép từ 2 mặt` + (r.single ? `, ${r.single} nét lẻ giữ dày 100 mm, nên kiểm tra lại` : '') + `). Tự đặt ${r.doors} cửa đi ở chỗ tường bị ngắt.` + (had ? ` Đã thay mặt bằng cũ của tầng ${lv} (${had} tường), bấm Hoàn tác để quay lại.` : '') + ' Nét đậm của khung tên, ký hiệu có thể thành tường thừa: chọn và xoá. Đặt cột và tên phòng để Tiến độ 4D dựng kết cấu.';
+  toast(msg.textContent);
+}
 async function loadUnder() {
   const f = $('underFile').files[0];
   if (!f) return;
@@ -318,6 +349,19 @@ async function loadUnder() {
   msg.textContent = 'Đang đọc ' + f.name + '…';
   await new Promise((r) => setTimeout(r, 30));
   try {
+    if (/\.pdf$/i.test(f.name) || f.type === 'application/pdf') {
+      if (f.size > 60e6) throw new Error('File PDF lớn hơn 60 MB. Hãy in riêng trang mặt bằng ra PDF.');
+      const { openPdf } = await import('../pdfPlan.js');
+      const doc = await openPdf(new Uint8Array(await f.arrayBuffer()));
+      if (pdf && pdf.doc) pdf.doc.close();
+      pdf = { doc, name: f.name, res: null };
+      $('pdfPage').innerHTML = Array.from({ length: doc.numPages }, (_, i) => `<option value="${i + 1}">${i + 1}</option>`).join('');
+      $('pdfOpts').hidden = false; $('underWRow').hidden = true;
+      await showPdf();
+      if (convertDxfWalls) { convertDxfWalls = false; await pdfToWalls(); }
+      return;
+    }
+    if (pdf) { pdf.doc.close(); pdf = null; $('pdfOpts').hidden = true; $('underWRow').hidden = false; }
     if (/\.dxf$/i.test(f.name)) {
       if (convertDxfWalls) {
         const r = dxfToEditableWalls(await f.text());
@@ -341,14 +385,20 @@ async function loadUnder() {
       if (under && under.image) URL.revokeObjectURL(under.image.url);
       applyUnder({ image: { url, w, h, op: 0.6 }, w, d: h });
       msg.textContent = `Đã đặt ảnh nền ${f.name}: ${w} × ${Math.round(h * 10) / 10} m. Sai tỉ lệ thì sửa bề rộng rồi chọn lại ảnh.`;
-    } else throw new Error('Chỉ nhận file DXF hoặc ảnh PNG, JPG, WebP. File DWG hãy lưu sang DXF trong AutoCAD.');
-  } catch (err) { convertDxfWalls = false; msg.textContent = err.message || 'Không đọc được file'; }
+    } else throw new Error('Chỉ nhận file DXF, PDF hoặc ảnh PNG, JPG, WebP. File DWG hãy lưu sang DXF hoặc in ra PDF trong AutoCAD.');
+  } catch (err) { convertDxfWalls = false; msg.textContent = /password/i.test(err && err.name + err.message) ? 'PDF có mật khẩu, hãy bỏ mật khẩu rồi chọn lại.' : err.message || 'Không đọc được file'; }
 }
+const pdfRetry = async () => { if (!pdf) return; try { await showPdf(); } catch (err) { $('underMsg').textContent = err.message || 'Không đọc được trang PDF'; } };
+$('pdfScale').addEventListener('change', pdfRetry);
+$('pdfPage').addEventListener('change', pdfRetry);
 $('underFile').addEventListener('change', loadUnder);
 $('underFile').addEventListener('cancel', () => { convertDxfWalls = false; });
-$('dxfWalls').addEventListener('click', () => { convertDxfWalls = true; $('underFile').click(); });
+$('dxfWalls').addEventListener('click', async () => {
+  if (pdf && pdf.res) { try { await pdfToWalls(); } catch (err) { $('underMsg').textContent = err.message; toast(err.message); } return; }
+  convertDxfWalls = true; $('underFile').click();
+});
 $('underW').addEventListener('change', () => { if (under && under.image && $('underFile').files[0]) loadUnder(); });
-$('underClear').addEventListener('click', () => { if (under && under.image) URL.revokeObjectURL(under.image.url); $('underFile').value = ''; applyUnder(null); $('underMsg').textContent = 'Đã bỏ bản vẽ nền.'; });
+$('underClear').addEventListener('click', () => { if (under && under.image && under.image.url.startsWith('blob:')) URL.revokeObjectURL(under.image.url); if (pdf) { pdf.doc.close(); pdf = null; $('pdfOpts').hidden = true; $('underWRow').hidden = false; } $('underFile').value = ''; applyUnder(null); $('underMsg').textContent = 'Đã bỏ bản vẽ nền.'; });
 
 /* ---------- chế độ xem, phím tắt ---------- */
 function setMode(m) {
