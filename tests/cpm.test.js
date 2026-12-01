@@ -296,3 +296,23 @@ test('Tầng vẽ riêng: tầng không vẽ thì giống tầng dưới; dự t
   assert.ok(after < base, 'bớt tường ở tầng 2, 3 thì trát giảm');
   assert.equal(M.levelSource(M.clearLevel(back, 2), 3), 1);
 });
+
+test('Dự toán nhà phố: cấu kiện nhỏ, không vách lõi, không kính bao quanh; dòng tiền cộng đủ tổng', async () => {
+  const Q = await import('../src/qto/quantities.js');
+  const { cashflow } = await import('../src/qto/cashflow.js');
+  const { normalizeParams: np } = await import('../src/layout.js');
+  const PR = await import('../src/project.js');
+  const P = np({ ...PR.DEFAULT_PARAMS, sx: [5], sy: [6, 5, 3.5, 3.5], mask: null, floors: 3, base: 0, fh: 3.5, arch: null, core: null, equip: null });
+  const A = Q.defaultAssume(P);
+  assert.equal(A.col, 0.22);
+  const s = Q.structQty(P, A, { hasWalls: true });
+  assert.ok(!s.items.some((x) => x.code === 'be_vach'), 'nhà phố không có vách lõi BTCT');
+  assert.ok(!s.items.some((x) => x.code === 'kinh'), 'đã có tường thì không tính kính bao quanh');
+  const extra = { group: 'Bao che & hoàn thiện', code: 'tu_nhap_0', name: 'Điện nước', unit: 'm²', qty: 270, price: 350000 };
+  const e = Q.estimate(s.items.concat([extra]), Q.DEFAULT_PRICES, {});
+  assert.ok(e.groups.find((g) => g.name === 'Bao che & hoàn thiện').rows.some((x) => x.amount === 270 * 350000), 'dòng tự nhập dùng đơn giá riêng');
+  const c = cashflow(P, e);
+  assert.ok(Math.abs(c.months.at(-1).cum - e.total) < 1, 'luỹ kế dòng tiền bằng tổng dự toán');
+  const big = np({ ...PR.DEFAULT_PARAMS });
+  assert.equal(Q.defaultAssume(big).col, 0.55);
+});

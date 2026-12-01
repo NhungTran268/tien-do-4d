@@ -33,5 +33,44 @@
 .assume summary{cursor:pointer;font-weight:800;font-size:17px;padding:10px 0}
 .agrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px 14px;margin:8px 0 14px}
 @media(max-width:900px){.sum{grid-template-columns:repeat(2,minmax(0,1fr))}.sum .big{grid-column:1/-1}}
-@media print{.bar,.src .btns,.assume,.apps{display:none}.qt input{border:0}}
+
 .sum .mix b{display:inline;font-size:14px;font-stretch:100%}
+
+.blk{padding:12px max(2vw,12px) 8px}
+.blk h2{font-size:20px;margin:8px 0 4px}
+.tablewrap0{overflow-x:auto}
+.qt.ex{min-width:860px;margin:8px 0}
+.qt.ex input,.qt.ex select{width:100%;min-width:70px;text-align:left}
+.qt.ex input[type=number]{text-align:right;width:120px}
+.cf{width:100%;max-width:900px;border-collapse:collapse;font-size:15px}
+.cf th{text-align:left;border-bottom:2px solid var(--ink);padding:6px 8px}
+.cf td{padding:5px 8px;border-bottom:1px solid var(--line)}
+.cf .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cf td.bar{width:38%}
+.cf td.bar i{display:block;height:12px;background:var(--red);border-radius:2px;min-width:2px}
+.agrid.info .wide{grid-column:1/-1}
+.agrid.info textarea{width:100%;font:inherit;padding:8px;border:1px solid var(--line);border-radius:4px}
+.print-doc{display:none}
+@media print{
+  @page{size:A4;margin:14mm 12mm}
+  body>*:not(.print-doc){display:none!important}
+  .print-doc{display:block;font-size:11pt;color:#000}
+  .print-doc h1{font-size:18pt;text-align:center;margin:0 0 2mm}
+  .print-doc h2{font-size:13pt;margin:8mm 0 2mm;page-break-after:avoid}
+  .print-doc .pc{text-align:center;font-size:13pt;font-weight:700;margin:0 0 5mm}
+  .print-doc table{width:100%;border-collapse:collapse;page-break-inside:auto}
+  .print-doc tr{page-break-inside:avoid}
+  .print-doc .pi th{text-align:left;width:32mm;padding:1mm 0;font-weight:600;vertical-align:top}
+  .print-doc .pi td{padding:1mm 0}
+  .print-doc .pt{margin-top:5mm}
+  .print-doc .pt th,.print-doc .pt td{border:0.3mm solid #999;padding:1.2mm 2mm;vertical-align:top}
+  .print-doc .pt th{background:#eee}
+  .print-doc .n{text-align:right;white-space:nowrap}
+  .print-doc .gr td{background:#f2f2f2;font-weight:700}
+  .print-doc .sumr td{font-weight:700}
+  .print-doc .tot td{font-size:12pt}
+  .print-doc .pn{font-size:8.5pt;color:#444}
+  .print-doc .sign{display:flex;justify-content:space-around;margin-top:12mm;text-align:center;page-break-inside:avoid}
+  .print-doc .sign b{display:block}
+  .print-doc .sign span{display:block;margin-top:22mm}
+}

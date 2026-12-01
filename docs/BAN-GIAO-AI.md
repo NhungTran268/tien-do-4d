@@ -6,7 +6,7 @@ Phần 1 là quy tắc làm việc, phần 2 mô tả kho công trình, phần 3
 - Kho mã: https://github.com/NhungTran268/tien-do-4d (nhánh `main`)
 - Web: https://skyline4d.netlify.app
 - Bảng theo dõi tiến trình (Google Sheets của chủ dự án): https://docs.google.com/spreadsheets/d/1dcevKF4aKkGHSragRnzY6aXSQwiy8-cF9R1-pv_Z46s/edit
-- Cập nhật lần cuối: v0.12 (nhánh `giai-doan-2-mat-bang`, PR #1, chưa đưa lên web chính), 01/12/2026
+- Cập nhật lần cuối: v0.13 (nhánh `giai-doan-3-du-toan`, PR #2, gồm cả PR #1; chưa đưa lên web chính), 01/12/2026
 
 ## Phải đọc trước khi làm
 
@@ -39,7 +39,7 @@ Phần 1 là quy tắc làm việc, phần 2 mô tả kho công trình, phần 3
 ### Sửa mã
 
 - Không dùng `Math.max(...mảng)`, `Math.min(...mảng)` hay `push(...mảng)` với mảng có thể lớn (bản vẽ DXF có hàng trăm nghìn nét): lỗi "Maximum call stack". Dùng `arrMax`/`arrMin` trong `src/util.js` hoặc vòng lặp.
-- Mọi thông báo cho người dùng viết tiếng Việt dễ hiểu, không hiện lỗi kỹ thuật thô.
+- Mọi thông báo cho người dùng viết tiếng Việt dễ hiểu, không hiện lỗi kỹ thuật thô. Ô chọn file dùng `vnFileInputs()` trong `src/util.js` để không hiện chữ tiếng Anh của trình duyệt.
 - Dữ liệu công trình chỉ đọc và ghi qua các hàm của `src/project.js` (xem phần 2). Không tạo khoá `localStorage` mới cho từng ứng dụng.
 - Trước khi push:
   - `npm test` qua hết (Netlify chạy lệnh này, hỏng thì không đăng).
@@ -84,6 +84,7 @@ Mã ở `src/project.js`. Tên khoá được export là `STORE_KEY`.
 | `savedAt` | chuỗi ISO | Lần ghi cuối. Mọi `updateProject` đều đặt lại trường này | `updateProject` |
 | `versions` | mảng | Các bản lưu, tối đa 20, cũ trước mới sau | `addVersion` |
 | `thumb` | chuỗi | Ảnh thu nhỏ JPEG 400 × 250 dạng data URL, hoặc `''` | Tiến độ 4D; Mặt bằng nếu chưa có |
+| `qto` | object hoặc thiếu | Cài đặt Dự toán của công trình: `prices` (đơn giá theo mã), `assume` (giả thiết tiết diện, thép), `contingency`, `vat` (%), `extra` (hạng mục tự nhập `{ group, name, unit, qty, price }`), `info` (`owner`, `location`, `maker`, `author`, `date`, `note`) | Dự toán |
 | `stats` | object hoặc `null` | Số liệu hiện trên thẻ công trình: `end` (số ngày), `finish`, `floors`, `base`, `W`, `D` (m), `area` (m²/tầng) | Tiến độ 4D, Mặt bằng |
 
 **`params`** (luôn đi qua `normalizeParams` trong `src/layout.js` trước khi dùng)
@@ -155,7 +156,7 @@ Toạ độ trong `plan` tính bằng mét, **gốc ở góc trên bên trái**,
   - Chuyển mặt bằng thành lưới bằng `dxfToPlan(planToDxf(plan))`, rồi ghi `sx`, `sy`, `mask`, `arch`, `floors`, `fh = wallH + 0,2`.
   - Lưới đổi thì đặt lại `core`, `equip` về `null`.
   - Chưa đủ cột hay tường thì chỉ ghi `floors` và `fh`.
-- **Dự toán** (`src/qto/main.js`): chỉ đọc, ngoài `skyline.current`.
+- **Dự toán** (`src/qto/main.js`): đọc `params`, `plan`; chỉ ghi trường `qto` (và `skyline.current`). Tiến độ 4D và Mặt bằng bỏ qua lần lưu chỉ đổi `qto`, không dựng lại.
   - Kết cấu tính từ `params` (`structQty`).
   - Xây, trát, cửa: nếu có `plan` thì tính từ `plan` (`archQty`) và bỏ `params.arch` để không tính hai lần; nếu không có `plan` thì lấy `params.arch`.
 - **Tự cập nhật:** `watchProject` trong `src/projectBar.js` nghe sự kiện `storage` của khoá `skyline.projects.v2`. Sự kiện này chỉ báo cho các tab khác. Khi `savedAt` của công trình đang mở khác với lần mình ghi gần nhất, ứng dụng tải lại. Riêng Tiến độ 4D và Mặt bằng bỏ qua nếu tab đó đang có thay đổi chưa lưu.
@@ -172,7 +173,7 @@ Toạ độ trong `plan` tính bằng mét, **gốc ở góc trên bên trái**,
 
 | Khoá | Trạng thái | Ghi chú |
 |---|---|---|
-| `skyline.qto.settings` | Đang dùng | Đơn giá, giả định, dự phòng, VAT của Dự toán. Áp dụng cho mọi công trình trên trình duyệt đó, chưa theo từng công trình |
+| `skyline.qto.settings` | Đang dùng | Đơn giá, dự phòng, VAT **mặc định** cho công trình chưa có `qto` (nút "Lưu đơn giá này làm mặc định"). Giả thiết tiết diện không lấy từ đây mà theo loại công trình (`defaultAssume`) |
 | `td4d.projects`, `td4d.last` | Cũ, chỉ đọc | Kho trước v0.9 (khoá theo tên). `store()` chuyển sang v2 một lần, không xoá |
 | `skyline.matbang` | Cũ, chỉ đọc | Mặt bằng lưu riêng trước v0.11. Chuyển thành công trình một lần |
 | `skyline.matbang.migrated` | Đang dùng | Cờ `'1'` đánh dấu đã chuyển `skyline.matbang` |
@@ -188,14 +189,15 @@ Nguồn chính là `docs/YEU-CAU.md`; phần này chỉ tóm tắt.
 
 1. ✅ Gộp một công trình dùng chung (v0.11). Xuất file và Khôi phục bản lưu giữ cả mặt bằng (v0.11.1).
 2. ✅ Dựng mặt bằng (v0.12, nhánh `giai-doan-2-mat-bang`, PR #1): DXF thành tường theo tim (ghép 2 nét mặt tường), gõ chiều dài mm, tự nhận phòng và diện tích, vẽ riêng từng tầng. Chờ chủ dự án xác nhận mới gộp vào `main`. Ghi chú chi tiết ở `docs/YEU-CAU.md`, mục "Ghi chú mục 2".
-3. Dự toán: dòng tự nhập, bảng đơn giá riêng, thông tin công trình, in PDF, dòng tiền theo tiến độ. Cần xem lại đơn giá: nhà phố 5 × 18 m, 3 tầng ra phần bao che & hoàn thiện khoảng 2,9 tỷ, có vẻ cao.
+3. ✅ Dự toán (v0.13, nhánh `giai-doan-3-du-toan`, PR #2): dòng tự nhập, đơn giá riêng từng công trình, thông tin công trình, In / Lưu PDF, dòng tiền theo tiến độ; sửa dự toán nhà phố quá cao. Ghi chú ở `docs/YEU-CAU.md`, mục "Ghi chú mục 3".
 4. Đổi thẻ "Đối tượng 3D" thành "Nội thất 3D", hoặc gộp tạm cho đúng thực tế.
 5. ✅ Quản trị (Admin).
 6. 💡 Floor Explorer (#27): xem chi tiết từng tầng trong Tiến độ 4D. Đặc tả ở tab "Chi tiết Floor Explorer" của bảng Google Sheets. Chưa có code, chờ chốt phạm vi giai đoạn 1.
 
 **Đang chờ chủ dự án**
 
-- Xác nhận gộp PR #1 (v0.12) vào `main`.
+- Xác nhận gộp PR #1 (v0.12) và PR #2 (v0.13) vào `main`.
+- Chọn ngôn ngữ cho giao diện nhiều thứ tiếng (#29). Khi làm: gom mọi chữ giao diện vào tệp từ điển theo ngôn ngữ, tiếng Việt là mặc định.
 
 - File DXF thật "Concept Nội thất Tầng 1 nhà ông Phong.dxf" (đang đọc ra sai lưới) và 2–3 file thật khác để làm bộ kiểm thử.
 - Chọn khách hàng chính: nhà phố hay cao tầng.

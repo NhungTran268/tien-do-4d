@@ -3,7 +3,7 @@ import * as V from './view3d.js';
 import { planToDxf } from './dxfOut.js';
 import { emptyPlan, samplePlan, sanitize, FORMAT, levelPlan, levelOf, levelSource, setLevel, clearLevel, findRooms } from './model.js';
 import { dxfToPlan, dxfToLines, dxfToEditableWalls } from '../dxf.js';
-import { esc, installErrorReporter } from '../util.js';
+import { esc, installErrorReporter, vnFileInputs } from '../util.js';
 import * as PR from '../project.js';
 import { normalizeParams, layout } from '../layout.js';
 import { mountBar, chooseProject, watchProject } from '../projectBar.js';
@@ -21,6 +21,7 @@ function toast(msg) {
   toast.h = setTimeout(() => (t.style.opacity = 0), 2600);
 }
 installErrorReporter(toast);
+vnFileInputs();
 const oldPlans = () => { try { return Object.values(JSON.parse(localStorage.getItem(OLD_KEY) || '{}')); } catch { return []; } };
 function download(blob, name) {
   const a = document.createElement('a');
@@ -241,6 +242,7 @@ function newProject() {
 function pick() { chooseProject({ title: 'Chọn công trình để vẽ mặt bằng', closable: false, onPick: openId, onNew: newProject }); }
 watchProject(() => curId, () => stamp, (p) => {
   if (dirty || !p.plan) { stamp = p.savedAt; return; }
+  if (full && p.name === full.name && JSON.stringify(p.plan) === JSON.stringify(full)) { stamp = p.savedAt; return; }
   stamp = p.savedAt;
   try { loadPlan(sanitize({ ...p.plan, name: p.name }), 'Đã cập nhật theo thay đổi ở tab khác', true); setName(p.name); } catch {}
 });

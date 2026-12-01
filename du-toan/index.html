@@ -26,7 +26,7 @@
 <section class="src">
  <label>Công trình<select id="srcP"></select></label>
  <p class="muted" id="srcNote" style="flex:2 1 320px;margin:0"></p>
- <div class="btns"><button id="xlsx" class="pri">Xuất Excel</button><button id="copy">Sao chép bảng</button></div>
+ <div class="btns"><button id="print" class="pri">In / Lưu PDF</button><button id="xlsx">Xuất Excel</button><button id="copy">Sao chép bảng</button></div>
 </section>
 
 <section class="sum" aria-live="polite">
@@ -47,11 +47,31 @@
  <p class="muted pnote">Khối lượng là ước tính sơ bộ từ mô hình theo các giả thiết bên dưới. Đơn giá mặc định là số giả định để minh hoạ, đã gồm vật liệu, nhân công, máy; hãy sửa theo báo giá hoặc đơn giá địa phương. Bấm vào tên hạng mục để xem cách tính.</p>
 </section>
 
-<details class="assume" id="assumeBox">
- <summary>Giả thiết tiết diện & hàm lượng thép</summary>
- <div class="agrid" id="assume"></div>
- <div class="btns"><button id="resetA">Khôi phục giả thiết mặc định</button><button id="resetP">Khôi phục đơn giá mặc định</button></div>
+<section class="blk">
+ <h2>Hạng mục tự nhập</h2>
+ <p class="muted">Những việc mô hình không tự bóc được: điện nước, thiết bị vệ sinh, chống thấm, cổng, sân… Tự cộng vào bảng trên theo nhóm đã chọn.</p>
+ <div class="tablewrap0"><table class="qt ex"><thead><tr><th>Nhóm</th><th>Hạng mục</th><th>Đơn vị</th><th class="n">Khối lượng</th><th class="n">Đơn giá (đ)</th><th class="n">Thành tiền (đ)</th><th></th></tr></thead><tbody id="extra"></tbody></table></div>
+ <button id="addRow">+ Thêm dòng</button>
+</section>
+
+<section class="blk">
+ <h2>Dòng tiền theo tiến độ</h2>
+ <p class="muted" id="cashNote"></p>
+ <div id="cash"></div>
+</section>
+
+<details class="assume blk" id="infoBox" open>
+ <summary>Thông tin công trình (hiện trên bản in và Excel)</summary>
+ <div class="agrid info" id="info"></div>
 </details>
+
+<details class="assume" id="assumeBox">
+ <summary>Bảng đơn giá & giả thiết tiết diện, hàm lượng thép</summary>
+ <p class="muted">Đơn giá và giả thiết lưu riêng cho từng công trình. Sửa đơn giá ngay trong bảng dự toán ở trên. Nhà phố tự dùng cột, dầm, sàn, cọc nhỏ hơn và không có vách lõi bê tông.</p>
+ <div class="agrid" id="assume"></div>
+ <div class="btns"><button id="resetA">Khôi phục giả thiết mặc định</button><button id="resetP">Lấy lại đơn giá mặc định của tôi</button><button id="saveP">Lưu đơn giá này làm mặc định cho công trình mới</button><button id="origP">Về đơn giá gốc của phần mềm</button></div>
+</details>
+<div id="printDoc" class="print-doc" aria-hidden="true"></div>
 <div id="toast" role="status"></div>
 <script type="module" src="/src/qto/main.js"></script>
 </body>

@@ -1,5 +1,5 @@
 // Xuất bảng dự toán ra Excel (.xlsx) có công thức: Thành tiền = Khối lượng × Đơn giá, cộng nhóm, dự phòng, VAT.
-export async function toXlsx({ title, sources, est, contingency, vat, assume }) {
+export async function toXlsx({ title, sources, est, contingency, vat, assume, info = [], cash = null }) {
   const ExcelJS = (await import('exceljs')).default;
   const wb = new ExcelJS.Workbook();
   wb.creator = 'Skyline 4D';
@@ -12,7 +12,9 @@ export async function toXlsx({ title, sources, est, contingency, vat, assume }) 
   ws.mergeCells('A2:G2');
   ws.getCell('A2').value = sources;
   ws.mergeCells('A3:G3');
-  ws.getCell('A3').value = 'Khối lượng ước tính sơ bộ từ mô hình; đơn giá là số nhập vào, cần đối chiếu báo giá và định mức hiện hành.';
+  ws.getCell('A3').value = (info.length ? info.map(([k, v]) => k + ': ' + v).join(' · ') + '. ' : '') + 'Khối lượng ước tính sơ bộ từ mô hình; đơn giá là số nhập vào, cần đối chiếu báo giá và định mức hiện hành.';
+  ws.getCell('A3').alignment = { wrapText: true };
+  ws.getRow(3).height = info.length ? 34 : 16;
   ws.getCell('A3').font = { italic: true, color: { argb: 'FF666666' } };
   const head = ws.getRow(5);
   head.values = ['STT', 'Hạng mục', 'Đơn vị', 'Khối lượng', 'Đơn giá (đ)', 'Thành tiền (đ)', 'Cách tính'];
@@ -69,6 +71,18 @@ export async function toXlsx({ title, sources, est, contingency, vat, assume }) 
   ws.getCell(`F${t}`).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFE3E8' } };
   for (const c of [`E${pRow}`, `E${vRow}`]) ws.getCell(c).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFF6CC' } };
 
+  if (cash && cash.months.length) {
+    const wc = wb.addWorksheet('Dòng tiền');
+    wc.columns = [{ width: 12 }, { width: 20 }, { width: 20 }, { width: 10 }];
+    wc.addRow(['Tháng', 'Chi trong tháng (đ)', 'Luỹ kế (đ)', '%']).font = { bold: true };
+    cash.months.forEach((m, i) => {
+      const rr = i + 2;
+      const row = wc.addRow([m.label, Math.round(m.amount), { formula: i ? `C${rr - 1}+B${rr}` : `B${rr}` }, { formula: `C${rr}/C${cash.months.length + 1}` }]);
+      row.getCell(2).numFmt = money; row.getCell(3).numFmt = money; row.getCell(4).numFmt = '0%';
+    });
+    wc.addRow([]);
+    wc.addRow(['Chia chi phí từng nhóm theo ngày công các công việc cùng nhóm của Tiến độ 4D; biện pháp thi công rải đều; dự phòng và thuế chia theo tỉ lệ.']);
+  }
   const wa = wb.addWorksheet('Giả thiết');
   wa.columns = [{ width: 44 }, { width: 14 }];
   wa.addRow(['Giả thiết tính khối lượng', 'Giá trị']).font = { bold: true };

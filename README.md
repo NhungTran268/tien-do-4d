@@ -25,7 +25,7 @@ Ba ứng dụng dùng chung một **công trình**. Sửa ở ứng dụng này 
 | `/` | Trang chủ | Giới thiệu sản phẩm. Nội dung lấy từ `content/home.json` |
 | `/mat-bang/` | Dựng mặt bằng & 3D | Vẽ tường (gõ chiều dài mm), cửa đi, cửa sổ, cột, tên phòng; tự nhận phòng và diện tích; vẽ riêng từng tầng; chuyển DXF thành tường; xem 3D; xuất DXF, GLB, PNG |
 | `/tien-do-4d/` | Tiến độ 4D | Danh sách công trình; lưới trục, ô sàn, cẩu, vận thăng; tự sinh WBS, tính đường găng (CPM), Gantt, nhân lực; mô hình 3D thi công theo ngày; nhập DXF; quay video |
-| `/du-toan/` | Bóc khối lượng & dự toán | Khối lượng kết cấu từ Tiến độ 4D, xây/trát/cửa từ Mặt bằng; đơn giá sửa được; xuất Excel có công thức |
+| `/du-toan/` | Bóc khối lượng & dự toán | Khối lượng kết cấu từ Tiến độ 4D, xây/trát/cửa/lát nền từ Mặt bằng; hạng mục tự nhập; đơn giá riêng từng công trình; dòng tiền theo tiến độ; In / Lưu PDF; xuất Excel có công thức |
 | `/quan-tri/` | Quản trị | Lối vào các công cụ quản trị (không hiện trên tìm kiếm) |
 | `/admin` | Sửa nội dung trang chủ | Decap CMS, đăng nhập bằng GitHub |
 
@@ -73,7 +73,7 @@ Hệ quả cho người dùng: dữ liệu chỉ có trên đúng trình duyệt
 | `src/planEditor.js` | Trình sửa lưới trục trong Tiến độ 4D |
 | `src/main.js` | Ứng dụng Tiến độ 4D |
 | `src/floorplan/` | Ứng dụng Dựng mặt bằng: mô hình (`model.js`), trình vẽ, 3D, xuất DXF |
-| `src/qto/` | Ứng dụng Dự toán: khối lượng, đơn giá, xuất Excel |
+| `src/qto/` | Ứng dụng Dự toán: khối lượng, đơn giá, dòng tiền (`cashflow.js`), xuất Excel |
 | `src/util.js` | Hàm dùng chung (`esc`, `fmt`, `arrMax`, `arrMin`, báo lỗi) |
 | `src/landing.*`, `site/home.mjs` | Trang chủ, dựng từ `content/home.json` khi build |
 | `public/admin/` | Cấu hình Decap CMS |
@@ -83,6 +83,6 @@ Hệ quả cho người dùng: dữ liệu chỉ có trên đúng trình duyệt
 
 Thứ tự chi tiết và trạng thái nằm trong `docs/YEU-CAU.md`. Tóm tắt các bước tiếp theo:
 
-1. Dự toán: dòng tự nhập, bảng đơn giá riêng, in PDF, dòng tiền theo tiến độ.
-2. Nội thất 3D; Floor Explorer (xem chi tiết từng tầng trong Tiến độ 4D).
+1. Nội thất 3D; Floor Explorer (xem chi tiết từng tầng trong Tiến độ 4D).
+2. Giao diện nhiều thứ tiếng.
 3. Về sau: tài khoản và lưu công trình trên máy chủ; nhập IFC từ Revit; sửa tiến độ trên bảng, baseline, % thực tế.
