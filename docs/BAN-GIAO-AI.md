@@ -57,7 +57,7 @@ Phần 1 là quy tắc làm việc, phần 2 mô tả kho công trình, phần 3
   - Thử chuyển qua lại giữa ba ứng dụng bằng thanh công trình.
 - Commit message viết tiếng Việt, mở đầu bằng số phiên bản (`v0.13: ...`); tăng `version` trong `package.json`.
 - Việc lớn làm trên nhánh riêng và mở PR để Netlify tạo bản thử (Deploy Preview). Chỉ gộp vào `main` (đưa lên web chính) khi chủ dự án đồng ý.
-- **Lưu ý từ 01/12/2026:** Netlify đang bỏ qua (Skipped) bản dựng tự động khi `main` có commit mới. Sau mỗi lần gộp, chủ dự án vào Netlify → Deploys → **Trigger deploy → Deploy project** thì web chính mới cập nhật. AI chỉ cần nhắc bước này sau khi gộp. Muốn tự động lại: tạo Build hook trong Netlify và thêm GitHub Action gọi hook khi push lên `main`.
+- **Lưu ý Netlify (01/12/2026):** commit chỉ sửa tài liệu thường bị Netlify bỏ qua (Skipped), không sao. Bản gộp có đổi mã (v0.17, v0.18) Netlify tự dựng bình thường. Nếu bản gộp có mã mà web chính không đổi sau vài phút, nhờ chủ dự án vào Netlify → Deploys → **Trigger deploy → Deploy project**.
 - Thêm kiểm thử vào `tests/` cho phần logic mới (tính toán, đọc file, định dạng dữ liệu).
 
 ---
