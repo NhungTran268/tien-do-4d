@@ -239,9 +239,11 @@ export function createEditor(svg, { onChange, onSelect, onStatus }) {
         if (f.kind === 'wall' && Number.isFinite(props.lengthMm)) {
           resizeWallLength(f.item, props.lengthMm / 1000);
           delete props.lengthMm;
-          for (const o of plan.openings.filter((x) => x.wall === f.item.id)) {
+          const attached = plan.openings.filter((x) => x.wall === f.item.id);
+          for (const o of attached) {
             const u = clampOpening(f.item, o.u, o.w);
-            if (u != null) o.u = r2(u);
+            if (u == null) plan.openings = plan.openings.filter((x) => x.id !== o.id);
+            else o.u = r2(u);
           }
         }
         Object.assign(f.item, props);
