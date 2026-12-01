@@ -192,7 +192,8 @@ Nguồn chính là `docs/YEU-CAU.md`; phần này chỉ tóm tắt.
 3. ✅ Dự toán (v0.13, đã lên web chính): dòng tự nhập, đơn giá riêng từng công trình, thông tin công trình, In / Lưu PDF, dòng tiền theo tiến độ; sửa dự toán nhà phố quá cao. Ghi chú ở `docs/YEU-CAU.md`, mục "Ghi chú mục 3".
 4. Đổi thẻ "Đối tượng 3D" thành "Nội thất 3D", hoặc gộp tạm cho đúng thực tế.
 5. ✅ Quản trị (Admin).
-6. 💡 Floor Explorer (#27): xem chi tiết từng tầng trong Tiến độ 4D. Đặc tả ở tab "Chi tiết Floor Explorer" của bảng Google Sheets. Chưa có code, chờ chốt phạm vi giai đoạn 1.
+6. 🔄 Floor Explorer (#27): GĐ1 xong (v0.14) trong `src/scene3d.js` (`floors`, `setExplorer`, `focusFloor`; vật thể có `userData.fl` = -b cho hầm b, 0..n-1 cho tầng 1..n, `deck` cho dầm/sàn trần) và `src/main.js` (bảng `#fx`). Chỉ đổi hiển thị, không ghi dữ liệu. GĐ2–3 (tách tầng, kích thước, bảng cấu kiện, mặt cắt) theo đặc tả trong bảng Google Sheets.
+7. 🔄 Nội thất 3D mức 1 (#31): đang làm.
 
 **Đang chờ chủ dự án**
 

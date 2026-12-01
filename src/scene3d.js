@@ -159,7 +159,7 @@ export function build(_P,_T,_K){
   const x=gx[i],z=gz[j],act=L.ptOn(i,j);
   if(act||B){[[-.6,-.6],[.6,-.6],[-.6,.6],[.6,.6]].forEach(([a,b],q)=>bx(.4,14,.4,mat.pile,x+a,-depth-7,z+b,{t:K.pile,f:(k*4+q)/(n*4)}));
    bx(2.4,1,2.4,mat.fnd,x,-depth+.5,z,{t:K.fnd,f:k/n*.6});
-   for(let b=1;b<=B;b++)add(new THREE.Mesh(bG,mat.col),x,-b*P.bh,z,{t:K.bas[b],grow:1})}
+   for(let b=1;b<=B;b++)add(new THREE.Mesh(bG,mat.col),x,-b*P.bh,z,{t:K.bas[b],grow:1,fl:-b})}
   if(act)for(let f=0;f<P.floors;f++)add(new THREE.Mesh(cG,mat.col),x,f*P.fh,z,{t:K.col[f],grow:1,fl:f});
   k++;
  }
@@ -179,14 +179,14 @@ export function build(_P,_T,_K){
  pours=[];
  const tf=t(K.fnd);pours.push({s:tf.es+tf.dur*.6,e:tf.ef,y:-depth+1});
  for(let b=1;b<=B;b++){const tb=t(K.bas[b]),top=-(b-1)*P.bh;
-  for(let i=0;i<=nx;i++)bx(.3,.5,D,mat.beam,gx[i],top-.5,0,{t:K.bas[b],f:.35});
-  bx(W+.8,.25,D+.8,mat.slab,0,top-.125,0,{t:K.bas[b],f:.6});
-  props(-b*P.bh,P.bh-.85,tb.es+tb.dur*.3,tb.ef+P.cyc,-99,1);pours.push({s:tb.es+tb.dur*.6,e:tb.ef,y:top})}
+  for(let i=0;i<=nx;i++)bx(.3,.5,D,mat.beam,gx[i],top-.5,0,{t:K.bas[b],f:.35,fl:-b,deck:1});
+  bx(W+.8,.25,D+.8,mat.slab,0,top-.125,0,{t:K.bas[b],f:.6,fl:-b,deck:1});
+  props(-b*P.bh,P.bh-.85,tb.es+tb.dur*.3,tb.ef+P.cyc,-b,1);pours.push({s:tb.es+tb.dur*.6,e:tb.ef,y:top})}
  for(let f=0;f<P.floors;f++){
   const ts=t(K.slab[f]),tc=t(K.col[f]),te=t(K.env[f]),top=(f+1)*P.fh,y0=f*P.fh;
-  beamsAt(top-.5,{t:K.slab[f],f:.3,fl:f});slabAt(top-.125,mat.slab,.25,{t:K.slab[f],f:.6,fl:f},1);
+  beamsAt(top-.5,{t:K.slab[f],f:.3,fl:f,deck:1});slabAt(top-.125,mat.slab,.25,{t:K.slab[f],f:.6,fl:f,deck:1},1);
   const nxt=K.slab[f+2]!=null?t(K.slab[f+2]).es:ts.ef+P.cyc*2;
-  props(y0,P.fh-.85,ts.es,nxt,f);slabAt(top-.82,mat.ply,.06,{kind:'span',s:ts.es,e:nxt,fl:f},1);
+  props(y0,P.fh-.85,ts.es,nxt,f);slabAt(top-.82,mat.ply,.06,{kind:'span',s:ts.es,e:nxt,fl:f,deck:1},1);
   pours.push({s:ts.es+ts.dur*.6,e:ts.ef,y:top});
   const gy=y0+P.fh/2-.15,gh=P.fh-.45;
   if(archW.length){const d=new THREE.Object3D(),wh=P.fh-.25,im=new THREE.InstancedMesh(new THREE.BoxGeometry(1,wh,.1).translate(0,wh/2,0),mat.wallA,archW.length);archW.forEach(([a,b,c,e],i)=>{d.position.set((a+c)/2,0,(b+e)/2);d.rotation.set(0,-Math.atan2(e-b,c-a),0);d.scale.set(Math.hypot(c-a,e-b),1,1);d.updateMatrix();im.setMatrixAt(i,d.matrix)});add(im,0,y0,0,{t:K.env[f],fl:f,grow:1})}
@@ -264,6 +264,8 @@ export function build(_P,_T,_K){
  const drum=new THREE.Mesh(new THREE.CylinderGeometry(1.1,1.4,5,12),mat.org);drum.rotation.x=Math.PI/2-.2;drum.position.set(0,2.4,-1);mx.add(drum);spin.push(drum);
  /* mốc khu vực */
  [['1',0,SD/2-3],['2',shx+5,shz],['3',-SW/2+13,-SD/2+7],['4',equip.tc2.x+3.5,equip.tc2.z+3.5],['5',hx-2.5,hz+3]].forEach(([nn,x,z])=>add(label(nn,1.6,1),x,1.1,z));
+ fxBox=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1,1,1)),new THREE.LineBasicMaterial({color:0xe4002b,depthTest:false,transparent:true}));fxBox.renderOrder=9;fxBox.visible=false;G.add(fxBox);
+ fx.sel=Math.max(-P.base,Math.min(P.floors-1,fx.sel));fxPlace();
  setView(view);
  return pours;
 }
@@ -272,7 +274,7 @@ export function update(day,cut){
  const built=K.slab.filter(i=>day>=T[i].es).length,vis=Math.min(built,cut+1);
  for(const ob of objs){
   const u=ob.userData,k=T[u.t];
-  if(u.fl>cut){ob.visible=false;continue}
+  if(u.fl>cut||!fxShow(u)){ob.visible=false;continue}
   if(u.kind=='span'){ob.visible=day>=u.s&&day<u.e;continue}
   if(u.kind=='show'){ob.visible=day>=u.s&&(u.e==null||day<u.e);continue}
   if(u.kind=='dig'){const p=(day-k.es)/k.dur;ob.visible=p<1;ob.scale.y=Math.max(.001,Math.min(1,1-p));continue}
@@ -286,7 +288,7 @@ export function update(day,cut){
   if(u.grow)ob.scale.y=act?Math.max(.05,Math.min(1,(day-k.es)/k.dur)):1;
  }
  const pr=pours.find(p=>day>=p.s&&day<p.e),u=pump.userData;
- const on=!!pr&&(pr.y<=P.fh*(cut+1));pump.visible=u.b1.visible=u.b2.visible=u.hose.visible=on;
+ const on=!!pr&&(pr.y<=P.fh*(cut+1))&&fx.mode!=='only'&&fx.mode!=='plan';pump.visible=u.b1.visible=u.b2.visible=u.hose.visible=on;
  if(on){const base=new THREE.Vector3(u.x,3,u.z-2),tgt=new THREE.Vector3(u.tx,pr.y+2.5,u.tz),el=new THREE.Vector3(u.x,Math.max(pr.y+9,10),dims.D/2+7);
   u.b1.position.copy(base);u.b1.lookAt(el);u.b1.scale.z=base.distanceTo(el);u.b2.position.copy(el);u.b2.lookAt(tgt);u.b2.scale.z=el.distanceTo(tgt);u.hose.position.copy(tgt);u.hose.scale.y=2.3}
 }
@@ -295,4 +297,74 @@ export function setView(v){
  const {W,D,H,depth}=dims,r=Math.max(W,D,H)*1.35+25,lvl=Math.min(K.slab.filter(i=>day>=T[i].es).length,cut+1)*P.fh;
  const V={all:[[-r*.5,r*.78,r*.85],[0,H*.38,0]],front:[[0,H*.45,r*1.15],[0,H*.45,0]],top:[[0,r*1.5,.01],[0,0,0]],pit:[[W*.45+6,Math.max(10,depth*2.2),D*.55+10],[0,-depth*.7,0]],close:[[-W*.6-8,lvl+9,D*.7+12],[0,lvl,0]]}[v];
  cam.position.set(...V[0]);ctl.target.set(...V[1]);ctl.update();
+}
+
+/* ===== Xem từng tầng (Floor Explorer): chỉ đổi cách hiển thị, không đổi dữ liệu công trình ===== */
+// fl: -b là tầng hầm b, 0..n-1 là tầng 1..n. deck: dầm, sàn, cốp pha ở trần của tầng đó.
+const fx = { mode: 'off', sel: 0, hidden: new Set() };
+let fxBox = null;
+const CRANES = new Set(['crane', 'hoist', 'climb', 'gond']);
+function fxShow(u) {
+  if (fx.mode === 'off') return true;
+  if (fx.hidden.has(u.fl)) return false;
+  if (fx.mode === 'only') return u.deck ? u.fl === fx.sel - 1 : u.fl === fx.sel;
+  if (fx.mode === 'plan') {
+    if (CRANES.has(u.kind)) return false;
+    if (u.fl === -99) return true;
+    return u.fl < fx.sel || (u.fl === fx.sel && !u.deck);
+  }
+  return true;
+}
+// Danh sách tầng: [{ fl, name, y0, y1 }] từ hầm sâu nhất tới tầng trên cùng
+export function floors() {
+  if (!P) return [];
+  const out = [];
+  for (let b = P.base; b >= 1; b--) out.push({ fl: -b, name: `Hầm ${b}`, y0: -b * P.bh, y1: -(b - 1) * P.bh });
+  for (let f = 0; f < P.floors; f++) out.push({ fl: f, name: `Tầng ${f + 1}`, y0: f * P.fh, y1: (f + 1) * P.fh });
+  return out;
+}
+function fxPlace() {
+  if (!fxBox) return;
+  const z = floors().find((x) => x.fl === fx.sel);
+  fxBox.visible = fx.mode !== 'off' && !!z && !fx.hidden.has(fx.sel);
+  if (!z) return;
+  fxBox.scale.set(dims.W + 1.2, z.y1 - z.y0, dims.D + 1.2);
+  fxBox.position.set(0, (z.y0 + z.y1) / 2, 0);
+}
+// Đặt trạng thái xem tầng; { mode, sel, hidden:Set, focus }
+export function setExplorer(o = {}) {
+  if (o.mode) fx.mode = o.mode;
+  if (o.sel != null && P) fx.sel = Math.max(-P.base, Math.min(P.floors - 1, o.sel));
+  if (o.hidden) fx.hidden = new Set(o.hidden);
+  if (o.padLeft != null) fx.padLeft = o.padLeft;
+  fxPlace();
+  if (P) update(lastDay, lastCut);
+  if (o.focus) focusFloor();
+  return { mode: fx.mode, sel: fx.sel, hidden: [...fx.hidden] };
+}
+// Camera tới tầng đang chọn: giữ hướng nhìn, đặt tâm vào giữa tầng; chế độ mặt bằng thì nhìn thẳng xuống
+// padLeft: số điểm ảnh bị bảng điều khiển che bên trái, dịch công trình sang phải cho khỏi bị che
+export function focusFloor(padLeft = fx.padLeft || 0) {
+  const z = floors().find((x) => x.fl === fx.sel);
+  if (!z) return;
+  const R0 = Math.max(dims.W, dims.D);
+  const vw = R.domElement.clientWidth || 800;
+  const pad = vw > 700 ? padLeft : 0;
+  const shiftAt = (dist) => (pad / 2 / vw) * 2 * dist * Math.tan((cam.fov * Math.PI) / 360) * cam.aspect;
+  if (fx.mode === 'plan') {
+    const h = R0 * 1.7 + 10, sx = shiftAt(h);
+    cam.position.set(-sx, z.y0 + h, 0.01);
+    ctl.target.set(-sx, z.y0, 0);
+  } else {
+    const dir = cam.position.clone().sub(ctl.target);
+    if (dir.length() < 1e-3) dir.set(-0.5, 0.6, 0.8);
+    dir.normalize();
+    if (dir.y < 0.25) { dir.y = 0.25; dir.normalize(); }
+    const dist = R0 * 1.7 + 16;
+    const right = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), dir).normalize();
+    const tgt = new THREE.Vector3(0, (z.y0 + z.y1) / 2, 0).addScaledVector(right, -shiftAt(dist));
+    ctl.target.copy(tgt);
+    cam.position.copy(tgt).add(dir.multiplyScalar(dist));
+  }
+  ctl.update();
 }
