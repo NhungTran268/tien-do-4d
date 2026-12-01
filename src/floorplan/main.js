@@ -1,3 +1,4 @@
+import '../i18n.js';
 import { createEditor } from './editor.js';
 import * as V from './view3d.js';
 import { planToDxf } from './dxfOut.js';

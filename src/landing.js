@@ -1,3 +1,4 @@
+import './i18n.js';
 // Trang giới thiệu: mô hình 3D tự phát theo tiến độ của công trình mẫu.
 import { buildTasks } from './wbs.js';
 import { cpm } from './cpm.js';

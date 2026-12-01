@@ -6,7 +6,7 @@ Phần 1 là quy tắc làm việc, phần 2 mô tả kho công trình, phần 3
 - Kho mã: https://github.com/NhungTran268/tien-do-4d (nhánh `main`)
 - Web: https://skyline4d.netlify.app
 - Bảng theo dõi tiến trình (Google Sheets của chủ dự án): https://docs.google.com/spreadsheets/d/1dcevKF4aKkGHSragRnzY6aXSQwiy8-cF9R1-pv_Z46s/edit
-- Cập nhật lần cuối: v0.15, đã lên web chính (gộp PR #3 và #4 vào `main`), 01/12/2026
+- Cập nhật lần cuối: v0.16 đợt 1 đa ngôn ngữ (nhánh `da-ngon-ngu`, PR #5, chưa lên web chính). Web chính: v0.15. 01/12/2026
 
 ## Phải đọc trước khi làm
 
@@ -35,6 +35,15 @@ Phần 1 là quy tắc làm việc, phần 2 mô tả kho công trình, phần 3
   3. Làm xong: báo kết quả trong vài dòng, rồi hỏi bước tiếp theo.
 - Luôn phản biện thẳng thắn: số liệu đáng ngờ, chỗ chưa ổn, rủi ro mất dữ liệu.
 - Sau mỗi phiên làm việc, cập nhật `docs/YEU-CAU.md`, phần 3 của tệp này và nhắc chủ dự án cập nhật bảng Google Sheets (hoặc tự cập nhật nếu có quyền).
+
+### Đa ngôn ngữ (từ v0.16)
+
+- Giao diện có 6 thứ tiếng: vi (gốc, mặc định), en, ko, ja, zh-CN, fr. Mã ở `src/i18n.js`, được `import` đầu tiên ở mọi trang.
+- Mã nguồn và HTML **vẫn viết tiếng Việt**. `src/i18n.js` tự dịch mọi chữ hiện trên trang (kể cả thông báo, ô gợi ý, tiêu đề) bằng từ điển `src/i18n/<mã>.json`, khoá là câu tiếng Việt. Con số và đoạn trong “…” được thay bằng `{}` khi tra; câu có " · " được dịch từng đoạn; `@prefix` cho tiền tố như "Đơn giá ".
+- Không dịch: phần tử có `data-no-i18n` (bản in dự toán), giá trị ô nhập (chữ người dùng gõ). Ô có giá trị mặc định cần dịch thì thêm `data-i18n-value`. Chữ vẽ lên canvas 3D dùng `t()`.
+- Bản in PDF và file Excel dự toán giữ tiếng Việt (đã thống nhất với chủ dự án).
+- **Khi thêm chữ mới trên giao diện:** thêm câu tiếng Việt vào **cuối** `tools/i18n/keys.json` (không đổi thứ tự, vì các tệp dịch tham chiếu theo số thứ tự), thêm dòng `số<TAB>bản dịch` vào từng `tools/i18n/<mã>.txt`, rồi chạy `python3 tools/i18n/build.py`. Câu ngoài danh sách viết dạng `@câu tiếng Việt<TAB>bản dịch`. `tests/i18n.test.js` báo lỗi nếu một ngôn ngữ dịch dưới 90% hoặc làm mất chỗ `{}`.
+- Muốn tìm chữ chưa dịch: mở trang với `?lang=en` (hoặc mã khác) và tìm chữ tiếng Việt còn sót. `tools/i18n/crawl_prelude.py` là đoạn Playwright ghi lại mọi chữ hiện trên trang khi chạy thử.
 
 ### Sửa mã
 

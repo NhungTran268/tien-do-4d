@@ -22,6 +22,7 @@ const homeContent = () => ({
 export default defineConfig({
   plugins: [homeContent()],
   build: {
+    target: 'es2022', // cho phép await ở cấp module (tải từ điển ngôn ngữ trước khi chạy ứng dụng)
     chunkSizeWarningLimit: 1000,
     rollupOptions: {
       input: {
