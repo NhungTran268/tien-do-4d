@@ -38,6 +38,7 @@ Trạng thái: ✅ xong · 🔄 đang làm / làm một phần · ⏳ chờ ch�
 | 28 | Thiếu nút xem mật khẩu, giao diện tiếng Anh ở bản thử | ✅ | Hộp đăng ký đó là thanh cộng tác của Netlify (không phải Skyline 4D), không sửa được; đóng bằng dấu ×, không cần tài khoản. Đã thay mọi ô chọn file tiếng Anh ("Choose File") bằng nút tiếng Việt |
 | 29 | Giao diện 12 thứ tiếng | 💡 | Làm được. Đề xuất: làm xong tính năng chính rồi mới dịch; bước đầu Việt + Anh. Chờ chủ dự án chọn danh sách ngôn ngữ |
 | 30 | Mục 3 Dự toán: dòng tự nhập, bảng đơn giá riêng, thông tin công trình, in PDF, dòng tiền theo tiến độ; xem lại đơn giá cao | ✅ | v0.13, nhánh `giai-doan-3-du-toan` (PR #2). Nhà phố 5 × 18 m, 3 tầng: từ 3,87 tỷ (14,3 tr/m²) còn 1,43 tỷ (5,3 tr/m²). Đã lên web chính 01/12 |
+| 31 | Làm cả Floor Explorer giai đoạn 1 và Nội thất 3D | 💡 | Đề xuất làm lần lượt: Floor Explorer GĐ1 trước, Nội thất 3D mức 1 sau. Đã gửi phạm vi, chờ "xác nhận" |
 
 ## Ghi chú mục 1 (19:36)
 
