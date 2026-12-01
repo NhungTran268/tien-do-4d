@@ -6,7 +6,7 @@ Phần 1 là quy tắc làm việc, phần 2 mô tả kho công trình, phần 3
 - Kho mã: https://github.com/NhungTran268/tien-do-4d (nhánh `main`)
 - Web: https://skyline4d.netlify.app
 - Bảng theo dõi tiến trình (Google Sheets của chủ dự án): https://docs.google.com/spreadsheets/d/1dcevKF4aKkGHSragRnzY6aXSQwiy8-cF9R1-pv_Z46s/edit
-- Cập nhật lần cuối: v0.13 (nhánh `giai-doan-3-du-toan`, PR #2, gồm cả PR #1; chưa đưa lên web chính), 01/12/2026
+- Cập nhật lần cuối: v0.13, đã lên web chính (gộp PR #1 và #2 vào `main`), 01/12/2026
 
 ## Phải đọc trước khi làm
 
@@ -188,15 +188,15 @@ Nguồn chính là `docs/YEU-CAU.md`; phần này chỉ tóm tắt.
 **Thứ tự đã chốt**
 
 1. ✅ Gộp một công trình dùng chung (v0.11). Xuất file và Khôi phục bản lưu giữ cả mặt bằng (v0.11.1).
-2. ✅ Dựng mặt bằng (v0.12, nhánh `giai-doan-2-mat-bang`, PR #1): DXF thành tường theo tim (ghép 2 nét mặt tường), gõ chiều dài mm, tự nhận phòng và diện tích, vẽ riêng từng tầng. Chờ chủ dự án xác nhận mới gộp vào `main`. Ghi chú chi tiết ở `docs/YEU-CAU.md`, mục "Ghi chú mục 2".
-3. ✅ Dự toán (v0.13, nhánh `giai-doan-3-du-toan`, PR #2): dòng tự nhập, đơn giá riêng từng công trình, thông tin công trình, In / Lưu PDF, dòng tiền theo tiến độ; sửa dự toán nhà phố quá cao. Ghi chú ở `docs/YEU-CAU.md`, mục "Ghi chú mục 3".
+2. ✅ Dựng mặt bằng (v0.12, đã lên web chính): DXF thành tường theo tim (ghép 2 nét mặt tường), gõ chiều dài mm, tự nhận phòng và diện tích, vẽ riêng từng tầng. Đã gộp vào `main`. Ghi chú chi tiết ở `docs/YEU-CAU.md`, mục "Ghi chú mục 2".
+3. ✅ Dự toán (v0.13, đã lên web chính): dòng tự nhập, đơn giá riêng từng công trình, thông tin công trình, In / Lưu PDF, dòng tiền theo tiến độ; sửa dự toán nhà phố quá cao. Ghi chú ở `docs/YEU-CAU.md`, mục "Ghi chú mục 3".
 4. Đổi thẻ "Đối tượng 3D" thành "Nội thất 3D", hoặc gộp tạm cho đúng thực tế.
 5. ✅ Quản trị (Admin).
 6. 💡 Floor Explorer (#27): xem chi tiết từng tầng trong Tiến độ 4D. Đặc tả ở tab "Chi tiết Floor Explorer" của bảng Google Sheets. Chưa có code, chờ chốt phạm vi giai đoạn 1.
 
 **Đang chờ chủ dự án**
 
-- Xác nhận gộp PR #1 (v0.12) và PR #2 (v0.13) vào `main`.
+- Chọn việc tiếp theo: Floor Explorer giai đoạn 1 hay Nội thất 3D.
 - Chọn ngôn ngữ cho giao diện nhiều thứ tiếng (#29). Khi làm: gom mọi chữ giao diện vào tệp từ điển theo ngôn ngữ, tiếng Việt là mặc định.
 
 - File DXF thật "Concept Nội thất Tầng 1 nhà ông Phong.dxf" (đang đọc ra sai lưới) và 2–3 file thật khác để làm bộ kiểm thử.
