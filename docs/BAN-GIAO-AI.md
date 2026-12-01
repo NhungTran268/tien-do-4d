@@ -17,7 +17,8 @@ Phần 1 là quy tắc làm việc, phần 2 mô tả kho công trình, phần 3
 3. `docs/YEU-CAU.md`: mọi yêu cầu của chủ dự án, trạng thái, thứ tự đã chốt, việc đang chờ.
 4. `src/project.js`: mã của kho công trình. Đối chiếu với phần 2 bên dưới; nếu mã và tài liệu lệch nhau thì mã đúng, và phải sửa lại tài liệu.
 5. `src/projectBar.js`: cách ba ứng dụng chọn công trình và tự cập nhật giữa các tab.
-6. `package.json` và `netlify.toml`: phiên bản, lệnh kiểm thử, lệnh build mà Netlify chạy.
+6. `docs/AI-PHOI-CANH.md`: AI vẽ phối cảnh (hàm Netlify, biến môi trường, chi phí).
+7. `package.json` và `netlify.toml`: phiên bản, lệnh kiểm thử, lệnh build mà Netlify chạy.
 
 Đọc xong, tóm tắt trong 5 dòng những gì đã hiểu và việc định làm tiếp, rồi đợi chủ dự án xác nhận.
 

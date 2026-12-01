@@ -3,6 +3,7 @@ import { createEditor } from './editor.js';
 import * as V from './view3d.js';
 import { planToDxf } from './dxfOut.js';
 import { emptyPlan, samplePlan, sanitize, FORMAT, levelPlan, levelOf, levelSource, setLevel, clearLevel, findRooms, uid, pointInPoly } from './model.js';
+import { mountAI } from './aiRender.js';
 import { FURN, FURN_KEYS, suggestFor, WOODS, FABRICS, DEFAULT_WOOD, DEFAULT_FABRIC, usesWood, usesFabric, STYLES, STYLE_PHOTOS } from './furniture.js';
 import { dxfToPlan, dxfToLines, dxfToEditableWalls } from '../dxf.js';
 import { esc, installErrorReporter, vnFileInputs } from '../util.js';
@@ -375,6 +376,9 @@ $('eye').addEventListener('click', () => {
   V.eyeView(rs[eyeIdx], lv);
   $('eye').textContent = 'Đứng trong: ' + rs[eyeIdx].name + ' (bấm để sang phòng khác)';
 });
+
+// AI vẽ phối cảnh từ góc nhìn 3D đang xem
+mountAI({ snapshot: () => V.frame(), roomName: () => { const rs = ed.rooms(); return eyeIdx >= 0 && rs[eyeIdx] ? rs[eyeIdx].name : ''; }, toast });
 
 /* ---------- nội thất ---------- */
 let furnType = 'giuong_doi';

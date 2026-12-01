@@ -918,3 +918,32 @@
 @Phối cảnh phòng khách phong cách hiện đại sang trọng: sofa góc vải kem, bàn trà đá đen, ghế bành da bò	Modern luxury living room render: cream corner sofa, black marble coffee table, cognac leather armchair
 @Mặt bằng tự dựng thành nhà 3D nhiều tầng: tường, ô cửa, kính, sàn, mái. Đặt giường, tủ, bàn ghế theo tên phòng, chọn màu gỗ, vải và phong cách cho cả tầng, đứng trong phòng để xem. Xuất GLB cho Blender, SketchUp.	The floor plan becomes a multi-storey 3D building: walls, openings, glazing, slabs, roof. Furnish by room name, choose wood, fabric and a style for each floor, and stand inside a room to look around. Export GLB for Blender, SketchUp.
 @Tầng này chưa có đồ nội thất. Bấm Gợi ý theo tên phòng hoặc đặt đồ trước	This floor has no furniture yet. Click Suggest by room name or place items first
+@AI vẽ phối cảnh	AI render
+@AI vẽ phối cảnh nội thất	AI interior render
+@Phong cách	Style
+@Ảnh mẫu phong cách (tuỳ chọn)	Style reference photo (optional)
+@Ảnh mẫu của bạn	Your reference photo
+@Ghi chú thêm cho AI	Extra notes for the AI
+@Ví dụ: thêm rèm vải trắng, sàn gỗ, đèn hắt trần	E.g. add white linen curtains, wooden floor, cove lighting
+@Số phương án	Variations
+@Mã truy cập AI	AI access code
+@Nhớ mã trên máy này	Remember the code on this computer
+@Vẽ phối cảnh	Render
+@Góc nhìn 3D	3D view
+@Góc nhìn 3D gửi cho AI	3D view sent to the AI
+@Không dùng	None
+@Hiện mã	Show code
+@Ẩn mã	Hide code
+@Đóng	Close
+@AI đang vẽ…	The AI is rendering…
+@Tải ảnh	Download
+@Phối cảnh AI	AI render
+@Xong. Hôm nay đã dùng	Done. Used today:
+@ảnh.	images.
+@Hiện đại sang trọng (theo concept)	Modern luxury (from the concept)
+@Đông Dương (Indochine)	Indochine
+@Japandi	Japandi
+@Nhập mã truy cập AI (đặt trong Netlify, biến SKYLINE_AI_PASS).	Enter the AI access code (set in Netlify as SKYLINE_AI_PASS).
+@Chưa có hàm AI trên máy chủ. Tính năng chỉ chạy trên bản đã đưa lên Netlify.	The AI function is not on this server. This feature only works on the version deployed to Netlify.
+@Máy chủ trả dữ liệu lạ	The server returned unexpected data
+@AI vẽ lại đúng góc nhìn 3D đang xem thành ảnh phối cảnh như ảnh render. Nên bấm Đứng trong phòng trước để có góc nhìn trong phòng. Mỗi ảnh tốn khoảng 1.000–2.500 đồng, mất 10–40 giây.	The AI redraws the current 3D view as a photo-like render. Click Stand in room first for an eye-level view. Each image costs about VND 1,000–2,500 and takes 10–40 seconds.
