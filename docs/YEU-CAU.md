@@ -34,11 +34,12 @@ Trạng thái: ✅ xong · 🔄 đang làm / làm một phần · ⏳ chờ ch�
 | 24 | Bảng tính lưu dự án + câu lệnh để ChatGPT (AI khác) làm tiếp | ✅ | Google Sheets "Skyline 4D – Sổ dự án và bàn giao" + docs/BAN-GIAO-AI.md |
 | 25 | Bộ tài liệu bàn giao: BAN-GIAO-AI.md mô tả kho `skyline.projects.v2` và `skyline.current`; README tổng thể; danh sách tài liệu phải đọc | ✅ | v0.11.1. Kèm sửa lỗi Xuất file và Khôi phục bản lưu làm mất mặt bằng; bỏ các khoá chuyển dữ liệu cũ |
 | 26 | Mục 2 Dựng mặt bằng: DXF thành tường sửa được, gõ kích thước (mm), tự nhận phòng và diện tích, vẽ riêng từng tầng | ✅ | v0.12 (nhánh `giai-doan-2-mat-bang`, PR #1). ChatGPT làm bước đầu (01/12), Claude sửa và hoàn thành. Đã lên web chính 01/12 |
-| 27 | Floor Explorer: xem chi tiết từng tầng trong Tiến độ 4D (chọn/ẩn tầng, tách tầng, camera, kích thước, bảng cấu kiện, mặt cắt, liên kết 4D) | 🔄 | GĐ1 xong (v0.14): chọn tầng, ẩn/hiện, Tổng thể / Chỉ tầng này / Mặt bằng tầng, camera tới tầng, trạng thái thi công từng tầng. GĐ2–3 chưa làm. Trước đó: ChatGPT đã viết đặc tả 01/12 (tab "Chi tiết Floor Explorer" trong bảng Google Sheets). Chưa có code. Chờ chốt phạm vi giai đoạn 1 |
+| 27 | Floor Explorer: xem chi tiết từng tầng trong Tiến độ 4D (chọn/ẩn tầng, tách tầng, camera, kích thước, bảng cấu kiện, mặt cắt, liên kết 4D) | 🔄 | GĐ1 xong (v0.14). GĐ2 xong (v0.17, PR chờ xác nhận): Tách tầng, đường kích thước tầng, thẻ thông tin + bảng cấu kiện từng tầng (khớp số với Dự toán). GĐ3 (mặt cắt) chưa làm |
 | 28 | Thiếu nút xem mật khẩu, giao diện tiếng Anh ở bản thử | ✅ | Hộp đăng ký đó là thanh cộng tác của Netlify (không phải Skyline 4D), không sửa được; đóng bằng dấu ×, không cần tài khoản. Đã thay mọi ô chọn file tiếng Anh ("Choose File") bằng nút tiếng Việt |
 | 29 | Giao diện nhiều thứ tiếng | ✅ | Chốt cuối 16:48 01/12: chỉ Tiếng Việt + English. v0.16 lên web chính 17:20 (PR #5). Bản in và Excel giữ tiếng Việt. Bản dịch Hàn, Nhật, Trung, Pháp cất ở `tools/i18n/de-sau/`, chưa bật. Lưu ý: Netlify bỏ qua (Skipped) bản dựng tự động từ GitHub, phải bấm Deploys → Trigger deploy |
 | 30 | Mục 3 Dự toán: dòng tự nhập, bảng đơn giá riêng, thông tin công trình, in PDF, dòng tiền theo tiến độ; xem lại đơn giá cao | ✅ | v0.13, nhánh `giai-doan-3-du-toan` (PR #2). Nhà phố 5 × 18 m, 3 tầng: từ 3,87 tỷ (14,3 tr/m²) còn 1,43 tỷ (5,3 tr/m²). Đã lên web chính 01/12 |
 | 31 | Làm cả Floor Explorer giai đoạn 1 và Nội thất 3D | ✅ | Đã xác nhận 15:51. Phần A Floor Explorer GĐ1: xong (v0.14, PR #3). Phần B Nội thất 3D mức 1: xong (v0.15). Đã lên web chính 01/12 16:10 |
+| 32 | Tự chọn phần hợp lý để làm tiếp | 🔄 | 17:48 01/12: chủ dự án giao Claude tự chọn. Làm: đổi thẻ trang chủ + Floor Explorer GĐ2 (v0.17, PR chờ xác nhận) |
 
 ## Ghi chú mục 1 (19:36)
 
@@ -75,7 +76,7 @@ Trạng thái: ✅ xong · 🔄 đang làm / làm một phần · ⏳ chờ ch�
 1. ✅ Gộp thành một Công trình dùng chung cho Tiến độ 4D, Dựng mặt bằng, Dự toán (v0.11): thanh công trình chung, tự lưu, sửa ở tab này thì tab kia tự cập nhật
 2. ✅ Dựng mặt bằng: DXF thành tường sửa được, gõ kích thước, phòng và diện tích, vẽ riêng từng tầng (v0.12, đã lên web chính)
 3. ✅ Dự toán: dòng tự nhập, bảng đơn giá riêng, thông tin công trình, in PDF, dòng tiền theo tiến độ (v0.13, đã lên web chính)
-4. 🔄 Thẻ Đối tượng 3D → Nội thất 3D: Nội thất mức 1 đã có trong Dựng mặt bằng (v0.15); còn đổi thẻ ở trang chủ
+4. ✅ Thẻ Đối tượng 3D → "Nhà 3D và nội thất từ mặt bằng" (v0.17)
 5. ✅ Quản trị (Admin)
 
 ## Việc đang chờ chủ dự án quyết

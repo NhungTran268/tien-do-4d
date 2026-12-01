@@ -821,22 +821,44 @@
 @vẽ riêng	drawn separately
 @giống tầng {}	same as floor {}
 @có mặt bằng	has floor plan
-@Nội thất	Furniture
-@bộ	set
-@Hạng mục tự nhập	Custom item
-@Phòng ngủ	Bedroom
-@Phòng khách	Living room
 @Bếp	Kitchen
 @WC	WC
-@Sảnh, để xe	Lobby, parking
-@Thang	Stairs
-@Bếp + ăn	Kitchen + dining
 @prefix:Đơn giá\s	Unit price:\s
 @prefix:Ẩn\s	Hide\s
 @prefix:Hiện\s	Show\s
 @prefix:Đứng trong:\s	Standing in:\s
-@(bấm để sang phòng khác)	(click for the next room)
 @Bóc khối lượng	Take-off
 @Mở bằng Tiến độ {}D	Open with {}D Schedule
 @Quay video {}D	Record {}D video
-@Phòng ngủ	Bedroom
+@Nhà 3D và nội thất từ mặt bằng	3D building and furniture from the floor plan
+@Mặt bằng tự dựng thành nhà 3D nhiều tầng: tường, ô cửa, kính, sàn, mái. Đặt giường, tủ, bàn ghế theo tên phòng, đứng trong phòng để xem. Xuất GLB cho Blender, SketchUp.	The floor plan becomes a multi-storey 3D building: walls, openings, glazing, slabs, roof. Furnish beds, wardrobes, tables and chairs by room name, and stand inside a room to look around. Export GLB for Blender, SketchUp.
+@Khối 3D nhà phố và đồ nội thất dựng tự động từ mặt bằng	3D townhouse massing and furniture generated automatically from the floor plan
+@Nhà 3D và nội thất	3D building and furniture
+@Mặt bằng tự thành khối nhà nhiều tầng, có đồ nội thất.	The floor plan becomes a multi-storey building, with furniture.
+@Tiến độ 4D, Dựng mặt bằng AutoCAD, Nhà 3D và nội thất, Bóc khối lượng & dự toán, công trình dùng chung, dòng tiền theo tiến độ, xem từng tầng	4D Schedule, AutoCAD floor plans, 3D building and furniture, Quantity take-off & estimate, shared projects, cash flow by schedule, floor-by-floor view
+@Xem chi tiết từng tầng (tách tầng, kích thước, bảng cấu kiện), nội thất với mẫu đồ thật và vật liệu	Detailed floor view (exploded floors, dimensions, element tables), furniture with real models and materials
+@Tách tầng	Exploded floors
+@Chỉ đổi cách xem, không sửa công trình. Bấm tên tầng để chọn, bấm đúp để đưa camera tới. Đường đỏ là kích thước tổng của tầng.	Changes the view only, not the project. Click a floor name to select it, double-click to move the camera there. Red lines are the overall floor dimensions.
+@Cao độ sàn	Floor level
+@Chiều cao tầng	Storey height
+@Kích thước	Dimensions
+@Diện tích sàn	Floor area
+@Thi công	Construction
+@Ngày đang xem	Day shown
+@Cấu kiện kết cấu	Structural elements
+@Bê tông cả tầng	Concrete, whole floor
+@Cốt thép ước tính	Estimated reinforcement
+@Theo tiết diện và hàm lượng thép ở Dự toán (mặc định).	Based on the sections and steel ratios in the Estimate (defaults).
+@Theo tiết diện và hàm lượng thép ở Dự toán của công trình.	Based on the sections and steel ratios in this project's Estimate.
+@Cột {}×{} m	Columns {}×{} m
+@Dầm {}×{} m	Beams {}×{} m
+@Sàn dày {} m	Slab, {} m thick
+@Vách lõi dày {} m	Core walls, {} m thick
+@Cốp pha (cột, dầm, sàn, vách)	Formwork (columns, beams, slab, walls)
+@Cốp pha (cột, dầm, sàn)	Formwork (columns, beams, slab)
+@{} m³ bê tông, cao {} m	{} m³ concrete, {} m high
+@{} m³ bê tông	{} m³ concrete
+@{} m³ bê tông, trừ ô lõi	{} m³ concrete, core opening deducted
+@dài {} m × cao {} m	length {} m × height {} m
+@diện tích mặt tiếp xúc bê tông	concrete contact area
+@{} cột	{} columns

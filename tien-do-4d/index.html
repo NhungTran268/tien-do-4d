@@ -66,10 +66,11 @@
   <div class="ov views" id="views"><button data-v="all" aria-pressed="true">Tổng thể</button><button data-v="front">Mặt đứng</button><button data-v="top">Mặt bằng</button><button data-v="pit">Soi hầm</button><button data-v="close">Bám tầng</button><button id="fxBtn" aria-expanded="false" aria-controls="fx">Xem từng tầng</button></div>
   <section class="ov fx" id="fx" hidden aria-label="Xem từng tầng">
    <div class="fx-h"><b>Xem từng tầng</b><button id="fxClose" aria-label="Đóng xem từng tầng">×</button></div>
-   <div class="fx-mode" role="group" aria-label="Chế độ xem tầng"><button data-m="all">Tổng thể</button><button data-m="only">Chỉ tầng này</button><button data-m="plan">Mặt bằng tầng</button></div>
+   <div class="fx-mode" role="group" aria-label="Chế độ xem tầng"><button data-m="all">Tổng thể</button><button data-m="only">Chỉ tầng này</button><button data-m="plan">Mặt bằng tầng</button><button data-m="split">Tách tầng</button></div>
    <ul id="fxList"></ul>
+   <div id="fxInfo" class="fx-info" aria-live="polite"></div>
    <div class="fx-f"><button id="fxUp">▲ Tầng trên</button><button id="fxDown">▼ Tầng dưới</button><button id="fxAll">Hiện tất cả</button><button id="fxHome">Về toàn cảnh</button></div>
-   <p class="fx-note">Chỉ đổi cách xem, không sửa công trình. Bấm tên tầng để chọn, bấm đúp để đưa camera tới.</p>
+   <p class="fx-note">Chỉ đổi cách xem, không sửa công trình. Bấm tên tầng để chọn, bấm đúp để đưa camera tới. Đường đỏ là kích thước tổng của tầng.</p>
   </section>
   <div class="ov" id="now"></div>
   <label class="ov cut">Cắt tầng <input type="range" id="cut" min="1" max="12" value="12" aria-label="Hiển thị đến tầng"><span id="cutv"></span></label>

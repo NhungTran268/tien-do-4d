@@ -140,6 +140,40 @@ export function structQty(P, A = DEFAULT_ASSUME, { hasWalls = false } = {}) {
   return { items, meta: { W, D, area: L.area, floorArea: L.area * nF + (B ? W * D * B : 0), floors: nF, base: B, concrete: Object.values(by).reduce((a, b) => a + b, 0), pileSteel } };
 }
 
+// Cấu kiện kết cấu của một tầng (fl: -b là hầm b, 0..n-1 là tầng 1..n), cùng giả định với structQty
+// để số ở Xem từng tầng khớp với Dự toán. Trả về { rows:[{ name, qty, unit, note }], conc, steel, area, W, D, h }.
+export function floorQty(P, A = defaultAssume(P), fl = 0) {
+  const L = layout(P), fh = P.fh || 3.6, bh = P.bh || 3.3, W = L.W, D = L.D, base = fl < 0;
+  const h = base ? bh : fh, hc = h - A.slabT, netBeamH = A.beamH - A.slabT;
+  const rows = [], st = A.steel || {};
+  let conc = 0, steel = 0;
+  const add = (name, qty, unit, note, vol, key) => {
+    if (!(qty > 0)) return;
+    rows.push({ name, qty: r(qty, 2), unit, note });
+    if (vol) { conc += vol; steel += vol * (st[key] || 100); }
+  };
+  let nCol, beamLen, slabA, coreV = 0;
+  if (base) {
+    nCol = (L.nx + 1) * (L.ny + 1);
+    beamLen = (L.ny + 1) * W + (L.nx + 1) * D;
+    slabA = W * D;
+  } else {
+    nCol = L.points;
+    beamLen = 0;
+    for (let j = 0; j <= L.ny; j++) for (let i = 0; i < L.nx; i++) if (L.on(i, j - 1) || L.on(i, j)) beamLen += L.sx[i];
+    for (let i = 0; i <= L.nx; i++) for (let j = 0; j < L.ny; j++) if (L.on(i - 1, j) || L.on(i, j)) beamLen += L.sy[j];
+    slabA = L.area - L.sx[L.core.ci] * L.sy[L.core.cj];
+    coreV = A.coreT > 0 ? 5 * L.core.w * A.coreT * fh : 0;
+  }
+  const colV = nCol * A.col * A.col * hc, beamV = beamLen * A.beamB * netBeamH, slabV = slabA * A.slabT;
+  add(`Cột ${fmt(A.col)}×${fmt(A.col)} m`, nCol, 'cột', `${fmt(colV)} m³ bê tông, cao ${fmt(hc)} m`, colV, 'col');
+  add(`Dầm ${fmt(A.beamB)}×${fmt(A.beamH)} m`, beamLen, 'm', `${fmt(beamV)} m³ bê tông`, beamV, 'beam');
+  add(`Sàn dày ${fmt(A.slabT)} m`, slabA, 'm²', `${fmt(slabV)} m³ bê tông${base ? '' : ', trừ ô lõi'}`, slabV, 'slab');
+  if (coreV) add(`Vách lõi dày ${fmt(A.coreT)} m`, coreV, 'm³', `dài ${fmt(5 * L.core.w)} m × cao ${fmt(fh)} m`, coreV, 'core');
+  add('Cốp pha (cột, dầm, sàn' + (coreV ? ', vách' : '') + ')', nCol * 4 * A.col * hc + beamLen * (A.beamB + 2 * netBeamH) + slabA + (coreV ? 5 * L.core.w * 2 * fh : 0), 'm²', 'diện tích mặt tiếp xúc bê tông');
+  return { rows, conc: r(conc, 2), steel: r(steel / 1000, 2), area: r(base ? W * D : L.area, 1), W: r(W, 2), D: r(D, 2), h };
+}
+
 // Xây, trát, sơn, cửa, lát nền từ mặt bằng vẽ tay. Cộng từng tầng (tầng vẽ riêng hoặc giống tầng dưới).
 export function archQty(plan) {
   const items = [], H = plan.wallH, nF = plan.floors;
