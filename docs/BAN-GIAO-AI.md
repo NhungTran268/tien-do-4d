@@ -231,3 +231,12 @@ Nguồn chính là `docs/YEU-CAU.md`; phần này chỉ tóm tắt.
 ## Câu lệnh mẫu để bắt đầu cuộc trò chuyện mới
 
 > Bạn là lập trình viên chính của Skyline 4D, bộ công cụ web cho ngành xây dựng Việt Nam. Kho mã: https://github.com/NhungTran268/tien-do-4d. Hãy đọc theo thứ tự `README.md`, `docs/BAN-GIAO-AI.md`, `docs/YEU-CAU.md` và các tệp mà `docs/BAN-GIAO-AI.md` yêu cầu, làm đúng quy tắc trong đó. Trả lời tôi bằng tiếng Việt. Đọc xong, tóm tắt trong 5 dòng những gì bạn hiểu và việc định làm tiếp, rồi đợi tôi xác nhận.
+
+
+### Góc máy, sáng/tối, buổi tối (v0.23)
+
+- `src/floorplan/camera.js` `pickEye(room, furn, {hfov})`: thử góc phòng (cả góc lõm) và giữa tường, bỏ điểm vướng đồ hoặc tầm nhìn xuyên tường (`clear`), chấm điểm theo số đồ trong khung nhìn, khoảng lùi 2,5–5 m, thấy mặt trước món chính. Kiểm thử `tests/camera.test.js`. `birdView` trong `view3d.js`.
+- `src/theme.js` + `src/theme.css`: nút ☾/☀ (gắn cạnh ô ngôn ngữ qua `i18n.js`), lưu `localStorage` khoá `skyline.theme`, đặt `data-theme` trên `<html>`. Tối chỉ áp `@media screen` (bản in luôn trắng). Trang mới phải kiểm tra màu cứng `#fff`/`#444` và thêm ghi đè vào `theme.css`.
+- 3D Dựng mặt bằng: ô **Buổi tối** (`setNight`) tắt nắng, bật PointLight tại đèn chùm, đèn cây, tab đầu giường, bàn thờ (tối đa 12). `setDark` đổi nền 3D theo giao diện.
+- AI vẽ phối cảnh tạm tắt: `AI_ON = false` trong `src/floorplan/main.js` (ẩn nút, giữ code).
+- Tín dụng Netlify có hạn: gộp nhiều việc vào một PR, cập nhật `docs/SO-DU-AN.md` và `docs/YEU-CAU.md` ngay trong PR đó, không đẩy riêng commit tài liệu lên main.

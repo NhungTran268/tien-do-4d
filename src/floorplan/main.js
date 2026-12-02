@@ -4,6 +4,9 @@ import * as V from './view3d.js';
 import { planToDxf } from './dxfOut.js';
 import { emptyPlan, samplePlan, sanitize, FORMAT, levelPlan, levelOf, levelSource, setLevel, clearLevel, findRooms, uid, pointInPoly } from './model.js';
 import { mountAI } from './aiRender.js';
+import { onTheme } from '../theme.js';
+// AI vẽ phối cảnh tạm tắt (02/12/2026): mỗi ảnh tính tiền vào thẻ chủ dự án. Bật lại khi có ví điểm cho khách.
+const AI_ON = false;
 import { FURN, FURN_KEYS, WOODS, FABRICS, DEFAULT_WOOD, DEFAULT_FABRIC, usesWood, usesFabric, STYLES } from './furniture.js';
 import { arrangeRoom, openingZones, roomKind } from './arrange.js';
 import { dxfToPlan, dxfToLines, dxfToEditableWalls } from '../dxf.js';
@@ -422,6 +425,8 @@ $('zin').addEventListener('click', () => ed.zoom(0.8));
 $('zout').addEventListener('click', () => ed.zoom(1.25));
 $('fit').addEventListener('click', () => ed.fit());
 $('spin').addEventListener('change', (e) => V.setAuto(e.target.checked));
+$('night').addEventListener('change', (e) => { V.setNight(e.target.checked); V.build(full, opts3d(true)); });
+onTheme((t) => V.setDark(t === 'dark'));
 $('inside').addEventListener('change', () => { V.build(full, opts3d(false)); });
 // Đứng trong phòng: mỗi lần bấm chuyển sang phòng tiếp theo của tầng đang vẽ
 let eyeIdx = -1;
@@ -430,11 +435,20 @@ $('eye').addEventListener('click', () => {
   if (!rs.length) { toast('Chưa có phòng khép kín ở tầng này'); return; }
   if (!$('inside').checked) { $('inside').checked = true; V.build(full, opts3d(true)); }
   eyeIdx = (eyeIdx + 1) % rs.length;
-  V.eyeView(rs[eyeIdx], lv);
+  const r = rs[eyeIdx];
+  V.eyeView(r, lv, (ed.getPlan().furn || []).filter((f) => pointInPoly(f.x, f.z, r.poly)));
   $('eye').textContent = 'Đứng trong: ' + rs[eyeIdx].name + ' (bấm để sang phòng khác)';
 });
 
+// Góc chim bay: hiện mái và mọi tầng, nhìn chéo toàn công trình (cho phối cảnh ngoại thất)
+$('bird').addEventListener('click', () => {
+  eyeIdx = -1; $('eye').textContent = 'Đứng trong phòng';
+  if ($('inside').checked) $('inside').checked = false;
+  V.build(full, opts3d(true));
+  V.birdView(full);
+});
 // AI vẽ phối cảnh từ góc nhìn 3D đang xem
+if (!AI_ON) $('aiBtn').hidden = true;
 mountAI({ snapshot: () => V.frame(), roomName: () => { const rs = ed.rooms(); return eyeIdx >= 0 && rs[eyeIdx] ? rs[eyeIdx].name : ''; }, toast });
 
 /* ---------- nội thất ---------- */

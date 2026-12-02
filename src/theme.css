@@ -1,0 +1,34 @@
+/* Giao diện tối: ghi đè biến màu của các trang (landing, mặt bằng, dự toán, tiến độ 4D) và các chỗ tô màu cứng.
+   Chỉ áp trên màn hình; bản in luôn nền trắng. */
+.theme-btn{margin-left:6px;height:34px;min-height:34px;min-width:34px;padding:0 8px;font-size:16px;line-height:1;border:1px solid #d8dce2;border-radius:4px;background:#fff;color:#111;cursor:pointer}
+@media screen{
+:root[data-theme=dark]{color-scheme:dark;--bg:#121315;--ink:#ececec;--mut:#a3a8ae;--line:#2d3035;--soft:#1b1d21;--paper:#17191c;--bar:#6f7a88}
+:root[data-theme=dark] body{background:var(--bg);color:var(--ink)}
+:root[data-theme=dark] .theme-btn,:root[data-theme=dark] .lang-sel{background:#1b1d21!important;color:#ececec!important;border-color:#3a3e44!important}
+/* nền đặc màu chữ: --ink giờ sáng nên chữ trên đó phải tối */
+:root[data-theme=dark] :is(button[aria-pressed=true],button.dark,#toast,.tag,.ticker,.band.dark,.qt th,.furn-grid button[aria-pressed=true],.fx-sec button[aria-pressed=true]){color:#111}
+:root[data-theme=dark] .band.dark :is(h2,h3,p,a){color:#111}
+/* thẻ, hộp thoại, khung tô trắng cứng */
+:root[data-theme=dark] :is(.hero,.four article,.prod,.dlg-box,.ai-box,.pw button,.card,.panel,.ov){background:var(--soft);color:var(--ink)}
+:root[data-theme=dark] .hero-copy::before{background:linear-gradient(90deg,var(--bg) 62%,transparent)}
+:root[data-theme=dark] .ai-refs .none{background:#24272b}
+:root[data-theme=dark] .qt tr.tot td{background:#3a1d24}
+:root[data-theme=dark] :is(input,select,textarea){background:var(--bg);color:var(--ink);border-color:var(--line)}
+:root[data-theme=dark] a{color:#8ab4ff}
+:root[data-theme=dark] :is(.btn,.prod,.tag,nav a,header a,.pbar a,.pb-tabs a){color:inherit}
+:root[data-theme=dark] img{opacity:.92}
+}
+@media screen{
+:root[data-theme=dark] .nav{background:rgba(18,19,21,.94)}
+:root[data-theme=dark] .v3d-tools,:root[data-theme=dark] .legend{background:rgba(27,29,33,.9);color:var(--ink)}
+:root[data-theme=dark] .hero-copy p,:root[data-theme=dark] .lead{color:#c9cdd2}
+}
+@media screen{
+:root[data-theme=dark] :is(.three p,.four p,.feat p,.why li,.prod p,.soon article){color:#c2c6cb}
+:root[data-theme=dark] .soon article{border-color:#3a3e44}
+}
+@media screen{
+:root[data-theme=dark] .tile span{color:#c2c6cb}
+:root[data-theme=dark] code{background:#2a2d31;color:#eceff1}
+:root[data-theme=dark] .warn{background:#3a3115;color:#f3dfa0}
+}

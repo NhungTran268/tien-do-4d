@@ -10,17 +10,19 @@ Cập nhật sau mỗi lần làm, cùng lúc với `docs/YEU-CAU.md`. Sổ yêu
 | Tên dự án | Skyline 4D – bộ công cụ web cho ngành xây dựng |
 | Trang web | https://skyline4d.netlify.app |
 | Kho mã GitHub | https://github.com/NhungTran268/tien-do-4d (nhánh main) |
-| Phiên bản hiện tại | v0.22 đã lên web chính 01/12/2026 22:02 (commit 9535f3d) |
-| Cập nhật lần cuối | 02/12/2026 10:55 |
+| Phiên bản hiện tại | v0.22 trên web chính (01/12 22:02). v0.23 đang chờ xác nhận (PR) |
+| Cập nhật lần cuối | 02/12/2026 11:45 |
 | Ứng dụng đã có | Tiến độ 4D (/tien-do-4d/), Dựng mặt bằng & 3D (/mat-bang/), Dự toán (/du-toan/), Quản trị (/quan-tri/ và /admin) |
 | Công nghệ | Vite, JavaScript, Three.js 0.170, ExcelJS, pdf.js, Decap CMS, hàm Netlify (AI), kiểm thử node --test |
 | Đưa lên web | Gộp PR vào main → Netlify tự chạy kiểm thử rồi đăng (commit chỉ sửa tài liệu có thể bị Skipped, không sao) |
 | Lưu dữ liệu | Trong trình duyệt (localStorage), chưa có máy chủ. Muốn chuyển máy thì dùng Xuất file |
+| Giao diện | Sáng (mặc định) / tối, nút ☾ ☀ cạnh ô ngôn ngữ (từ v0.23) |
 | Ngôn ngữ giao diện | Tiếng Việt (mặc định) và English. Bản dịch ko/ja/zh-CN/fr để dành ở tools/i18n/de-sau |
-| AI vẽ phối cảnh | Google Gemini qua hàm Netlify /api/phoi-canh. Cần biến GEMINI_API_KEY trên Netlify (chủ dự án đang cài). Xem docs/AI-PHOI-CANH.md |
+| AI vẽ phối cảnh | **Tạm tắt** từ 02/12 (mỗi ảnh tính tiền vào thẻ chủ dự án). Code giữ nguyên, bật lại khi có ví điểm. Xem docs/AI-PHOI-CANH.md |
 | Câu lệnh cho AI khác | Mục “Câu lệnh cho ChatGPT” cuối sổ này, hoặc docs/BAN-GIAO-AI.md |
-| Yêu cầu đã xong | 35 / 40 |
-| PR đang mở | Không có |
+| Yêu cầu đã xong | 38 / 44 |
+| PR đang mở | v0.23 (góc máy, chim bay, sáng/tối, buổi tối, ẩn AI) |
+| Tín dụng Netlify | Đã dùng khoảng 700/1000 (02/12). Gộp việc vào ít PR để tiết kiệm |
 
 ## Tiến trình
 
@@ -60,31 +62,33 @@ Cập nhật sau mỗi lần làm, cùng lúc với `docs/YEU-CAU.md`. Sổ yêu
 | 32 | Tự chọn phần hợp lý để làm tiếp | Xong | v0.17, web chính 17:57 01/12 |
 | 33 | Cứ tiếp tục | Xong | v0.18 mặt cắt tầng, web chính 18:15 01/12 |
 | 34 | Nội thất mức 2 theo concept nhà ông Phong | Xong | v0.19, web chính 20:14 01/12. Ảnh concept đã gỡ ở v0.22 |
-| 35 | AI tạo phối cảnh nội thất như các ứng dụng đang dùng | Xong phần web, chờ cài khoá | v0.20, web chính 21:32 01/12. Chủ dự án đang cài GEMINI_API_KEY |
+| 35 | AI tạo phối cảnh nội thất như các ứng dụng đang dùng | Tạm dừng | v0.20 xong phần web. 02/12 chủ dự án quyết tạm dừng vì tính tiền vào thẻ; nút AI ẩn từ v0.23 |
 | 36 | Ngoài DXF thì thêm định dạng gì | Xong PDF | v0.21, web chính 21:49 01/12. Còn IFC, xuất PDF A3 |
-| 37 | Ảnh concept chỉ là ví dụ; 3D tự bày đồ đẹp; phản biện trước khi làm | Xong | v0.22, web chính 22:02 01/12. Còn lỗi góc Đứng trong phòng |
+| 37 | Ảnh concept chỉ là ví dụ; 3D tự bày đồ đẹp; phản biện trước khi làm | Xong | v0.22, web chính 22:02 01/12. Góc Đứng trong phòng sửa ở v0.23 |
 | 38 | Render đẹp như app tham khảo; AI tự thiết kế; sáng/tối; khách nạp token | Đã đề xuất | Lộ trình v0.23–v0.26 |
 | 39 | Tham khảo app AICuongCoVua (24 ảnh) | Đã phân tích | Học cách làm dữ liệu → AI → ảnh; không chép giao diện |
-| 40 | Tài khoản: mật khẩu, quên mật khẩu như web bình thường | Chờ xác nhận | Đề xuất Netlify Identity; chờ chọn: chỉ người được mời hay mở đăng ký |
+| 40 | Tài khoản: mật khẩu, quên mật khẩu như web bình thường | Hoãn | Đề xuất đổi sang Supabase (giữ tài khoản khi đổi nơi đặt web). Hoãn cùng AI vì lý do chính là thu tiền ảnh AI |
+| 41 | Sổ dự án chuyển sang GitHub, luôn cập nhật kèm code | Xong | docs/SO-DU-AN.md |
+| 42 | Netlify còn ~300/1000 tín dụng, chưa chuyển | Xong | Gộp việc vào ít PR |
+| 43 | Tạm dừng AI vẽ phối cảnh | Xong | Ẩn nút AI từ v0.23 |
+| 44 | Góc máy đứng trong phòng, góc chim bay, sáng/tối, 3D buổi tối | Chờ xác nhận | v0.23 |
 
 ## Việc tiếp theo
 
 | STT | Việc | Ai làm | Trạng thái | Ghi chú |
 |---|---|---|---|---|
-| 1 | Cài khoá Gemini: GEMINI_API_KEY đủ 3 ô trên Netlify, rồi Trigger deploy | Chủ dự án | Đang làm | Khoá cũ đã lộ trong ảnh, phải xoá và tạo khoá mới |
+| 1 | Xoá khoá Gemini cũ đã lộ trong ảnh (AI Studio → chìa khoá → Xoá khoá) | Chủ dự án | Chờ | AI đã tạm dừng, không cần tạo khoá mới |
 | 2 | Giải phóng dung lượng Google Drive (nếu muốn dùng lại bảng tính) | Chủ dự án | Chờ | Không bắt buộc, sổ dự án đã chuyển sang đây |
-| 3 | Chọn chế độ đăng ký tài khoản (chỉ mời / mở) | Chủ dự án | Chờ | Mục 40 |
-| 4 | Tài khoản và quên mật khẩu (Netlify Identity) | AI | Chờ xác nhận | |
-| 5 | Sửa góc Đứng trong phòng, thêm Góc chim bay | AI | Chưa làm | Ảnh hưởng trực tiếp chất lượng ảnh AI |
-| 6 | Xưởng render AI: so sánh trước/sau, lịch sử, khoá phong cách, ảnh 2K/4K | AI | Chưa làm | v0.23 |
-| 7 | Render từ mặt bằng ra ảnh chim bay; phối cảnh mặt cắt, mặt tiền | AI | Chưa làm | v0.24 |
-| 8 | Giao diện sáng/tối, 3D ngày/đêm | AI | Chưa làm | v0.25 |
-| 9 | Ví điểm, nạp tiền cho khách | AI + Chủ dự án | Chưa làm | v0.26; cần quyết hình thức thu tiền |
-| 10 | IFC, xuất PDF A3 | AI | Chưa làm | |
-| 11 | Gửi file DXF nhà ông Phong và 2–3 file DXF/PDF thật khác | Chủ dự án | Chờ | Để kiểm thử nhập bản vẽ thật |
-| 12 | Chọn khách hàng chính: nhà phố hay cao tầng | Chủ dự án | Chờ | |
-| 13 | Kho GitHub để Public hay chuyển Private | Chủ dự án | Chờ | |
-| 14 | Bật đăng nhập /admin (GitHub OAuth App) | Chủ dự án | Chờ | Hướng dẫn ở /quan-tri/ |
+| 3 | Tài khoản và ví điểm (Supabase) | AI + Chủ dự án | Hoãn | Làm khi muốn bật lại AI và thu tiền |
+| 4 | Sửa góc Đứng trong phòng, thêm Góc chim bay | AI | Xong, chờ xác nhận | v0.23 |
+| 5 | Xưởng render AI, render từ mặt bằng | AI | Hoãn | Cùng AI |
+| 6 | Giao diện sáng/tối, 3D buổi tối | AI | Xong, chờ xác nhận | v0.23 |
+| 7 | Xuất bản vẽ mặt bằng PDF A3 (khung tên, kích thước, tên phòng) | AI | Chưa làm | Đề xuất làm tiếp |
+| 8 | Nhập IFC (file BIM Revit, ArchiCAD) | AI | Chưa làm | |
+| 9 | Gửi file DXF nhà ông Phong và 2–3 file DXF/PDF thật khác | Chủ dự án | Chờ | Để kiểm thử nhập bản vẽ thật |
+| 10 | Chọn khách hàng chính: nhà phố hay cao tầng | Chủ dự án | Chờ | |
+| 11 | Kho GitHub để Public hay chuyển Private | Chủ dự án | Chờ | |
+| 12 | Bật đăng nhập /admin (GitHub OAuth App) | Chủ dự án | Chờ | Hướng dẫn ở /quan-tri/ |
 
 ## Phiên bản
 
@@ -114,6 +118,7 @@ Cập nhật sau mỗi lần làm, cùng lúc với `docs/YEU-CAU.md`. Sổ yêu
 | v0.20 | 01/12/2026 21:32 | 71cd8b0 | AI vẽ phối cảnh nội thất (Gemini, hàm Netlify) |
 | v0.21 | 01/12/2026 21:48 | bac069b | Nhập PDF bản vẽ |
 | v0.22 | 01/12/2026 22:02 | 9535f3d | Bày nội thất theo bộ, nhà mẫu có sẵn đồ, gỡ ảnh concept |
+| v0.23 | 02/12/2026 (PR) | | Góc máy đứng trong phòng như chụp nội thất, Góc chim bay, giao diện sáng/tối mọi trang, 3D buổi tối bật đèn, ẩn nút AI |
 
 ## Câu lệnh cho ChatGPT
 
