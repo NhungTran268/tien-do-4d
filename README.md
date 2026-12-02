@@ -11,7 +11,7 @@ Bộ công cụ web cho ngành xây dựng Việt Nam, chạy hoàn toàn trên 
 | Tệp | Nội dung | Ai đọc |
 |---|---|---|
 | `README.md` | Hướng dẫn tổng thể (tệp này) | Mọi người |
-| `docs/YEU-CAU.md` | Sổ yêu cầu của chủ dự án và lịch sử xử lý | Mọi người, cập nhật mỗi lần làm |
+| `docs/SO-DU-AN.md` (sổ dự án) và `docs/YEU-CAU.md` | Sổ yêu cầu của chủ dự án và lịch sử xử lý | Mọi người, cập nhật mỗi lần làm |
 | `docs/BAN-GIAO-AI.md` | Quy tắc cho trợ lý AI làm tiếp dự án; mô tả kho công trình `skyline.projects.v2` và `skyline.current` | AI và lập trình viên mới |
 
 Người hay AI mới vào dự án đọc theo thứ tự: `README.md` → `docs/BAN-GIAO-AI.md` → `docs/YEU-CAU.md`.

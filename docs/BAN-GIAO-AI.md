@@ -14,7 +14,8 @@ Phần 1 là quy tắc làm việc, phần 2 mô tả kho công trình, phần 3
 
 1. `README.md`: các ứng dụng, cách chạy, cách đưa lên web, cấu trúc mã.
 2. `docs/BAN-GIAO-AI.md` (tệp này): quy tắc và kho công trình.
-3. `docs/YEU-CAU.md`: mọi yêu cầu của chủ dự án, trạng thái, thứ tự đã chốt, việc đang chờ.
+3. `docs/SO-DU-AN.md`: sổ dự án tóm tắt (thay bảng tính Google từ 02/12/2026). Cập nhật cùng lúc với sổ yêu cầu.
+4. `docs/YEU-CAU.md`: mọi yêu cầu của chủ dự án, trạng thái, thứ tự đã chốt, việc đang chờ.
 4. `src/project.js`: mã của kho công trình. Đối chiếu với phần 2 bên dưới; nếu mã và tài liệu lệch nhau thì mã đúng, và phải sửa lại tài liệu.
 5. `src/projectBar.js`: cách ba ứng dụng chọn công trình và tự cập nhật giữa các tab.
 6. `docs/AI-PHOI-CANH.md`: AI vẽ phối cảnh (hàm Netlify, biến môi trường, chi phí).
