@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { GLTFExporter } from 'three/examples/jsm/exporters/GLTFExporter.js';
 import { wallLen, wallDir, wallPieces, bounds, boundsAll, levelOf } from './model.js';
+import { pickEye } from './camera.js';
 import { FURN, COLORS, WOODS, FABRICS, DEFAULT_WOOD, DEFAULT_FABRIC } from './furniture.js';
 // Vân vật liệu vẽ bằng canvas (ảnh xám, nhân với màu đã chọn), dùng chung cho mọi món
 const texCache = {};
@@ -65,7 +66,9 @@ function furnGeo(shape, w, h, d) {
 }
 let last = { cx: 0, cz: 0, H: 3.3, slabT: 0.2 };
 
-let R, S, cam, ctl, box, G = null, auto = false, under = null;
+let R, S, cam, ctl, box, G = null, auto = false, under = null, hemi, sun, night = false, dark = false;
+// Đèn của đồ nội thất (bật khi xem buổi tối): độ cao bóng đèn so với sàn, màu ấm
+const LAMPS = { den_chum: 2.25, den_cay: 1.45, tab_dau_giuong: 0.9, ban_tho: 1.2 };
 export function setUnderlay(u) { under = u; }
 const M = (c, o) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.85, metalness: 0 }, o || {}));
 const mat = {
@@ -81,8 +84,9 @@ export function init(container) {
   box.prepend(R.domElement);
   S = new THREE.Scene();
   S.background = new THREE.Color(0xf4f5f7);
-  S.add(new THREE.HemisphereLight(0xffffff, 0xb8b2a8, 1.6));
-  const sun = new THREE.DirectionalLight(0xffffff, 2.2);
+  hemi = new THREE.HemisphereLight(0xffffff, 0xb8b2a8, 1.6);
+  S.add(hemi);
+  sun = new THREE.DirectionalLight(0xffffff, 2.2);
   sun.position.set(-30, 60, 40);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
@@ -94,6 +98,7 @@ export function init(container) {
   ctl.maxPolarAngle = Math.PI * 0.495;
   new ResizeObserver(resize).observe(box);
   resize();
+  sky();
 }
 export function resize() {
   const w = box.clientWidth, h = box.clientHeight;
@@ -102,10 +107,22 @@ export function resize() {
   cam.aspect = w / h;
   cam.updateProjectionMatrix();
 }
+// Nền theo giao diện sáng/tối; buổi tối: trời tối, nắng tắt, đèn trong nhà sáng
+function sky() {
+  if (!S) return;
+  S.background.setHex(night ? 0x0d1424 : dark ? 0x1b1e23 : 0xf4f5f7);
+  hemi.intensity = night ? 0.18 : 1.6;
+  hemi.color.setHex(night ? 0x7f95c8 : 0xffffff);
+  sun.intensity = night ? 0.12 : 2.2;
+  R.toneMappingExposure = night ? 1.25 : 1;
+}
+export function setNight(v) { night = !!v; sky(); }
+export function setDark(v) { dark = !!v; sky(); }
 export function setAuto(v) { auto = v; ctl.autoRotate = v; ctl.autoRotateSpeed = 0.8; }
 
 // cutAbove: số tầng (1..n) muốn nhìn vào trong; bỏ các tầng phía trên và mái
 export function build(plan, { cutTop = false, keepView = false, cutAbove = null } = {}) {
+  let nLamp = 0;
   if (G) { S.remove(G); G.traverse((o) => o.geometry && o.geometry.dispose()); }
   G = new THREE.Group();
   S.add(G);
@@ -166,6 +183,12 @@ export function build(plan, { cutTop = false, keepView = false, cutAbove = null 
       g.position.set(it.x - cx, y0 + slabT, it.z - cz);
       g.rotation.y = -((it.rot || 0) * Math.PI) / 180;
       G.add(g);
+      if (night && LAMPS[it.type] != null && nLamp < 12) {
+        nLamp++;
+        const L = new THREE.PointLight(0xffc27a, it.type === 'den_chum' ? 9 : 4, it.type === 'den_chum' ? 9 : 5, 1.6);
+        L.position.set(it.x - cx, y0 + slabT + LAMPS[it.type], it.z - cz);
+        G.add(L);
+      }
     }
     for (const c of q.cols) add(new THREE.BoxGeometry(c.s, H, c.s), mat.col, c.x, y0 + slabT + H / 2, c.z);
   }
@@ -200,17 +223,23 @@ export function exportGLB() {
 }
 
 // Góc nhìn người đứng trong phòng (tầm mắt 1,6 m), nhìn dọc theo chiều dài phòng
-export function eyeView(room, level) {
-  let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
-  for (const [x, z] of room.poly) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
+export function eyeView(room, level, furn = []) {
   const { cx, cz, H, slabT } = last;
-  const y = (level - 1) * (H + slabT) + slabT + 1.45;
-  const alongX = x1 - x0 >= z1 - z0;
-  const half = Math.max(0.5, (alongX ? x1 - x0 : z1 - z0) / 2 - 0.25);
-  // góc rộng như ống kính chụp nội thất (khoảng 24 mm)
-  if (cam.fov !== 62) { cam.fov = 62; cam.updateProjectionMatrix(); }
-  const mx = room.cx - cx, mz = room.cz - cz;
-  cam.position.set(alongX ? mx - half : mx, y, alongX ? mz : mz - half);
-  ctl.target.set(alongX ? mx + 0.6 : mx, y - 0.25, alongX ? mz : mz + 0.6);
+  const y = (level - 1) * (H + slabT) + slabT + 1.4; // ngang tầm mắt, như chân máy ảnh
+  if (cam.fov !== 62) { cam.fov = 62; cam.updateProjectionMatrix(); } // góc rộng như ống kính nội thất ~24 mm
+  const hfov = (Math.atan(Math.tan((cam.fov * Math.PI) / 360) * cam.aspect) * 180) / Math.PI;
+  const e = pickEye(room, furn, { hfov: hfov * 0.85, wall: 0.1 });
+  cam.position.set(e.x - cx, y, e.z - cz);
+  ctl.target.set(e.tx - cx, y - 0.45, e.tz - cz); // hơi chúc xuống để thấy mặt đồ
+  ctl.update();
+}
+// Góc chim bay: nhìn chéo từ phía trước bên phải, cao khoảng 35°, thấy trọn công trình
+export function birdView(plan) {
+  if (cam.fov !== 40) { cam.fov = 40; cam.updateProjectionMatrix(); }
+  const b = boundsAll(plan);
+  const w = b.empty ? 10 : b.w, d = b.empty ? 10 : b.d, h = plan.wallH * plan.floors;
+  const R0 = Math.max(w, d, h) * 1.15 + 6;
+  ctl.target.set(0, h * 0.35, 0);
+  cam.position.set(R0 * 0.62, h * 0.35 + R0 * 0.62, R0 * 0.75);
   ctl.update();
 }

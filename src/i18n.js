@@ -7,6 +7,8 @@
 //     Trong bản dịch có thể viết {0}, {1}… để đổi thứ tự.
 // Chữ người dùng tự gõ (tên công trình, tên phòng) không dịch: phần tử có data-no-i18n được bỏ qua.
 
+import { themeButton } from './theme.js';
+
 export const LANGS = [['vi', 'Tiếng Việt'], ['en', 'English']];
 const KEY = 'skyline.lang';
 const loaders = import.meta.glob('./i18n/*.json', { import: 'default' });
@@ -111,6 +113,7 @@ function switcher() {
   s.innerHTML = LANGS.map(([c, n]) => `<option value="${c}"${c === lang ? ' selected' : ''}>${n}</option>`).join('');
   s.addEventListener('change', () => { try { localStorage.setItem(KEY, s.value); } catch {} const u = new URL(location.href); u.searchParams.delete('lang'); location.href = u.toString(); });
   host.appendChild(s);
+  themeButton(host);
   if (!document.getElementById('lang-css')) {
     const st = document.createElement('style');
     st.id = 'lang-css';

@@ -48,6 +48,10 @@ Trạng thái: ✅ xong · 🔄 đang làm / làm một phần · ⏳ chờ ch�
 | 38 | Render đẹp như app tham khảo (chủ dự án sẽ gửi file); AI tự thiết kế, không bắt chước ảnh gửi lên; chế độ sáng/tối; khách nạp token để trả phí render AI | 💬 | 21:45 01/12. Đã phản biện và đề xuất chia giai đoạn. Chờ file tham khảo và xác nhận |
 | 39 | Tham khảo app AICuongCoVua (14 ảnh: render AI Gemini không cần prompt, so sánh trước/sau, sửa vùng, khoá đồng bộ phong cách, upscale 8K/16K, mặt cắt nhà có nội thất, mặt tiền, Google 3D tiles, địa hình từ đồng mức VN2000, tạo đường đào đắp, thư viện SketchUp, số dư tài khoản, 500k/năm; thêm 10 ảnh 21:47: ảnh mặt bằng 2D → phối cảnh chim bay, ảnh mặt bằng → model SketchUp bằng AI, thư viện 200.000 model) | 💬 | 21:46 01/12. Đã phân tích, phản biện, đề xuất lộ trình v0.22–v0.26. Chờ xác nhận |
 | 40 | Tài khoản: mật khẩu, quên mật khẩu như web bình thường | 💬 | 09:23 02/12. Đề xuất Netlify Identity (đăng ký, đăng nhập, quên/đổi mật khẩu, quản trị/khách), AI phải đăng nhập, bỏ SKYLINE_AI_PASS. Chờ xác nhận và chọn chế độ đăng ký. Ghi chú: bảng tính Google đọc được nhưng không ghi được (Permission denied) từ tối 01/12 |
+| 41 | Sổ dự án: Google Drive hết dung lượng, chuyển sang GitHub; luôn cập nhật sổ dự án kèm mỗi lần đẩy code | ✅ | 10:51–11:16 02/12. docs/SO-DU-AN.md |
+| 42 | Netlify còn khoảng 300/1000 tín dụng, chưa chuyển tài khoản | ✅ | 11:10 02/12. Từ nay gộp nhiều việc vào một PR, tài liệu đi kèm PR, không đẩy riêng |
+| 43 | Tạm dừng AI vẽ phối cảnh (mỗi ảnh tính tiền vào thẻ chủ dự án) | ✅ | 11:15 02/12. Ẩn nút AI (AI_ON = false trong src/floorplan/main.js), giữ code. Bật lại khi có ví điểm cho khách. Không cần khoá Gemini |
+| 44 | Tiếp tục: góc máy đứng trong phòng, góc chim bay, sáng/tối, 3D buổi tối | 🔄 | 11:16 02/12. Làm v0.23 (PR chờ xác nhận) |
 
 ## Ghi chú mục 1 (19:36)
 

@@ -139,3 +139,4 @@ label.chk{flex-direction:row;align-items:center;gap:6px;font-size:14px;color:var
 .pw button[aria-pressed=true]{background:#eee}
 #pdfOpts[hidden],#underWRow[hidden]{display:none}
 .rooms-list .mini{min-height:28px;padding:2px 8px;font-size:12px}.rooms-list td:last-child{text-align:right;width:1%;white-space:nowrap}
+.v3d-tools [hidden]{display:none}

@@ -137,7 +137,7 @@ function renderHub() {
     return `<article class="card"><button class="open" data-open="${esc(p.id)}" aria-label="Mở ${esc(p.name)}">
       <div class="thumb">${p.thumb ? `<img src="${esc(p.thumb)}" alt="">` : 'Chưa có ảnh, mở để tạo'}</div>
       <h3>${esc(p.name)}</h3>
-      <p class="meta">${s ? `${s.floors} tầng${s.base ? ' + ' + s.base + ' hầm' : ''} · ${s.W} × ${s.D} m · ${s.end} ngày` : 'Chưa tính tiến độ'}</p>
+      <p class="meta">${s ? `${s.floors} tầng${s.base ? ' + ' + s.base + ' hầm' : ''} · ${s.W} × ${s.D} m${s.end != null ? ` · ${s.end} ngày` : `` }` : 'Chưa tính tiến độ'}</p>
       <p class="meta">Sửa lần cuối ${esc(vnTime(p.savedAt))}${p.versions && p.versions.length ? ' · ' + p.versions.length + ' bản lưu' : ''}</p></button>
       <div class="acts"><button data-go="/mat-bang/#cong-trinh" data-id="${esc(p.id)}">Mặt bằng</button><button data-go="/du-toan/#cong-trinh" data-id="${esc(p.id)}">Dự toán</button><button data-dup="${esc(p.id)}">Nhân bản</button><button data-exp="${esc(p.id)}">Xuất file</button><button data-del="${esc(p.id)}">Xoá</button></div></article>`;
   };

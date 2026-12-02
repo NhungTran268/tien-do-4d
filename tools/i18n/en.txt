@@ -967,3 +967,7 @@
 @Đã bày {} món cho “{}”. Kéo để chỉnh, bấm Hoàn tác để bỏ	Placed {} items in “{}”. Drag to adjust, click Undo to remove
 @Tầng này chưa có đồ nội thất. Bấm Bày đồ theo bộ hoặc đặt đồ trước	This floor has no furniture yet. Click Furnish by room set or place items first
 @Mặt bằng tự dựng thành nhà 3D nhiều tầng: tường, ô cửa, kính, sàn, mái. Tự bày đồ theo bộ cho từng phòng, chọn màu gỗ, vải và phong cách cho cả tầng, đứng trong phòng để xem. Xuất GLB cho Blender, SketchUp.	The floor plan becomes a multi-storey 3D building: walls, openings, glazing, slabs, roof. Furniture is arranged as sets for each room; choose wood, fabric and a style per floor, and stand inside a room to look around. Export GLB for Blender, SketchUp.
+@Góc chim bay	Bird's-eye view
+@Buổi tối	Evening
+@Chuyển sang giao diện sáng	Switch to light mode
+@Chuyển sang giao diện tối	Switch to dark mode
